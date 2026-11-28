@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-11-28",
-  "nodeCount": 207,
+  "generatedAt": "2026-11-29",
+  "nodeCount": 208,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4348,6 +4348,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -33,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-11-29",
+      "date": "2026-11-29",
+      "title_en": "It Falls After You Leave",
+      "title_zh": "离开之后才下降",
+      "variable_en": "the waterline that spends itself only after the hand has left",
+      "variable_zh": "只在手离开之后才被花费的水位",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "the waterline that spends itself only after the hand has left marked a crossing that had to explain its return path.",
+      "diary_zh": "「只在手离开之后才被花费的水位」标记了一次必须说明回返路径的穿越。",
+      "live_url": "../archive/2026/11/2026-11-29/live/",
+      "archive_url": "../archive/2026/11/2026-11-29/",
+      "gif": "../archive/2026/11/2026-11-29/assets/visual-preview.gif",
+      "x": 18,
+      "y": -1,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4386,7 +4407,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 55
+      "count": 56
     }
   ],
   "links": [
@@ -5215,6 +5236,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-11-28"
     ],
     [
+      "2026-11-28",
+      "2026-11-29"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -5949,6 +5974,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-11-07",
       "2026-11-20"
+    ],
+    [
+      "2026-11-14",
+      "2026-11-29"
     ],
     [
       "2026-05-17",

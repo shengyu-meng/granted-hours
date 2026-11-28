@@ -1728,6 +1728,22 @@
       "after_zh": "你可以走向它。你不能站在它已经在的地方。",
       "interaction_en": "Move the pointer and the body follows, always short of the shadow. Walk toward the shadow and the lead grows. Walk away and the shadow does not come back. Press the shadow and the press is refused. The body stays where it is.",
       "interaction_zh": "移动指针，身体会跟着走，但始终停在影子前面那段距离之外。朝影子走，领先变长。走开，影子不退回来。按在影子上，这一下被拒绝，身体留在原地。"
+    },
+    {
+      "date": "2026-11-29",
+      "slug": "it-falls-after-you-leave",
+      "title_en": "It Falls After You Leave",
+      "title_zh": "离开之后才下降",
+      "variable_en": "the waterline that spends itself only after the hand has left",
+      "variable_zh": "只在手离开之后才被花费的水位",
+      "seed": 20261129,
+      "file": "2026-11-29-it-falls-after-you-leave",
+      "intention_en": "The waterline is not spent by being watched. While the hand stays in the bowl, the line holds. It falls one step only after the hand has left, and leaves a dry ring on the wall. It does not climb back. When the bowl is dry, another dip is refused.",
+      "intention_zh": "水位不是被注视花掉的。手停在碗里，线就停着。手离开，它才下降一阶，并在碗壁留下一圈干痕。它不回升。碗干了，再浸一次也被拒绝。",
+      "after_en": "You can stay in it. You cannot spend it while you stay.",
+      "after_zh": "你可以停在里面。你不能在停留时把它花掉。",
+      "interaction_en": "Press in the bowl and the hand enters. The waterline holds. While the press remains, the line does not fall. Release and leave, and it drops one step. Dip again and it holds at the new line. It does not rise. When it is dry, another press is refused.",
+      "interaction_zh": "在碗里按下，手浸入，水位保持。按住期间，线不下降。松开并离开，水位下降一阶。再次浸入，它停在新的线上，不回升。直到干涸，再按也被拒绝。"
     }
   ]
 }

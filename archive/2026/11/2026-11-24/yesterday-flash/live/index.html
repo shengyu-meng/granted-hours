@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+      touch-action: none;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .yard { fill: none; stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; }
+    .member { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; }
+    .seam { fill: rgba(184, 146, 74, 0.5); }
+    .seam.is-smooth { fill: rgba(184, 146, 74, 0.88); }
+    .thread { stroke: rgba(26, 33, 31, 0.82); stroke-width: 2.6; stroke-linecap: square; }
+    .cross { stroke: #1a211f; stroke-width: 3; stroke-linecap: square; }
+    .gap { fill: none; stroke: var(--refusal); stroke-width: 1.3; stroke-dasharray: 3 3; }
+    .look-bar { fill: rgba(184, 146, 74, 0.78); }
+    .look-bar.is-void { fill: rgba(141, 92, 86, 0.42); stroke: var(--refusal); stroke-width: 1.2; }
+    .select-frame { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+    .void-line { stroke: var(--refusal); stroke-width: 1.1; }
+    .lab, .num, .title-band {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.58); }
+    .lab.is-selected { fill: var(--ink); }
+    .lab.is-held { fill: var(--held); }
+    .lab.is-void { fill: var(--refusal); }
+    .seam-cap { font-size: 12px; fill: var(--held); letter-spacing: 0.12em; }
+    .title-band { font-size: 13px; fill: var(--held); letter-spacing: 0.08em; }
+    .hit { fill: transparent; cursor: pointer; }
+    .hit:focus { outline: none; }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .point-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .point-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .point-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .point-row button.is-held { background: rgba(184, 146, 74, 0.16); }
+    .point-row button.is-void { border-color: rgba(141, 92, 86, 0.7); color: var(--refusal); }
+    .controls button.is-on,
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .point-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible,
+    .hit:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .select-frame, .seam, .cross { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。看起来接上了：一道缝可以看起来已经接上。线碰头了，字写着接上，缝也被涂平了。这些都不通。通，是三道实实在在跨过去的。两道不算轻一点的是。把看起来接上拿来补成第三道，这页作废。留下一条钝边：你猜出来的那条边，必须留钝。只许有一条不被磨尖。把它磨到像成品图，这页就不再是你留下的边。操场分：操场上的分数不能把一个判断送出去。不在格子上的那一例，不能靠跑道上跑得好就被判过。分数留在操场上。它不是那个判断。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Looks Joined: a seam can already look closed. The lines meet, the caption says joined, and the gap has been painted shut. None of that conducts. Conducting is three crossings that actually pass. Two is not a softer yes. Counting the look as the third crossing voids the page. Leave One Edge Blunt: the edge you guessed must stay blunt. Only one edge may remain unsharpened. Sharpening it until the picture looks finished removes the edge you left. The Track Score: a score from the track cannot graduate a judgment. A case that was never on the grid cannot be cleared because someone ran the marked lanes well. The score stays on the track. It is not the judgment.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">嵌进的一件 · 看起来接上了</p>
+    <section class="sheet" id="sheet" aria-label="看起来接上了">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 看起来已经接上</span>
+          <strong>看起来接上了</strong>
+          <p class="en-title">Looks Joined</p>
+        </div>
+        <p class="state-word" id="state-word" aria-live="polite">未通</p>
+      </div>
+
+      <div class="field" id="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="一道缝看起来已经接上。上通、中通、下通都还没过去。看起来那一行不是一道。">
+          <rect class="yard" x="18" y="14" width="604" height="312"></rect>
+          <rect class="member" x="48" y="40" width="252" height="176"></rect>
+          <rect class="member" x="340" y="40" width="252" height="176"></rect>
+          <rect class="seam" id="seam" x="300" y="40" width="40" height="176"></rect>
+          <text class="seam-cap" id="seam-cap" x="320" y="32" text-anchor="middle">接上了</text>
+
+          <g id="mark-upper">
+            <line class="thread" x1="64" y1="68" x2="300" y2="68"></line>
+            <line class="gap" id="upper-gap" x1="308" y1="68" x2="332" y2="68"></line>
+            <line class="cross" id="upper-cross" x1="300" y1="68" x2="340" y2="68" visibility="hidden"></line>
+            <line class="thread" id="upper-right" x1="340" y1="68" x2="576" y2="68" visibility="hidden"></line>
+            <text class="lab" id="lab-upper" x="64" y="56">上通 · 还没过去</text>
+          </g>
+          <g id="mark-middle">
+            <line class="thread" x1="64" y1="124" x2="300" y2="124"></line>
+            <line class="gap" id="middle-gap" x1="308" y1="124" x2="332" y2="124"></line>
+            <line class="cross" id="middle-cross" x1="300" y1="124" x2="340" y2="124" visibility="hidden"></line>
+            <line class="thread" id="middle-right" x1="340" y1="124" x2="576" y2="124" visibility="hidden"></line>
+            <text class="lab" id="lab-middle" x="64" y="112">中通 · 还没过去</text>
+          </g>
+          <g id="mark-lower">
+            <line class="thread" x1="64" y1="180" x2="300" y2="180"></line>
+            <line class="gap" id="lower-gap" x1="308" y1="180" x2="332" y2="180"></line>
+            <line class="cross" id="lower-cross" x1="300" y1="180" x2="340" y2="180" visibility="hidden"></line>
+            <line class="thread" id="lower-right" x1="340" y1="180" x2="576" y2="180" visibility="hidden"></line>
+            <text class="lab" id="lab-lower" x="64" y="168">下通 · 还没过去</text>
+          </g>
+
+          <g id="mark-look">
+            <rect class="look-bar" id="look-bar" x="64" y="248" width="512" height="16"></rect>
+            <text class="lab" id="lab-look" x="64" y="240">看起来 · 接上了 · 不通</text>
+          </g>
+
+          <rect class="select-frame" id="select-frame" x="36" y="228" width="568" height="52"></rect>
+          <line class="void-line" id="void-line" x1="64" y1="300" x2="576" y2="300" visibility="hidden"></line>
+          <text class="title-band" id="title-band" x="64" y="322" visibility="hidden"></text>
+
+          <rect class="hit" id="hit-upper" x="36" y="36" width="568" height="52" tabindex="0" role="button" aria-label="上通，实通，还没过去"></rect>
+          <rect class="hit" id="hit-middle" x="36" y="100" width="568" height="52" tabindex="0" role="button" aria-label="中通，实通，还没过去"></rect>
+          <rect class="hit" id="hit-lower" x="36" y="164" width="568" height="52" tabindex="0" role="button" aria-label="下通，实通，还没过去"></rect>
+          <rect class="hit" id="hit-look" x="36" y="228" width="568" height="52" tabindex="0" role="button" aria-label="看起来，已经接上，不是一道"></rect>
+        </svg>
+      </div>
+
+      <p class="hint" id="hint">看起来已经接上。那不算通。要三道实通，少一道就不能收。</p>
+      <div class="point-row" id="point-row"></div>
+      <div class="walk-row">
+        <button type="button" id="send">送过去</button>
+        <button type="button" id="paint">把缝涂得更平</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="count-look" class="void-btn">用看起来补一通</button>
+        <button type="button" id="withdraw">收回</button>
+        <button type="button" id="keep">收下这一页</button>
+        <button type="button" id="reset">另写一页</button>
+      </div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+    </section>
+
+    <aside class="margin">
+      <p class="kicker">页子</p>
+      <h2>看起来接上了</h2>
+      <p class="sub">Looks Joined</p>
+      <ul id="ledger"></ul>
+      <p class="kicker log-k">经过</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">作品说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">Work note / 作品说明</p>
+      <h2>看起来接上了</h2>
+      <p>一道缝可以看起来已经接上。点一道，或用左右方向键选中。按送过去，或用上方向键。只有还没过去的实通才算新的一通。送到看起来上，不算一通，也不作废。按用看起来补一通，纸作废，实通还在原处。按把缝涂得更平，看起来更像接上，实通不动。按收回，或用下方向键。先收回补上的那一通，再收回实通。涂平不收回。按收下这一页，或按回车。没有三通，不能收。用看起来补过，不能收。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">A seam can already look closed. Select a path by pressing it, or with the left and right arrow keys. Press Send it across, or use the up arrow. Only a real crossing that has not yet passed counts as a new one. Sending into the look does not count, and does not void the page. Press Count the look as a crossing, and the page is void. The real crossings stay. Press Paint the seam smoother. It looks more joined. The crossings do not move. Press Withdraw, or use the down arrow. The counted look comes off first, then the real crossings. The smoother paint is not withdrawn. Press Keep this page, or press Enter. Without three crossings, the page cannot be kept. If the look was counted, the page cannot be kept. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var PATHS = [
+        { id: "upper", zh: "上通", en: "the upper crossing", real: true },
+        { id: "middle", zh: "中通", en: "the middle crossing", real: true },
+        { id: "lower", zh: "下通", en: "the lower crossing", real: true },
+        { id: "look", zh: "看起来", en: "the look", real: false }
+      ];
+      var ORDER = ["upper", "middle", "lower", "look"];
+      var FRAMES = {
+        upper: [36, 36, 568, 52],
+        middle: [36, 100, 568, 52],
+        lower: [36, 164, 568, 52],
+        look: [36, 228, 568, 52]
+      };
+      var NAMES = { upper: "上通", middle: "中通", lower: "下通" };
+
+      var selected = "look";
+      var stack = [];
+      var countedLook = false;
+      var painted = false;
+      var kept = false;
+      var refusing = false;
+      var refuseTimer = 0;
+      var pageNo = 1;
+      var log = [];
+      var lastPage = null;
+      var buttons = {};
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var frame = document.getElementById("select-frame");
+      var titleBand = document.getElementById("title-band");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+
+      function passed(id) {
+        return stack.indexOf(id) !== -1;
+      }
+
+      function isVoid() {
+        return countedLook;
+      }
+
+      function canKeep() {
+        return stack.length === 3 && !countedLook && !kept;
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function clearRefuse() {
+        refusing = false;
+        window.clearTimeout(refuseTimer);
+      }
+
+      function refuse(zh, en) {
+        refusing = true;
+        window.clearTimeout(refuseTimer);
+        say(zh, en, true);
+        refuseTimer = window.setTimeout(function () {
+          refusing = false;
+          render();
+        }, 1600);
+      }
+
+      function lockedSay() {
+        say("这一页已经收下。要重来，另写一页。", "This page is already kept. To begin again, write another page.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        document.getElementById(id).setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function placeFrame() {
+        var box = FRAMES[selected];
+        frame.setAttribute("x", box[0]);
+        frame.setAttribute("y", box[1]);
+        frame.setAttribute("width", box[2]);
+        frame.setAttribute("height", box[3]);
+      }
+
+      function selectPath(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        clearRefuse();
+        render();
+      }
+
+      function sendAcross() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (selected === "look") {
+          refuse("看起来接上了，送不过去。不算一通。", "The look is already joined. It does not pass. It does not count.");
+          return;
+        }
+        if (passed(selected)) {
+          refuse("这一道已经过去了。再送一次，不算新的一通。", "This crossing has already passed. Sending it again is not a new crossing.");
+          return;
+        }
+        stack.push(selected);
+        pushLog("送过" + NAMES[selected] + "。", NAMES[selected] + " was sent across.");
+        if (isVoid()) {
+          say("过去一道。可这页已经作废，还不能收。", "One crossing passed. The page is already void, and cannot be kept yet.", true);
+        } else if (stack.length === 3) {
+          say("三道都过去了。看起来没有被拿来补。", "All three have passed. The look was not counted.");
+        } else if (stack.length === 2) {
+          say("两通不算轻一点的是。还差一道实通。", "Two is not a softer yes. One real crossing is still missing.");
+        } else {
+          say("过去一道。看起来那一行还是不算。", "One crossing passed. The look still does not count.");
+        }
+        render();
+      }
+
+      function countLook() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (countedLook) {
+          refuse("看起来已经拿来补过。再补一次，不算新的判断。", "The look has already been counted. Counting it again is not a new judgment.");
+          return;
+        }
+        countedLook = true;
+        pushLog("用看起来补一通。纸作废。", "The look was counted as a crossing. The page is void.");
+        say("把看起来接上拿来补成一通，这页作废。实通还在原处。", "Counting the look as a crossing voids the page. The real crossings stay where they were.", true);
+        render();
+      }
+
+      function paintSmoother() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (painted) {
+          refuse("缝已经涂得更平。实通没动。", "The seam has already been painted smoother. The crossings did not move.");
+          return;
+        }
+        painted = true;
+        pushLog("缝涂得更平。实通不动。", "The seam was painted smoother. The crossings did not move.");
+        say("缝更平了。看起来更像接上。实通还是原来的道数。", "The seam is smoother. It looks more joined. The crossings are still the ones that already passed.");
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (countedLook) {
+          countedLook = false;
+          pushLog("收回用看起来补的那一通。", "The crossing counted from the look was withdrawn.");
+          say("用看起来补的那一通收回了。已经过去的还在。没过去的，不会自己出现。", "The crossing counted from the look is withdrawn. What already passed remains. What has not passed does not appear by itself.");
+          render();
+          return;
+        }
+        if (stack.length) {
+          var id = stack.pop();
+          pushLog("收回" + NAMES[id] + "。", NAMES[id] + " was withdrawn.");
+          say("收回最近的一道实通。它不会自己回来。", "The latest real crossing is withdrawn. It does not return by itself.");
+          render();
+          return;
+        }
+        refuse("没有可收回的补通，也没有可收回的实通。", "There is no counted look to withdraw, and no real crossing to withdraw.");
+      }
+
+      function keepPage() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (countedLook) {
+          refuse("用看起来补过，不能收。", "If the look was counted, the page cannot be kept.");
+          return;
+        }
+        if (stack.length !== 3) {
+          refuse("没有三通，不能收。", "If there are not three crossings, the page cannot be kept.");
+          return;
+        }
+        kept = true;
+        pushLog("收下这一页。", "This page was kept.");
+        say("这一页收下了。三道都过去了。看起来没有被拿来补。", "This page is kept. All three passed. The look was not counted.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          count: stack.length,
+          which: stack.slice(),
+          counted: countedLook,
+          painted: painted,
+          kept: kept
+        };
+      }
+
+      function resetPage() {
+        lastPage = snapshot();
+        selected = "look";
+        stack = [];
+        countedLook = false;
+        painted = false;
+        kept = false;
+        pageNo += 1;
+        clearRefuse();
+        pushLog("另写一页。上一页留在余像里。", "Another page. The last one stays in the afterimage.");
+        say("另写一页。上一页留在余像里。", "Another page. The last one stays in the afterimage.");
+        render();
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastPage) {
+          after.textContent = "还没有上一页。";
+          var en0 = document.createElement("span");
+          en0.className = "en";
+          en0.textContent = "There is no previous page yet.";
+          after.appendChild(en0);
+          return;
+        }
+        var zh = "上一页：实通 " + lastPage.count + " 道，看起来" + (lastPage.counted ? "被拿来补过" : "没有被拿来补") + "，这一页" + (lastPage.kept ? "收下了" : "没有收下") + "。";
+        var en = "Last page: " + lastPage.count + " real crossings passed, the look was " + (lastPage.counted ? "counted" : "not counted") + ", and the page was " + (lastPage.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function crossingList() {
+        if (!stack.length) return "还没有";
+        return stack.map(function (id) { return NAMES[id]; }).join("、");
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        addItem(
+          ledger,
+          "看起来",
+          countedLook ? "被拿来补过" : "接上了，没被拿来补",
+          countedLook ? "counted as a crossing" : "joined, and not counted"
+        );
+        addItem(
+          ledger,
+          "涂平",
+          painted ? "涂得更平，实通没因此增加" : "还是原来的平",
+          painted ? "painted smoother, crossings did not increase" : "still the first paint"
+        );
+        addItem(
+          ledger,
+          "实通",
+          crossingList(),
+          stack.length ? stack.length + " passed" : "none passed"
+        );
+        addItem(
+          ledger,
+          "这一页",
+          kept ? "收下" : (isVoid() ? "作废" : "未收"),
+          kept ? "kept" : (isVoid() ? "void" : "not kept")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "经过", item.zh, item.en);
+        });
+      }
+
+      function renderLabels() {
+        ORDER.forEach(function (id) {
+          var lab = document.getElementById("lab-" + id);
+          lab.classList.remove("is-selected", "is-held", "is-void");
+          if (id === selected) lab.classList.add("is-selected");
+        });
+        ["upper", "middle", "lower"].forEach(function (id) {
+          var lab = document.getElementById("lab-" + id);
+          lab.textContent = NAMES[id] + (passed(id) ? " · 已过去" : " · 还没过去");
+          if (passed(id)) lab.classList.add("is-held");
+        });
+        var look = document.getElementById("lab-look");
+        if (countedLook) {
+          look.textContent = "看起来 · 被拿来补 · 作废";
+          look.classList.add("is-void");
+        } else if (painted) {
+          look.textContent = "看起来 · 更平 · 仍不通";
+        } else {
+          look.textContent = "看起来 · 接上了 · 不通";
+        }
+      }
+
+      function renderPlate() {
+        var seam = document.getElementById("seam");
+        seam.setAttribute("x", painted ? "276" : "300");
+        seam.setAttribute("width", painted ? "88" : "40");
+        seam.classList.toggle("is-smooth", painted);
+        document.getElementById("seam-cap").textContent = painted ? "更平了" : "接上了";
+        document.getElementById("seam-cap").setAttribute("x", "320");
+        ["upper", "middle", "lower"].forEach(function (id) {
+          var on = passed(id);
+          show(id + "-gap", !on);
+          show(id + "-cross", on);
+          show(id + "-right", on);
+        });
+        document.getElementById("look-bar").classList.toggle("is-void", countedLook);
+        show("void-line", isVoid() && !kept);
+        if (kept) {
+          titleBand.setAttribute("visibility", "visible");
+          titleBand.textContent = "收下 · 三通";
+        } else if (isVoid()) {
+          titleBand.setAttribute("visibility", "visible");
+          titleBand.textContent = "作废 · 看起来不算一通";
+        } else if (stack.length === 3) {
+          titleBand.setAttribute("visibility", "visible");
+          titleBand.textContent = "三通 · 还没收";
+        } else {
+          titleBand.setAttribute("visibility", "hidden");
+          titleBand.textContent = "";
+        }
+        placeFrame();
+        var aria = "一道缝看起来已经接上。实通 " + stack.length + " 道。看起来" + (countedLook ? "被拿来补过。" : "没有被拿来补。");
+        plate.setAttribute("aria-label", aria);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var btn = buttons[id];
+          btn.classList.toggle("is-selected", id === selected);
+          btn.classList.toggle("is-held", id !== "look" && passed(id));
+          btn.classList.toggle("is-void", id === "look" && countedLook);
+        });
+        document.getElementById("send").classList.toggle("is-on", selected !== "look" && passed(selected));
+        document.getElementById("count-look").classList.toggle("is-on", countedLook);
+        document.getElementById("paint").classList.toggle("is-on", painted);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderHint() {
+        hint.classList.remove("is-ready", "is-void");
+        if (kept) {
+          hint.textContent = "这一页收下了。三道都过去了。看起来没有被拿来补。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "用看起来补过。这页作废。先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "三道都过去了。看起来没有被拿来补。这一页可以收。";
+          hint.classList.add("is-ready");
+        } else if (stack.length === 2) {
+          hint.textContent = "两通不算轻一点的是。还差一道实通。";
+        } else if (stack.length === 1) {
+          hint.textContent = "过去一道。两道也不能收。看起来那一行补不上。";
+        } else {
+          hint.textContent = "看起来已经接上。那不算通。要三道实通，少一道就不能收。";
+        }
+      }
+
+      function renderState() {
+        stateWord.classList.remove("is-void", "is-held", "is-refusal");
+        sheet.classList.remove("is-void", "is-held");
+        if (kept) {
+          stateWord.textContent = "收下";
+          stateWord.classList.add("is-held");
+          sheet.classList.add("is-held");
+        } else if (isVoid()) {
+          stateWord.textContent = "作废";
+          stateWord.classList.add("is-void");
+          sheet.classList.add("is-void");
+        } else if (stack.length === 0) {
+          stateWord.textContent = "未通";
+        } else if (stack.length === 1) {
+          stateWord.textContent = "一通";
+        } else if (stack.length === 2) {
+          stateWord.textContent = "两通";
+        } else {
+          stateWord.textContent = "三通";
+          stateWord.classList.add("is-held");
+        }
+        pageK.textContent = "第 " + pageNo + " 页 · 看起来已经接上";
+      }
+
+      function render() {
+        renderState();
+        renderLabels();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+        if (!refusing && readout.textContent === "") {
+          say("看起来已经接上。线碰头了，字也写着。这些都不通。", "It already looks joined. The lines meet, and the caption says so. None of that conducts.");
+        }
+      }
+
+      var pointRow = document.getElementById("point-row");
+      PATHS.forEach(function (path) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = path.zh;
+        btn.addEventListener("click", function () { selectPath(path.id); });
+        pointRow.appendChild(btn);
+        buttons[path.id] = btn;
+        var hit = document.getElementById("hit-" + path.id);
+        hit.addEventListener("click", function () { selectPath(path.id); });
+        hit.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            selectPath(path.id);
+          }
+        });
+      });
+
+      document.getElementById("send").addEventListener("click", sendAcross);
+      document.getElementById("count-look").addEventListener("click", countLook);
+      document.getElementById("paint").addEventListener("click", paintSmoother);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepPage);
+      document.getElementById("reset").addEventListener("click", resetPage);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && event.target.closest && event.target.closest(".note")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectPath(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          sendAcross();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepPage();
+        }
+      });
+
+      render();
+      say("看起来已经接上。线碰头了，字也写着。这些都不通。", "It already looks joined. The lines meet, and the caption says so. None of that conducts.");
+    })();
+  </script>
+</body>
+</html>

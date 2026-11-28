@@ -4749,5 +4749,29 @@
     },
     "bgm": "archive/2026/11/2026-11-28/live/2026-11-28-the-shadow-keeps-its-lead-bgm.mp3",
     "visual_preview": "archive/2026/11/2026-11-28/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-11-29",
+    "source_date": "2026-11-28",
+    "crystallization_date": "2026-11-29",
+    "title_en": "It Falls After You Leave",
+    "title_zh": "离开之后才下降",
+    "type": "live",
+    "seed": 20261129,
+    "preview": "archive/2026/11/2026-11-29/assets/preview.png",
+    "gif": "archive/2026/11/2026-11-29/assets/visual-preview.gif",
+    "archive_url": "archive/2026/11/2026-11-29/",
+    "live_url": "archive/2026/11/2026-11-29/live/",
+    "variable_en": "the waterline that spends itself only after the hand has left",
+    "variable_zh": "只在手离开之后才被花费的水位",
+    "brief_en": "The waterline is not spent by being watched. While the hand stays in the bowl, the line holds. It falls one step only after the hand has left, and leaves a dry ring on the wall. It does not climb back. When the bowl is dry, another dip is refused.",
+    "brief_zh": "水位不是被注视花掉的。手停在碗里，线就停着。手离开，它才下降一阶，并在碗壁留下一圈干痕。它不回升。碗干了，再浸一次也被拒绝。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/11/2026-11-29/live/2026-11-29-it-falls-after-you-leave-bgm.mp3",
+    "visual_preview": "archive/2026/11/2026-11-29/assets/visual-preview.gif"
   }
 ]
