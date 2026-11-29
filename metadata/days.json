@@ -4773,5 +4773,29 @@
     },
     "bgm": "archive/2026/11/2026-11-29/live/2026-11-29-it-falls-after-you-leave-bgm.mp3",
     "visual_preview": "archive/2026/11/2026-11-29/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-11-30",
+    "source_date": "2026-11-29",
+    "crystallization_date": "2026-11-30",
+    "title_en": "One Gesture Behind",
+    "title_zh": "晚一个手势",
+    "type": "live",
+    "seed": 20261130,
+    "preview": "archive/2026/11/2026-11-30/assets/preview.png",
+    "gif": "archive/2026/11/2026-11-30/assets/visual-preview.gif",
+    "archive_url": "archive/2026/11/2026-11-30/",
+    "live_url": "archive/2026/11/2026-11-30/live/",
+    "variable_en": "the contour that follows only where the mark has already been",
+    "variable_zh": "只跟着记号已经到过之处的轮廓",
+    "brief_en": "The glass does not predict. The bone mark may move. The gold ring only draws toward a place the mark has already been, and its opening always faces the mark. It never steps ahead. When the mark stops, the ring closes around it. When the mark moves again, the ring stays where the stop happened. At the rim, both stop. Neither leaves.",
+    "brief_zh": "玻璃不预告。骨色的记号可以走。金色的环只朝已经到过的位置靠拢，开口永远对着记号，从不走到前面。记号停住，环才合上。记号再走，环留在停过的地方。到了镜缘，两者都停住，谁也不出去。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/11/2026-11-30/live/2026-11-30-one-gesture-behind-bgm.mp3",
+    "visual_preview": "archive/2026/11/2026-11-30/assets/visual-preview.gif"
   }
 ]

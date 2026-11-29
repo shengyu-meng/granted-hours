@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .yard { fill: none; stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; }
+    .empty-frame { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; stroke-dasharray: 4 4; }
+    .ink { fill: none; stroke: #1a211f; stroke-width: 1.6; stroke-linecap: square; }
+    .ink-fill { fill: rgba(26, 33, 31, 0.08); stroke: #1a211f; stroke-width: 1.4; }
+    .window { fill: rgba(127, 158, 166, 0.45); stroke: none; }
+    .sell { fill: rgba(184, 146, 74, 0.28); stroke: rgba(109, 84, 36, 0.7); stroke-width: 1.4; }
+    .seal {
+      fill: rgba(26, 33, 31, 0.04);
+      stroke: rgba(26, 33, 31, 0.28);
+      stroke-width: 1;
+    }
+    .seal.is-open { fill: rgba(255, 255, 255, 0.35); }
+    .seal.is-shut { fill: rgba(26, 33, 31, 0.78); }
+    .seal.is-void { fill: rgba(141, 92, 86, 0.22); stroke: var(--refusal); }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.62); }
+    .lab.on-shut { fill: rgba(230, 220, 203, 0.86); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--held); letter-spacing: 0.12em; }
+    .void-line { stroke: var(--refusal); stroke-width: 1.2; }
+    .ad-band { fill: rgba(141, 92, 86, 0.16); stroke: var(--refusal); stroke-width: 1; }
+    .object-ring { fill: none; stroke: var(--refusal); stroke-width: 1.4; }
+    .quality-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .select-frame { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+    .write-row, .point-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .write-row input {
+      flex: 1 1 180px;
+      min-height: 44px;
+      min-width: 0;
+      padding: 0 12px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.35);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+    .write-row input:disabled { color: rgba(26, 33, 31, 0.45); }
+    .point-row button, .controls button, .walk-row button, .note-close, .note-btn, .write-row button {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .point-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .point-row button.is-held, .walk-row button.is-on, .controls button.is-on, .write-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .point-row button.is-void, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .point-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .write-row button:focus-visible,
+    .write-row input:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .select-frame, .seal { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。配错的那张：先写这片地真正有、可是正面照片说不出口的一个性质，只许一句，不许用好看、荒、静。再配一个跟这片地无关的场面。没看过说明的人猜中那个性质，卡才算数。他猜中的是画上的物件，或者猜成一句广告，卡作废。这一档：只写三个先后相连的一刻钟，不写钟点。每档只许一种状况。过了就划掉，不许补看，不许挪到后面。三档里只要有一档写完还能看，整张卡作废。那是这片地又变回一个等你有空再点开的文件。先有的那条：一条消息要改看法，得先碰到一句在看见它之前就已经写下、而且能被打脸的话。写不出这句，消息不许说话。它只改了心情，没改那句条件，就记成噪音。不写买卖。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Paired Wrong: first write one quality the land actually has that a frontal picture cannot say. One sentence. Do not use pretty, desolate, or still. Then pair a scene that has nothing to do with the land. The card counts only if someone who has not read the note guesses that quality. If they name the drawn object, or turn it into an advertisement, the card is void. This Slot: write only three quarter-hours in a row, and no clock time. Each slot may hold one condition. When it passes, strike it. No catching up, and no moving it later. If any of the three can still be watched after it was written, the whole card is void. The land has turned back into a file that waits until there is time to open it. The Line Already There: a message may change a view only if it meets a sentence written before the message was seen, and that sentence can be proven wrong. If that sentence cannot be written, the message may not speak. If it changes only a mood and not the condition, it is noise. No trade is written.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">嵌进的一件 · 配错的那张</p>
+    <section class="sheet" id="sheet" aria-label="配错的那张">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还不是一张图</span>
+          <strong>配错的那张</strong>
+          <p class="en-title">Paired Wrong</p>
+        </div>
+        <p class="state-word" id="state-word" aria-live="polite">未写</p>
+      </div>
+
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没有配场面。那一句还没写。图上不写性质。">
+          <rect class="yard" x="18" y="14" width="604" height="312"></rect>
+          <g id="draw-empty">
+            <rect class="empty-frame" x="48" y="36" width="544" height="168"></rect>
+            <text class="lab" x="320" y="124" text-anchor="middle">还不是一张图</text>
+          </g>
+          <g id="draw-train" visibility="hidden">
+            <line class="ink" x1="48" y1="168" x2="592" y2="168"></line>
+            <rect class="ink-fill" x="150" y="92" width="340" height="76"></rect>
+            <rect class="window" x="172" y="108" width="36" height="22"></rect>
+            <rect class="window" x="224" y="108" width="36" height="22"></rect>
+            <rect class="window" x="276" y="108" width="36" height="22"></rect>
+            <rect class="window" x="392" y="108" width="36" height="22"></rect>
+            <rect class="window" x="444" y="108" width="36" height="22"></rect>
+            <circle class="window" cx="138" cy="118" r="8"></circle>
+            <text class="cap" x="320" y="64" text-anchor="middle">夜班火车</text>
+          </g>
+          <g id="draw-bowl" visibility="hidden">
+            <path class="ink" d="M210 150 C210 92 430 92 430 150"></path>
+            <line class="ink" x1="198" y1="150" x2="442" y2="150"></line>
+            <line class="ink" x1="250" y1="168" x2="390" y2="168"></line>
+            <text class="cap" x="320" y="64" text-anchor="middle">翻过来的碗</text>
+          </g>
+          <g id="draw-hall" visibility="hidden">
+            <rect class="ink-fill" x="120" y="78" width="70" height="28"></rect>
+            <rect class="ink-fill" x="210" y="78" width="70" height="28"></rect>
+            <rect class="ink-fill" x="300" y="78" width="70" height="28"></rect>
+            <rect class="ink-fill" x="390" y="78" width="70" height="28"></rect>
+            <rect class="ink-fill" x="150" y="122" width="70" height="28"></rect>
+            <rect class="ink-fill" x="250" y="122" width="70" height="28"></rect>
+            <rect class="ink-fill" x="350" y="122" width="70" height="28"></rect>
+            <rect class="ink-fill" x="180" y="166" width="70" height="28"></rect>
+            <rect class="ink-fill" x="290" y="166" width="70" height="28"></rect>
+            <text class="cap" x="320" y="56" text-anchor="middle">空着的考场</text>
+          </g>
+          <g id="draw-bench" visibility="hidden">
+            <line class="ink" x1="150" y1="78" x2="150" y2="108"></line>
+            <line class="ink" x1="250" y1="78" x2="250" y2="108"></line>
+            <line class="ink" x1="350" y1="78" x2="350" y2="108"></line>
+            <line class="ink" x1="450" y1="78" x2="450" y2="108"></line>
+            <rect class="ink-fill" x="120" y="132" width="400" height="18"></rect>
+            <line class="ink" x1="160" y1="150" x2="160" y2="184"></line>
+            <line class="ink" x1="480" y1="150" x2="480" y2="184"></line>
+            <text class="cap" x="320" y="56" text-anchor="middle">更衣室的长凳</text>
+          </g>
+          <g id="draw-front" visibility="hidden">
+            <rect class="sell" x="96" y="58" width="448" height="132"></rect>
+            <text class="cap" x="320" y="118" text-anchor="middle">能卖的那张</text>
+            <text class="lab" x="320" y="142" text-anchor="middle">正面</text>
+          </g>
+          <rect class="object-ring" id="object-ring" x="40" y="28" width="560" height="184" visibility="hidden"></rect>
+          <rect class="ad-band" id="ad-band" x="48" y="188" width="544" height="28" visibility="hidden"></rect>
+          <text class="lab is-void" id="ad-label" x="320" y="207" text-anchor="middle" visibility="hidden">广告</text>
+          <rect class="quality-mark" id="quality-mark" x="292" y="36" width="56" height="18" visibility="hidden"></rect>
+          <text class="lab is-held" id="quality-label" x="320" y="49" text-anchor="middle" visibility="hidden">性质</text>
+          <rect class="seal" id="seal" x="48" y="236" width="544" height="42"></rect>
+          <text class="lab" id="seal-label" x="320" y="262" text-anchor="middle">还没写那一句</text>
+          <line class="void-line" id="void-line" x1="48" y1="300" x2="592" y2="300" visibility="hidden"></line>
+          <text class="lab is-void" id="void-label" x="48" y="322" visibility="hidden">作废</text>
+          <rect class="select-frame" id="select-frame" x="40" y="28" width="560" height="184"></rect>
+        </svg>
+      </div>
+
+      <p class="hint" id="hint">先写一句说不出口的性质。不许用好看、荒、静。图上不写它。</p>
+      <div class="write-row">
+        <input id="quality-input" type="text" maxlength="48" autocomplete="off" aria-label="写下说不出口的那一句" placeholder="只许一句">
+        <button type="button" id="write-btn">写下这一句</button>
+      </div>
+      <div class="point-row" id="point-row">
+        <button type="button" id="scene-train" data-kind="scene" data-id="train">夜班火车</button>
+        <button type="button" id="scene-bowl" data-kind="scene" data-id="bowl">翻过来的碗</button>
+        <button type="button" id="scene-hall" data-kind="scene" data-id="hall">空着的考场</button>
+        <button type="button" id="scene-bench" data-kind="scene" data-id="bench">更衣室的长凳</button>
+        <button type="button" id="scene-front" class="void-btn" data-kind="scene" data-id="front">这片地的正面</button>
+      </div>
+      <div class="walk-row">
+        <button type="button" id="pair">配上这场</button>
+        <button type="button" id="cover">盖上这一句</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="guess-quality">猜那个性质</button>
+        <button type="button" id="guess-object" class="void-btn">猜画上的物件</button>
+        <button type="button" id="guess-ad" class="void-btn">猜成广告</button>
+        <button type="button" id="withdraw">收回</button>
+        <button type="button" id="keep">收下这一页</button>
+        <button type="button" id="reset">另写一页</button>
+      </div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+    </section>
+
+    <aside class="margin">
+      <p class="kicker">页子</p>
+      <h2>配错的那张</h2>
+      <p class="sub">Paired Wrong</p>
+      <ul id="ledger"></ul>
+      <p class="kicker log-k">经过</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">作品说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">Work note / 作品说明</p>
+      <h2>配错的那张</h2>
+      <p>先写一句说不出口的性质。点一个场面，或用左右方向键选中。按配上这场，或用上方向键。配这片地的正面，卡作废。按盖上这一句。说明还露着，猜不算。按猜那个性质，才算数。按猜画上的物件，或猜成广告，卡作废。按收回，或用下方向键。按收下这一页，或在框外按回车。图上不写出那一句。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Write one quality a frontal picture cannot say. Select a scene by pressing it, or with the left and right arrow keys. Press Pair this scene, or use the up arrow. Pairing the land front on voids the card. Press Cover the sentence. If the note is still showing, a guess does not count. Press Guess the quality. Only that counts. Press Guess the drawn object, or Guess it as an advertisement, and the card is void. Press Withdraw, or use the down arrow. Press Keep this card, or press Enter outside the field. The picture never writes the sentence. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["train", "bowl", "hall", "bench", "front", "cover", "quality", "object", "ad"];
+      var SCENES = {
+        train: { zh: "夜班火车", en: "a night train", front: false },
+        bowl: { zh: "翻过来的碗", en: "an overturned bowl", front: false },
+        hall: { zh: "空着的考场", en: "an empty exam hall", front: false },
+        bench: { zh: "更衣室的长凳", en: "a changing-room bench", front: false },
+        front: { zh: "这片地的正面", en: "the land, front on", front: true }
+      };
+      var GUESS = {
+        quality: { zh: "性质", en: "the quality" },
+        object: { zh: "物件", en: "the drawn object" },
+        ad: { zh: "广告", en: "an advertisement" }
+      };
+      var OBJECT_WORD = /火车|碗|考场|长凳|更衣|广告|\b(?:train|trains|bowl|bowls|exam|bench|benches|advertisement|advertisements)\b/i;
+      var BANNED = /好看|荒|静|\b(?:pretty|desolate|still)\b/i;
+
+      var selected = "train";
+      var stack = [];
+      var quality = "";
+      var scene = "";
+      var covered = false;
+      var guess = "";
+      var kept = false;
+      var refusing = false;
+      var refuseTimer = 0;
+      var pageNo = 1;
+      var log = [];
+      var lastPage = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var input = document.getElementById("quality-input");
+      var frame = document.getElementById("select-frame");
+
+      function isVoid() {
+        return scene === "front" || guess === "object" || guess === "ad";
+      }
+
+      function canKeep() {
+        return !!quality && scene && scene !== "front" && covered && guess === "quality" && !kept;
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function clearRefuse() {
+        refusing = false;
+        window.clearTimeout(refuseTimer);
+      }
+
+      function refuse(zh, en) {
+        refusing = true;
+        window.clearTimeout(refuseTimer);
+        say(zh, en, true);
+        refuseTimer = window.setTimeout(function () {
+          refusing = false;
+          render();
+        }, 1600);
+      }
+
+      function lockedSay() {
+        say("这一页已经收下。要重来，另写一页。", "This card is already kept. To begin again, write another card.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function prepare(raw) {
+        return String(raw || "").replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
+      }
+
+      function sentenceFault(raw) {
+        var text = prepare(raw);
+        var compact = text.replace(/ /g, "");
+        if (!compact) return "empty";
+        if (compact.length < 4) return "short";
+        if (compact.length > 42) return "long";
+        var body = compact.replace(/[。！？.!?]$/, "");
+        if (/[。！？.!?;；]/.test(body)) return "two";
+        if (BANNED.test(text)) return "banned";
+        if (OBJECT_WORD.test(text)) return "object";
+        return "";
+      }
+
+      function faultSay(kind) {
+        if (kind === "empty") return ["先写一句。只许一句。", "Write one sentence first. Only one."];
+        if (kind === "short") return ["太短，还不成一句。", "Too short to be a sentence."];
+        if (kind === "long" || kind === "two") return ["只许一句。", "Only one sentence."];
+        if (kind === "banned") return ["不许用好看、荒、静。", "Do not use pretty, desolate, or still."];
+        return ["这一句在说画得出来的物件。性质不是物件。", "This sentence names something that can be drawn. The quality is not the object."];
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        clearRefuse();
+        render();
+      }
+
+      function writeSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (quality) {
+          refuse("这一句已经写下。要改，先收回。", "The sentence is already written. Withdraw it before writing another.");
+          return;
+        }
+        var fault = sentenceFault(input.value);
+        if (fault) {
+          var pair = faultSay(fault);
+          refuse(pair[0], pair[1]);
+          return;
+        }
+        quality = prepare(input.value);
+        stack.push("quality");
+        input.value = "";
+        pushLog("写下这一句。图上不写它。", "The sentence was written. The picture does not say it.");
+        say("这一句写下了。还没盖上。还没配场面。", "The sentence is written. It is not covered. No scene is paired yet.");
+        render();
+      }
+
+      function pairScene(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!quality) {
+          refuse("先写那一句。不配场面。", "Write the sentence first. No scene is paired.");
+          return;
+        }
+        if (scene) {
+          refuse("已经配过一场。要换，先收回。", "A scene is already paired. Withdraw it before pairing another.");
+          return;
+        }
+        scene = id;
+        stack.push("scene");
+        if (id === "front") {
+          pushLog("配了这片地的正面。卡作废。", "The land was paired front on. The card is void.");
+          say("配的是能卖的那张。卡作废。", "This is the sellable picture. The card is void.", true);
+        } else {
+          pushLog("配了" + SCENES[id].zh + "。", SCENES[id].en + " was paired.");
+          say("配了一场无关的。这还不是猜。", "An unrelated scene is paired. This is not yet a guess.");
+        }
+        render();
+      }
+
+      function coverSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!quality) {
+          refuse("还没写那一句，盖不上。", "The sentence has not been written, so it cannot be covered.");
+          return;
+        }
+        if (!scene) {
+          refuse("还没配场面，盖不上。", "No scene is paired, so the sentence cannot be covered.");
+          return;
+        }
+        if (covered) {
+          refuse("已经盖上。图上仍然不写它。", "It is already covered. The picture still does not write it.");
+          return;
+        }
+        covered = true;
+        stack.push("cover");
+        pushLog("盖上这一句。", "The sentence was covered.");
+        say("这一句盖上了。图上不写它。", "The sentence is covered. The picture does not write it.");
+        render();
+      }
+
+      function guessAs(kind) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!covered) {
+          refuse("说明还露着。这不是没看过说明的人。", "The note is still showing. This is not someone who has not read it.");
+          return;
+        }
+        if (guess) {
+          refuse("已经猜过。要改，先收回。", "A guess is already there. Withdraw it before guessing again.");
+          return;
+        }
+        guess = kind;
+        stack.push("guess");
+        if (kind === "quality") {
+          pushLog("猜中的是那个性质。图上仍然不写它。", "The guess named the quality. The picture still does not write it.");
+          say("猜中的是那个性质。图上仍然不写它。", "The guess named the quality. The picture still does not write it.");
+        } else if (kind === "object") {
+          pushLog("猜中的是画上的物件。卡作废。", "The guess named the drawn object. The card is void.");
+          say("猜中的是画上的物件。卡作废。", "The guess named the drawn object. The card is void.", true);
+        } else {
+          pushLog("猜成一句广告。卡作废。", "The guess turned it into an advertisement. The card is void.");
+          say("猜成一句广告。卡作废。", "The guess turned it into an advertisement. The card is void.", true);
+        }
+        render();
+      }
+
+      function doSelected() {
+        if (selected === "cover") coverSentence();
+        else if (selected === "quality" || selected === "object" || selected === "ad") guessAs(selected);
+        else pairScene(selected);
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!stack.length) {
+          refuse("没有可收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        var step = stack.pop();
+        if (step === "guess") {
+          guess = "";
+          pushLog("收回这一猜。它不会自己回来。", "The guess was withdrawn. It does not return by itself.");
+          say("收回这一猜。它不会自己回来。", "The guess was withdrawn. It does not return by itself.");
+        } else if (step === "cover") {
+          covered = false;
+          pushLog("收回盖上的那一步。说明又露着。", "The cover was withdrawn. The note is showing again.");
+          say("收回盖上的那一步。说明又露着。猜不算。", "The cover was withdrawn. The note is showing again. A guess would not count.");
+        } else if (step === "scene") {
+          var gone = scene;
+          scene = "";
+          pushLog("收回" + (SCENES[gone] ? SCENES[gone].zh : "这场") + "。它不会自己回来。", "The scene was withdrawn. It does not return by itself.");
+          say("收回这场。它不会自己回来。", "The scene was withdrawn. It does not return by itself.");
+        } else {
+          quality = "";
+          pushLog("收回这一句。它不会自己回来。", "The sentence was withdrawn. It does not return by itself.");
+          say("收回这一句。它不会自己回来。图上本来也不写它。", "The sentence was withdrawn. It does not return by itself. The picture was not writing it.");
+        }
+        render();
+      }
+
+      function keepCard() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (scene === "front") {
+          refuse("配的是能卖的那张，不能收。", "If the scene is the frontal picture, the card cannot be kept.");
+          return;
+        }
+        if (guess === "object" || guess === "ad") {
+          refuse("猜的不是性质，不能收。", "If the guess is not the quality, the card cannot be kept.");
+          return;
+        }
+        if (!quality) {
+          refuse("没有那一句，不能收。", "Without the sentence, the card cannot be kept.");
+          return;
+        }
+        if (!scene) {
+          refuse("还没配场面，不能收。", "No scene is paired, so the card cannot be kept.");
+          return;
+        }
+        if (!covered) {
+          refuse("说明没盖上，不能收。", "If the note is still showing, the card cannot be kept.");
+          return;
+        }
+        if (guess !== "quality") {
+          refuse("没看过说明的人还没猜中性质，不能收。", "Someone who has not read the note has not yet named the quality, so the card cannot be kept.");
+          return;
+        }
+        kept = true;
+        pushLog("收下这一页。图上仍然不写那一句。", "This card was kept. The picture still does not write the sentence.");
+        say("这一页收下了。猜中的是性质。图上仍然不写它。", "This card is kept. The guess named the quality. The picture still does not write it.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          scene: scene ? SCENES[scene].zh : "还没配",
+          sceneEn: scene ? SCENES[scene].en : "no scene",
+          covered: covered,
+          guess: guess ? GUESS[guess].zh : "还没猜",
+          guessEn: guess ? GUESS[guess].en : "no guess",
+          voided: isVoid(),
+          kept: kept
+        };
+      }
+
+      function resetCard() {
+        lastPage = snapshot();
+        selected = "train";
+        stack = [];
+        quality = "";
+        scene = "";
+        covered = false;
+        guess = "";
+        kept = false;
+        pageNo += 1;
+        input.value = "";
+        clearRefuse();
+        pushLog("另写一页。上一页留在余像里。", "Another card. The last one stays in the afterimage.");
+        say("另写一页。上一页留在余像里。那一句没有被记下来。", "Another card. The last one stays in the afterimage. The sentence was not recorded.");
+        render();
+      }
+
+      function placeFrame() {
+        var box = selected === "cover"
+          ? [40, 228, 560, 58]
+          : (selected === "quality" || selected === "object" || selected === "ad")
+            ? [40, 214, 560, 72]
+            : [40, 28, 560, 184];
+        frame.setAttribute("x", box[0]);
+        frame.setAttribute("y", box[1]);
+        frame.setAttribute("width", box[2]);
+        frame.setAttribute("height", box[3]);
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastPage) {
+          after.appendChild(document.createTextNode("还没有上一页。"));
+          var en0 = document.createElement("span");
+          en0.className = "en";
+          en0.textContent = "There is no previous card yet.";
+          after.appendChild(en0);
+          return;
+        }
+        var zh = "上一页：场面是" + lastPage.scene + "，那一句" + (lastPage.covered ? "已盖上" : "没盖上") + "，陌生人猜中" + lastPage.guess + "，这一页" + (lastPage.kept ? "收下了" : "没有收下") + "。";
+        var en = "Last card: the scene was " + lastPage.sceneEn + ", the sentence was " + (lastPage.covered ? "covered" : "not covered") + ", the stranger named " + lastPage.guessEn + ", and the card was " + (lastPage.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        addItem(
+          ledger,
+          "那一句",
+          !quality ? "还没写" : (covered ? "已盖上，图上不写" : "已写下，说明还露着"),
+          !quality ? "not written" : (covered ? "covered, and not on the picture" : "written, and the note is still showing")
+        );
+        addItem(
+          ledger,
+          "场面",
+          scene ? SCENES[scene].zh : "还没配",
+          scene ? SCENES[scene].en : "not paired"
+        );
+        addItem(
+          ledger,
+          "陌生人",
+          guess ? ("猜中" + GUESS[guess].zh) : "还没猜",
+          guess ? ("named " + GUESS[guess].en) : "has not guessed"
+        );
+        addItem(
+          ledger,
+          "这一页",
+          kept ? "收下" : (isVoid() ? "作废" : "未收"),
+          kept ? "kept" : (isVoid() ? "void" : "not kept")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "经过", item.zh, item.en);
+        });
+      }
+
+      function renderPlate() {
+        ["empty", "train", "bowl", "hall", "bench", "front"].forEach(function (id) {
+          show("draw-" + id, scene ? id === scene : id === "empty");
+        });
+        var seal = document.getElementById("seal");
+        seal.classList.remove("is-open", "is-shut", "is-void");
+        var sealLabel = document.getElementById("seal-label");
+        sealLabel.classList.remove("on-shut", "is-void", "is-held");
+        if (!quality) {
+          sealLabel.textContent = "还没写那一句";
+        } else if (!covered) {
+          seal.classList.add("is-open");
+          sealLabel.textContent = "一句还露着";
+        } else {
+          seal.classList.add("is-shut");
+          sealLabel.classList.add("on-shut");
+          sealLabel.textContent = "已盖上";
+        }
+        if (isVoid() && !kept) seal.classList.add("is-void");
+        show("object-ring", guess === "object");
+        show("ad-band", guess === "ad");
+        show("ad-label", guess === "ad");
+        show("quality-mark", guess === "quality");
+        show("quality-label", guess === "quality");
+        show("void-line", isVoid() && !kept);
+        show("void-label", isVoid() && !kept);
+        if (isVoid() && !kept) {
+          document.getElementById("void-label").textContent = scene === "front" && guess !== "object" && guess !== "ad"
+            ? "作废 · 能卖的那张"
+            : (guess === "ad" ? "作废 · 广告" : "作废 · 物件");
+        }
+        placeFrame();
+        var aria = "场面" + (scene ? SCENES[scene].zh : "还没配") + "。那一句" + (covered ? "已盖上。" : (quality ? "还露着。" : "还没写。")) + "图上不写性质。";
+        plate.setAttribute("aria-label", aria);
+      }
+
+      function renderButtons() {
+        ["train", "bowl", "hall", "bench", "front"].forEach(function (id) {
+          var btn = document.getElementById("scene-" + id);
+          btn.classList.toggle("is-selected", selected === id);
+          btn.classList.toggle("is-held", scene === id && id !== "front");
+          btn.classList.toggle("is-void", scene === id && id === "front");
+        });
+        document.getElementById("cover").classList.toggle("is-on", covered || selected === "cover");
+        document.getElementById("cover").classList.toggle("is-selected", selected === "cover");
+        document.getElementById("pair").classList.toggle("is-on", !!scene && scene !== "front");
+        document.getElementById("guess-quality").classList.toggle("is-on", guess === "quality");
+        document.getElementById("guess-quality").classList.toggle("is-selected", selected === "quality");
+        document.getElementById("guess-object").classList.toggle("is-on", guess === "object");
+        document.getElementById("guess-object").classList.toggle("is-selected", selected === "object");
+        document.getElementById("guess-ad").classList.toggle("is-on", guess === "ad");
+        document.getElementById("guess-ad").classList.toggle("is-selected", selected === "ad");
+        document.getElementById("keep").classList.toggle("is-on", kept);
+        document.getElementById("write-btn").classList.toggle("is-on", !!quality);
+        input.disabled = !!quality;
+        input.placeholder = covered ? "已盖上" : (quality ? "已写下" : "只许一句");
+      }
+
+      function renderHint() {
+        hint.classList.remove("is-ready", "is-void");
+        if (kept) {
+          hint.textContent = "这一页收下了。猜中的是性质。图上仍然不写它。";
+          hint.classList.add("is-ready");
+        } else if (scene === "front") {
+          hint.textContent = "配的是能卖的那张。这页作废。先收回。";
+          hint.classList.add("is-void");
+        } else if (guess === "object" || guess === "ad") {
+          hint.textContent = "猜的不是性质。这页作废。先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "性质被猜中。说明盖着。这一页可以收。";
+          hint.classList.add("is-ready");
+        } else if (!quality) {
+          hint.textContent = "先写一句说不出口的性质。不许用好看、荒、静。图上不写它。";
+        } else if (!scene) {
+          hint.textContent = "再配一个无关的场面。正面那张作废。";
+        } else if (!covered) {
+          hint.textContent = "说明还露着。先盖上。这时候猜不算。";
+        } else {
+          hint.textContent = "盖上了。让没看过说明的人猜。只有性质算数。";
+        }
+      }
+
+      function renderState() {
+        stateWord.classList.remove("is-void", "is-held", "is-refusal");
+        sheet.classList.remove("is-void", "is-held");
+        if (kept) {
+          stateWord.textContent = "收下";
+          stateWord.classList.add("is-held");
+          sheet.classList.add("is-held");
+        } else if (isVoid()) {
+          stateWord.textContent = "作废";
+          stateWord.classList.add("is-void");
+          sheet.classList.add("is-void");
+        } else if (canKeep()) {
+          stateWord.textContent = "可收";
+          stateWord.classList.add("is-held");
+        } else if (!quality) {
+          stateWord.textContent = "未写";
+        } else if (!covered) {
+          stateWord.textContent = "未盖";
+        } else {
+          stateWord.textContent = "未猜";
+        }
+        pageK.textContent = "第 " + pageNo + " 页 · " + (scene ? SCENES[scene].zh : "还不是一张图");
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+        if (!refusing && readout.textContent === "") {
+          say("图上还没有场面。那一句也还没写。", "The picture has no scene yet. The sentence has not been written.");
+        }
+      }
+
+      document.getElementById("write-btn").addEventListener("click", writeSentence);
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.stopPropagation();
+          writeSentence();
+        }
+      });
+      ["train", "bowl", "hall", "bench", "front"].forEach(function (id) {
+        document.getElementById("scene-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("pair").addEventListener("click", function () {
+        if (selected === "train" || selected === "bowl" || selected === "hall" || selected === "bench" || selected === "front") {
+          pairScene(selected);
+        } else {
+          refuse("先选一场。左右方向键也可以。", "Select a scene first. The left and right arrow keys also do this.");
+        }
+      });
+      document.getElementById("cover").addEventListener("click", function () {
+        selectId("cover");
+        coverSentence();
+      });
+      document.getElementById("guess-quality").addEventListener("click", function () {
+        selectId("quality");
+        guessAs("quality");
+      });
+      document.getElementById("guess-object").addEventListener("click", function () {
+        selectId("object");
+        guessAs("object");
+      });
+      document.getElementById("guess-ad").addEventListener("click", function () {
+        selectId("ad");
+        guessAs("ad");
+      });
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepCard);
+      document.getElementById("reset").addEventListener("click", resetCard);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          doSelected();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepCard();
+        }
+      });
+
+      render();
+      say("图上还没有场面。那一句也还没写。", "The picture has no scene yet. The sentence has not been written.");
+    })();
+  </script>
+</body>
+</html>
