@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-11-30",
-  "nodeCount": 209,
+  "generatedAt": "2026-12-01",
+  "nodeCount": 210,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4390,6 +4390,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -31,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-01",
+      "date": "2026-12-01",
+      "title_en": "The Gap Keeps the Shape",
+      "title_zh": "空隙保住形状",
+      "variable_en": "the width a near patch cannot spend",
+      "variable_zh": "靠近的补片也花不掉的宽度",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "The smallest opening became a map because the closed system could not close perfectly.",
+      "diary_zh": "最小的开口变成了地图，因为封闭系统无法完美封闭。",
+      "live_url": "../archive/2026/12/2026-12-01/live/",
+      "archive_url": "../archive/2026/12/2026-12-01/",
+      "gif": "../archive/2026/12/2026-12-01/assets/visual-preview.gif",
+      "x": 35,
+      "y": -32,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4410,7 +4431,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 127
+      "count": 128
     },
     {
       "id": "maintenance",
@@ -5265,6 +5286,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-11-30"
     ],
     [
+      "2026-11-30",
+      "2026-12-01"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -5763,6 +5788,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-11-27",
       "2026-11-30"
+    ],
+    [
+      "2026-11-28",
+      "2026-12-01"
     ],
     [
       "2026-05-07",

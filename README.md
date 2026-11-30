@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-01 — The Gap Keeps the Shape / 空隙保住形状**<br>
+  Variable / 自由变量：the width a near patch cannot spend / 靠近的补片也花不掉的宽度<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-01/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-01/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-01/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-01/live/)
 - **2026-11-30 — One Gesture Behind / 晚一个手势**<br>
   Variable / 自由变量：the contour that follows only where the mark has already been / 只跟着记号已经到过之处的轮廓<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

@@ -1760,6 +1760,22 @@
       "after_zh": "它能到达你停过的地方。它到不了你还没去的地方。",
       "interaction_en": "Move inside the lens and the bone mark follows. The gold ring follows late, only toward places the mark has already been. Stop, and the ring coincides. Move again, and the ring falls behind. Leave the lens, and the mark stops at the rim. The ring arrives at that rim and stops. It does not follow outside.",
       "interaction_zh": "在镜片里移动，骨色记号跟随。金色的环滞后跟上，只走向记号已经到过的地方。停住，环才重合。再移动，环重新落后。移出镜片，记号停在边缘，环赶到边缘后停住，不跟到外面。"
+    },
+    {
+      "date": "2026-12-01",
+      "slug": "the-gap-keeps-the-shape",
+      "title_en": "The Gap Keeps the Shape",
+      "title_zh": "空隙保住形状",
+      "variable_en": "the width a near patch cannot spend",
+      "variable_zh": "靠近的补片也花不掉的宽度",
+      "seed": 20261201,
+      "file": "2026-12-01-the-gap-keeps-the-shape",
+      "intention_en": "The bone patch may be dragged toward the seam. The seam keeps its own width, and the missing shape stays in the gap. The patch's leading edge stops at the gold line, does not cross it, and cannot cover the seam. Touching the seam fills nothing.",
+      "intention_zh": "骨色补片可以拖向接缝。接缝保住自己的宽度，缺掉的形状留在空隙里。补片的前缘停在金线上，不越过，盖不上去。点按接缝，什么也不填上。",
+      "after_en": "Coming close is not closing. The shape stays in the gap.",
+      "after_zh": "靠近不是补上。形状留在空隙里。",
+      "interaction_en": "Drag the bone patch toward the seam. It stops at the gold line and does not cross. After release it stays where it stopped. Touch the seam itself and its width does not change.",
+      "interaction_zh": "拖动骨色补片靠近接缝。它停在金线上，不越过。松开后它留在停下的地方。点按接缝本身，宽度不变。"
     }
   ]
 }

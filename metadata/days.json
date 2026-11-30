@@ -4797,5 +4797,29 @@
     },
     "bgm": "archive/2026/11/2026-11-30/live/2026-11-30-one-gesture-behind-bgm.mp3",
     "visual_preview": "archive/2026/11/2026-11-30/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-01",
+    "source_date": "2026-11-30",
+    "crystallization_date": "2026-12-01",
+    "title_en": "The Gap Keeps the Shape",
+    "title_zh": "空隙保住形状",
+    "type": "live",
+    "seed": 20261201,
+    "preview": "archive/2026/12/2026-12-01/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-01/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-01/",
+    "live_url": "archive/2026/12/2026-12-01/live/",
+    "variable_en": "the width a near patch cannot spend",
+    "variable_zh": "靠近的补片也花不掉的宽度",
+    "brief_en": "The bone patch may be dragged toward the seam. The seam keeps its own width, and the missing shape stays in the gap. The patch's leading edge stops at the gold line, does not cross it, and cannot cover the seam. Touching the seam fills nothing.",
+    "brief_zh": "骨色补片可以拖向接缝。接缝保住自己的宽度，缺掉的形状留在空隙里。补片的前缘停在金线上，不越过，盖不上去。点按接缝，什么也不填上。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-01/live/2026-12-01-the-gap-keeps-the-shape-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-01/assets/visual-preview.gif"
   }
 ]
