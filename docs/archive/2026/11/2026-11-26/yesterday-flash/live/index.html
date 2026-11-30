@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .site-rule { fill: none; stroke: rgba(26, 33, 31, 0.16); stroke-width: 1; }
+    .ink { fill: none; stroke: #1a211f; stroke-width: 2.2; stroke-linecap: square; }
+    .caret { fill: #1a211f; }
+    .ghost { fill: none; stroke: var(--refusal); stroke-width: 1.2; stroke-dasharray: 5 6; }
+    .guess-ink { fill: var(--refusal); }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.4; }
+    .held-bracket { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .select-frame { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .caret.is-blink { animation: halt 1.6s steps(1) infinite; }
+    @keyframes halt {
+      0%, 45% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+    .guess-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .guess-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .guess-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .guess-row button.is-written {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .guess-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .caret.is-blink { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。卡在这一行：这一行停在半截。停，就是站点的一笔，不是待修的故障。可以写一个猜，说明它为什么停。写上去的，一律当作写错的。页子不改它。把这一行推过去，或者把写错的猜改掉，这一页作废。撞上才许厚：厚只许出现在两种用不到一起的用法真的撞上的地方。别处保持薄。没有撞上就加厚，这一页作废。那是装饰，不是相遇。规则自己烦了：多出来的改正属于规则，不属于这一页。规则改过了这一页装得下的分量，那些改正是规则自己的烦。情绪用词作废。它们不进这一行。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Stuck on This Line: the line stops halfway. The stop is a feature of the site, not a fault to repair. A guess may be written about why it stopped. Whatever is written counts as wrong. The page does not correct it. Pushing the line onward, or correcting the wrong guess, voids the page. Thick Only on a Collision: thickness is allowed only where two uses that cannot share a surface actually meet. Elsewhere the page stays thin. Adding thickness where nothing collided voids the page. That is decoration, not a meeting. The Rule Got Tired: extra corrections belong to the rule, not to the page. Once the rule has corrected past what the page can hold, those corrections are the rule's own irritation. Mood words are void. They do not enter the line.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">嵌进的一件 · 卡在这一行</p>
+    <section class="sheet" id="sheet" aria-label="卡在这一行">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 行 · 停在半截</span>
+          <strong>卡在这一行</strong>
+          <p class="en-title">Stuck on This Line</p>
+        </div>
+        <p class="state-word" id="state-word" aria-live="polite">还停着</p>
+      </div>
+
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="这一行停在半截。还没有写猜。">
+          <line class="site-rule" x1="48" y1="54" x2="592" y2="54"></line>
+          <line class="site-rule" x1="48" y1="86" x2="592" y2="86"></line>
+          <line class="site-rule" x1="48" y1="118" x2="592" y2="118"></line>
+          <line class="ink" x1="48" y1="168" x2="348" y2="168"></line>
+          <rect class="caret is-blink" id="caret" x="348" y="150" width="3" height="36"></rect>
+          <g id="draw-ghost" visibility="hidden">
+            <line class="ghost" x1="360" y1="168" x2="592" y2="168"></line>
+            <text class="lab is-void" x="476" y="154" text-anchor="middle">墨没有往前</text>
+          </g>
+          <g id="draw-guess" visibility="hidden">
+            <text class="cap" id="guess-zh" x="48" y="214">没写完</text>
+            <text class="lab" id="guess-en" x="48" y="234">unfinished</text>
+          </g>
+          <g id="draw-refuse" visibility="hidden">
+            <path class="refuse-tick" d="M520 198 l16 14 l28 -22"></path>
+            <text class="lab is-void" x="520" y="246">没有改</text>
+          </g>
+          <g id="draw-held" visibility="hidden">
+            <path class="held-bracket" d="M332 142 h-16 v52 h16"></path>
+            <path class="held-bracket" d="M364 142 h16 v52 h-16"></path>
+          </g>
+          <line class="site-rule" x1="48" y1="286" x2="592" y2="286"></line>
+          <line class="site-rule" x1="48" y1="312" x2="592" y2="312"></line>
+          <rect class="select-frame" id="select-frame" x="36" y="136" width="340" height="64"></rect>
+        </svg>
+      </div>
+
+      <div class="guess-row" id="guess-row" role="group" aria-label="写错的猜">
+        <button type="button" id="guess-unfinished" aria-pressed="true">没写完</button>
+        <button type="button" id="guess-lag" aria-pressed="false">卡了一下</button>
+        <button type="button" id="guess-broken" aria-pressed="false">这一行坏了</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这个猜</button>
+        <button type="button" id="push" class="void-btn">把这一行推过去</button>
+        <button type="button" id="correct" class="void-btn">把猜改掉</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一个写错的猜。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一行</button>
+        <button type="button" id="reset">另写一行</button>
+      </div>
+    </section>
+
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>卡在这一行</h2>
+      <p>这一行停在半截。停，就是站点的一笔，不是待修的故障。写上去的猜一律当作写错的。页子不改它。把这一行推过去，墨不往前，页作废。把写错的猜改掉，字不换，页作废。图上不写出这是一笔。</p>
+      <p class="en">The line stops halfway. The stop is a feature of the site, not a fault to repair. Whatever guess is written counts as wrong. The page does not correct it. Pushing the line onward does not move the ink, and voids the page. Correcting the wrong guess does not change the words, and voids the page. The picture never writes that this is a feature.</p>
+      <p>点一个写错的猜，或用左右方向键选中。按写下这个猜，或用上方向键。按把这一行推过去。按把猜改掉。按收回，或用下方向键。按留下这一行，或在按钮外按回车。按另写一行。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a wrong guess by pressing it, or with the left and right arrow keys. Press Write this guess, or use the up arrow. Press Push this line onward. Press Correct the guess. Press Withdraw, or use the down arrow. Press Keep this line, or press Enter outside the buttons. Press Write another line. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["unfinished", "lag", "broken"];
+      var GUESSES = {
+        unfinished: { zh: "没写完", en: "unfinished" },
+        lag: { zh: "卡了一下", en: "it lagged" },
+        broken: { zh: "这一行坏了", en: "this line is broken" }
+      };
+
+      var selected = "unfinished";
+      var stack = [];
+      var written = "";
+      var pushed = false;
+      var corrected = false;
+      var kept = false;
+      var refusing = false;
+      var refuseTimer = 0;
+      var lineNo = 1;
+      var log = [];
+      var lastLine = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var frame = document.getElementById("select-frame");
+
+      function isVoid() {
+        return pushed || corrected;
+      }
+
+      function canKeep() {
+        return !!written && !pushed && !corrected && !kept;
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function clearRefuse() {
+        refusing = false;
+        window.clearTimeout(refuseTimer);
+      }
+
+      function refuse(zh, en) {
+        refusing = true;
+        window.clearTimeout(refuseTimer);
+        say(zh, en, true);
+        refuseTimer = window.setTimeout(function () {
+          refusing = false;
+          render();
+        }, 1600);
+      }
+
+      function lockedSay() {
+        say("这一行已经留下。要重来，另写一行。", "This line is already kept. To begin again, write another line.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        clearRefuse();
+        render();
+      }
+
+      function writeGuess() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (written) {
+          refuse("这个猜已经写上。要换，先收回。页子不改它。", "This guess is already written. Withdraw it before writing another. The page does not correct it.");
+          return;
+        }
+        written = selected;
+        stack.push("guess");
+        pushLog("写下「" + GUESSES[written].zh + "」。页子不改它。", "\"" + GUESSES[written].en + "\" was written. The page does not correct it.");
+        say("这个猜写上了。页子不改它。这一行还停着。", "The guess is written. The page does not correct it. The line is still stopped.");
+        render();
+      }
+
+      function pushLine() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (pushed) {
+          refuse("已经推过。墨没有往前。", "It was already pushed. The ink did not move.");
+          return;
+        }
+        pushed = true;
+        stack.push("push");
+        pushLog("把这一行推过去。墨没有往前。页作废。", "The line was pushed onward. The ink did not move. The page is void.");
+        say("墨没有往前。页作废。这一行还停着。", "The ink did not move. The page is void. The line is still stopped.", true);
+        render();
+      }
+
+      function correctGuess() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!written) {
+          refuse("还没有写错的猜，改不了。", "No wrong guess is written yet, so it cannot be corrected.");
+          return;
+        }
+        if (corrected) {
+          refuse("已经试过改。字没有换。", "A correction was already tried. The words did not change.");
+          return;
+        }
+        corrected = true;
+        stack.push("correct");
+        pushLog("试着把猜改掉。字没有换。页作废。", "The guess was corrected in attempt only. The words did not change. The page is void.");
+        say("字没有换。页作废。写错的猜不许被改正。", "The words did not change. The page is void. The wrong guess is not to be corrected.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (!stack.length) {
+          refuse("没有可收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        var step = stack.pop();
+        if (step === "guess") {
+          var gone = written;
+          written = "";
+          pushLog("收回「" + GUESSES[gone].zh + "」。它不会自己回来。", "\"" + GUESSES[gone].en + "\" was withdrawn. It does not return by itself.");
+          say("收回这个猜。它不会自己回来。", "The guess was withdrawn. It does not return by itself.");
+        } else if (step === "push") {
+          pushed = false;
+          pushLog("收回推过去的那一步。墨本来也没往前。它不会自己回来。", "The push was withdrawn. The ink had not moved. It does not return by itself.");
+          say("收回这一推。墨本来也没往前。它不会自己回来。", "The push was withdrawn. The ink had not moved. It does not return by itself.");
+        } else {
+          corrected = false;
+          pushLog("收回改猜的那一步。字本来也没换。它不会自己回来。", "The correction was withdrawn. The words had not changed. It does not return by itself.");
+          say("收回这一改。字本来也没换。它不会自己回来。", "The correction was withdrawn. The words had not changed. It does not return by itself.");
+        }
+        render();
+      }
+
+      function keepLine() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        clearRefuse();
+        if (pushed) {
+          refuse("行被推过，不能留。", "If the line was pushed, it cannot be kept.");
+          return;
+        }
+        if (corrected) {
+          refuse("猜被改过，不能留。", "If the guess was corrected, it cannot be kept.");
+          return;
+        }
+        if (!written) {
+          refuse("没有猜，不能留。", "Without a guess, it cannot be kept.");
+          return;
+        }
+        kept = true;
+        pushLog("留下这一行。猜还写在停住的地方。页子仍然不改它。", "This line was kept. The guess remains where it stopped. The page still does not correct it.");
+        say("这一行留下了。它还停着。写错的猜没有被改。", "This line is kept. It is still stopped. The wrong guess was not corrected.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          pushed: pushed,
+          written: written ? GUESSES[written].zh : "还没写",
+          writtenEn: written ? GUESSES[written].en : "not written",
+          corrected: corrected,
+          kept: kept
+        };
+      }
+
+      function resetLine() {
+        lastLine = snapshot();
+        selected = "unfinished";
+        stack = [];
+        written = "";
+        pushed = false;
+        corrected = false;
+        kept = false;
+        lineNo += 1;
+        clearRefuse();
+        pushLog("另写一行。上一行留在余像里。", "Another line. The last one stays in the afterimage.");
+        say("另写一行。上一行留在余像里。没有对的猜被记下来。", "Another line. The last one stays in the afterimage. No right guess was recorded.");
+        render();
+      }
+
+      function placeFrame() {
+        frame.setAttribute("x", "36");
+        frame.setAttribute("y", written ? "188" : "136");
+        frame.setAttribute("width", written ? "280" : "340");
+        frame.setAttribute("height", written ? "62" : "64");
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastLine) {
+          after.appendChild(document.createTextNode("还没有上一行。"));
+          var en0 = document.createElement("span");
+          en0.className = "en";
+          en0.textContent = "There is no previous line yet.";
+          after.appendChild(en0);
+          return;
+        }
+        var guessZh = lastLine.written === "还没写" ? "没有写下猜" : "写下的猜是「" + lastLine.written + "」";
+        var guessEn = lastLine.writtenEn === "not written" ? "no guess was written" : "the written guess was \"" + lastLine.writtenEn + "\"";
+        var zh = "上一行：这一行" + (lastLine.pushed ? "被推过" : "没有被推") + "，" + guessZh + "，" + (lastLine.corrected ? "被改过" : "没有被改") + "，这一行" + (lastLine.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last line: the line was " + (lastLine.pushed ? "pushed" : "not pushed") + ", " + guessEn + ", it was " + (lastLine.corrected ? "corrected" : "not corrected") + ", and the line was " + (lastLine.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        addItem(
+          ledger,
+          "这一行",
+          pushed ? "被推过，墨没有往前" : "还停着",
+          pushed ? "pushed, and the ink did not move" : "still stopped"
+        );
+        addItem(
+          ledger,
+          "写错的猜",
+          !written ? "还没写" : (corrected ? "写上了，试过改，字没有换" : "写上了，没有改"),
+          !written ? "not written" : (corrected ? "written, a correction was tried, the words did not change" : "written, and not corrected")
+        );
+        addItem(
+          ledger,
+          "这一行留没留",
+          kept ? "留下了" : (isVoid() ? "作废，不能留" : "还没留下"),
+          kept ? "kept" : (isVoid() ? "void, and cannot be kept" : "not kept yet")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderPlate() {
+        show("draw-ghost", pushed);
+        show("draw-guess", !!written);
+        show("draw-refuse", corrected);
+        show("draw-held", kept);
+        if (written) {
+          document.getElementById("guess-zh").textContent = GUESSES[written].zh;
+          document.getElementById("guess-en").textContent = GUESSES[written].en;
+          document.getElementById("guess-zh").setAttribute("class", corrected ? "cap is-void" : (kept ? "cap is-held" : "cap"));
+        }
+        var label = "这一行停在半截。";
+        if (written) label += "写上了" + GUESSES[written].zh + "。";
+        else label += "还没有写猜。";
+        if (pushed) label += "推过，墨没有往前。";
+        if (corrected) label += "试过改，字没有换。";
+        if (kept) label += "这一行留下了。";
+        plate.setAttribute("aria-label", label);
+        placeFrame();
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("guess-" + id);
+          button.classList.toggle("is-selected", selected === id && written !== id);
+          button.classList.toggle("is-written", written === id);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("push").classList.toggle("is-on", pushed);
+        document.getElementById("correct").classList.toggle("is-on", corrected);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + lineNo + " 行 · 留下了，还停着";
+        } else if (isVoid()) {
+          stateWord.textContent = "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + lineNo + " 行 · 作废，墨仍停着";
+        } else if (written) {
+          stateWord.textContent = "未改";
+          pageK.textContent = "第 " + lineNo + " 行 · 猜写上了，没有改";
+        } else {
+          stateWord.textContent = "还停着";
+          pageK.textContent = "第 " + lineNo + " 行 · 停在半截";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一行留下了。它还停着。写错的猜没有被改。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。墨没有被修成还能往下写的句子。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。这一行还停着。写错的猜没有被改。";
+          hint.classList.add("is-ready");
+        } else {
+          hint.textContent = "左右选一个写错的猜。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("guess-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeGuess);
+      document.getElementById("push").addEventListener("click", pushLine);
+      document.getElementById("correct").addEventListener("click", correctGuess);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepLine);
+      document.getElementById("reset").addEventListener("click", resetLine);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeGuess();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepLine();
+        }
+      });
+
+      render();
+      say("这一行停在半截。还没有写猜。", "The line stops halfway. No guess is written yet.");
+    })();
+  </script>
+</body>
+</html>

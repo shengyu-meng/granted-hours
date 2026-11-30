@@ -360527,6 +360527,36 @@ const timetableDataSource = {
         "gif_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-26/assets/visual-preview.gif",
         "bgm_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-26/live/2026-11-26-it-rings-where-you-are-not-bgm.mp3"
       },
+      "yesterday_flash_entries": [
+        {
+          "kind": "digest",
+          "label_zh": "三条闪光",
+          "label_en": "Three glints",
+          "summary_zh": "卡在这一行；撞上才许厚；规则自己烦了。",
+          "summary_en": "Stuck on This Line; Thick Only on a Collision; The Rule Got Tired.",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-26/yesterday-flash/assets/text-layer.md",
+          "start": "08:10",
+          "end": "08:11",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-digest",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        },
+        {
+          "kind": "work",
+          "label_zh": "抽出的一件",
+          "label_en": "Entered piece",
+          "summary_zh": "卡在这一行",
+          "summary_en": "Stuck on This Line",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-26/yesterday-flash/live/",
+          "start": "08:11",
+          "end": "08:12",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-work",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        }
+      ],
       "background_pulses": [
         {
           "origin": "background",
@@ -363408,6 +363438,24 @@ const timetableDataSource = {
           ],
           "layer": "event",
           "classification": "foreground_event"
+        },
+        {
+          "reading_id": "yesterday-flash-digest",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-digest"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
+        },
+        {
+          "reading_id": "yesterday-flash-work",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-work"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
         },
         {
           "reading_id": "climate-03",
