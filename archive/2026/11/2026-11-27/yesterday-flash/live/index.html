@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(255, 255, 255, 0.28); stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .rule { fill: none; stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .shell-wall { fill: rgba(26, 33, 31, 0.04); stroke: #1a211f; stroke-width: 2.6; }
+    .shell-wall.is-selected { stroke: var(--gold); }
+    .shell-wall.is-cut { fill: none; stroke: var(--held); stroke-dasharray: 5 6; }
+    .caption-band { fill: rgba(26, 33, 31, 0.06); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1; }
+    .caption-band.is-selected { stroke: var(--gold); stroke-width: 1.6; }
+    .caption-band.is-cut { fill: none; stroke: var(--held); stroke-dasharray: 4 5; }
+    .path { fill: none; stroke: #1a211f; stroke-width: 1.6; stroke-linecap: square; }
+    .stay { fill: var(--held); }
+    .hatch { fill: none; stroke: var(--refusal); stroke-width: 1; }
+    .blank-box { fill: none; stroke: var(--refusal); stroke-width: 1.2; stroke-dasharray: 3 4; }
+    .ghost { fill: none; stroke: var(--refusal); stroke-width: 1.3; stroke-dasharray: 5 6; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.5; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .cap.small { font-size: 12px; fill: rgba(26, 33, 31, 0.62); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #plan, #shell, #caption { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。先拿走一层：要看见里面，先拿走一层，并把切掉的那层标出来。这句话没写下来，不要环绕，也不要换角度。拿掉的若只是还没画完，或空处没有已经有名字的一层，这页还是草稿。误入的行当：几乎还是原来那句话，只换一个字，它就走进另一种活。整句重写不算。这页只留下被换掉的字，和它误入的行当。灯留在另一间：人看见的画面，光不在画面自己身上。正页只写站在那里能碰到的。灯留在另一页，不跟正页一起交出去。错灯底下还叫得上名字，这页才算。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Take One Layer First: To see inside, take one layer away first and label what was cut. Before that sentence is written, do not orbit and do not change the angle. If what was removed is only unfinished drawing, or the blank shows no layer that already has a name, the sheet is still a draft. A Trade Entered by Mistake: The sentence is almost the same. One changed character walks it into another trade. Rewriting the whole sentence does not count. The page keeps only the changed character, and the trade it entered by mistake. The Lamp Left Next Door: The picture a person finally sees does not carry its own light. The front page writes only what can be touched while standing there. The lamp stays on another page and is not handed over with the front page. The page counts only if something still has a name under the wrong lamp.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">嵌进的一件 · 先拿走一层</p>
+    <section class="sheet" id="sheet" aria-label="先拿走一层">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没标出</span>
+          <strong>先拿走一层</strong>
+          <p class="en-title">Take One Layer First</p>
+        </div>
+        <p class="state-word" id="state-word" aria-live="polite">未写</p>
+      </div>
+
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没有拿走一层。">
+          <rect class="ground" x="28" y="36" width="584" height="276"></rect>
+          <line class="rule" x1="48" y1="56" x2="592" y2="56"></line>
+          <line class="rule" x1="48" y1="292" x2="592" y2="292"></line>
+          <g id="plan">
+            <g id="interior" visibility="hidden">
+              <path class="path" d="M168 214 H292 V132 H438"></path>
+              <circle class="stay" cx="292" cy="214" r="6"></circle>
+              <text class="cap small" x="304" y="210">停留</text>
+              <text class="cap small" x="446" y="136">路</text>
+            </g>
+            <g id="shell">
+              <rect id="shell-wall" class="shell-wall" x="92" y="72" width="456" height="196" rx="10"></rect>
+            </g>
+            <g id="caption">
+              <rect id="caption-band" class="caption-band" x="92" y="228" width="456" height="40"></rect>
+              <text id="caption-words" class="cap" x="108" y="253">绕一圈就像看过了</text>
+            </g>
+          </g>
+          <g id="orbit-ghost" visibility="hidden">
+            <path class="ghost" d="M118 48 C 220 18, 420 18, 522 48"></path>
+            <text class="lab is-void" x="250" y="28">没有转</text>
+          </g>
+          <g id="angle-ghost" visibility="hidden">
+            <line class="refuse-tick" x1="548" y1="48" x2="590" y2="28"></line>
+            <line class="refuse-tick" x1="590" y1="28" x2="574" y2="24"></line>
+            <text class="lab is-void" x="500" y="24">角度没动</text>
+          </g>
+          <g id="draft-mark" visibility="hidden">
+            <path class="hatch" d="M120 96 L500 240 M140 96 L520 240 M160 96 L520 220"></path>
+            <rect id="blank-box" class="blank-box" x="210" y="118" width="220" height="72" visibility="hidden"></rect>
+            <text id="draft-zh" class="cap is-void" x="108" y="92">草稿</text>
+          </g>
+          <g id="held-mark" visibility="hidden">
+            <path class="held-mark" d="M48 48 H72 V72"></path>
+            <path class="held-mark" d="M592 48 H568 V72"></path>
+          </g>
+          <g id="cut-ticks" visibility="hidden">
+            <path class="held-mark" d="M92 72 H128 M92 72 V108 M548 72 H512 M548 72 V108 M92 268 H128 M92 268 V232 M548 268 H512 M548 268 V232"></path>
+          </g>
+          <g id="parked-shell" visibility="hidden">
+            <text class="lab is-held" x="40" y="22">拿走 · 太完整的外壳</text>
+          </g>
+          <g id="parked-caption" visibility="hidden">
+            <text class="lab is-held" x="300" y="22">拿走 · 绕一圈就像看过了</text>
+          </g>
+          <text class="lab" id="cut-zh" x="40" y="328"></text>
+        </svg>
+      </div>
+
+      <div class="layer-row" id="layers" role="group" aria-label="要拿掉的一层">
+        <button type="button" id="layer-shell">太完整的外壳</button>
+        <button type="button" id="layer-caption">把一切说圆的说明</button>
+        <button type="button" id="layer-unfinished">还没画完</button>
+        <button type="button" id="layer-blank">无名的空白</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这一层</button>
+        <button type="button" id="orbit" class="void-btn">环绕</button>
+        <button type="button" id="angle" class="void-btn">换角度</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一层。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>先拿走一层</h2>
+      <p>要看见里面，先拿走一层，并把切掉的那层标出来。可以拿掉的名字只有两个。太完整的外壳。把一切说圆的说明。这句话没写下来，不要环绕，也不要换角度。提前转，图不转，页作废。拿掉的如果只是还没画完，或者空处没有一层已经有名字的东西，这页还是草稿，页作废。标出之后再转，转不是看见。图上不写出已经看过了。</p>
+      <p class="en">To see inside, take one layer away first and label what was cut. Only two names can be taken. A shell too complete. A caption that rounds everything off. Before that sentence is written, do not orbit and do not change the angle. An early turn does not turn the picture, and voids the page. If what was removed is only unfinished drawing, or the blank shows no layer that already has a name, the sheet is still a draft, and the page is void. After the label, turning is not seeing. The picture never writes that it has already been seen.</p>
+      <p>点要拿掉的那一层，或用左右方向键选中。按写下这一层，或用上方向键。按环绕。按换角度。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select the layer to remove by pressing it, or with the left and right arrow keys. Press Write this layer, or use the up arrow. Press Orbit. Press Change the angle. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["shell", "caption", "unfinished", "blank"];
+      var LAYERS = {
+        shell: { zh: "太完整的外壳", en: "a shell too complete", named: true },
+        caption: { zh: "把一切说圆的说明", en: "a caption that rounds everything off", named: true },
+        unfinished: { zh: "还没画完", en: "unfinished drawing", named: false },
+        blank: { zh: "无名的空白", en: "an unnamed blank", named: false }
+      };
+
+      var selected = "shell";
+      var stack = [];
+      var written = "";
+      var orbitBefore = false;
+      var angleBefore = false;
+      var orbitAfter = false;
+      var angleAfter = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var plan = document.getElementById("plan");
+
+      function namedWritten() {
+        return written === "shell" || written === "caption";
+      }
+
+      function draftWritten() {
+        return written === "unfinished" || written === "blank";
+      }
+
+      function isVoid() {
+        return orbitBefore || angleBefore || draftWritten();
+      }
+
+      function canKeep() {
+        return namedWritten() && !orbitBefore && !angleBefore && !kept;
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function writeLayer() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (written) {
+          say("这一层已经写上。要换，先收回。", "This layer is already written. Withdraw it before writing another.", true);
+          return;
+        }
+        written = selected;
+        stack.push("write");
+        var layer = LAYERS[written];
+        if (layer.named) {
+          pushLog("写下「" + layer.zh + "」。切掉的那层标出来了。", "\"" + layer.en + "\" was written. The cut layer is labeled.");
+          say("这一层标出来了。切掉的是" + layer.zh + "。现在可以环绕，也可以换角度。转不是看见。", "This layer is labeled. What was cut is " + layer.en + ". Orbit and the angle may come now. Turning is not seeing.");
+        } else {
+          pushLog("写下「" + layer.zh + "」。这不是一层已经有名字的东西。页作废。", "\"" + layer.en + "\" was written. That is not a layer that already has a name. The page is void.");
+          say("这页还是草稿。空处没有一层已经有名字的东西。页作废。", "The sheet is still a draft. The blank shows no layer that already has a name. The page is void.", true);
+        }
+        render();
+      }
+
+      function tryTurn(kind) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        var before = kind === "orbit" ? orbitBefore : angleBefore;
+        var afterTurn = kind === "orbit" ? orbitAfter : angleAfter;
+        var verbZh = kind === "orbit" ? "环绕" : "换角度";
+        var verbEn = kind === "orbit" ? "Orbit" : "The angle change";
+        if (before || afterTurn) {
+          say(verbZh + "已经试过。", verbEn + " was already tried.", true);
+          return;
+        }
+        if (!namedWritten() || isVoid()) {
+          if (kind === "orbit") orbitBefore = true;
+          else angleBefore = true;
+          stack.push(kind + "-before");
+          pushLog(verbZh + "发生在这句话之前。图没有动。页作废。", verbEn + " happened before the sentence. The picture did not move. The page is void.");
+          if (draftWritten()) {
+            say("写上的不是一层已经有名字的东西。图没有动。页作废。", "What was written is not a layer that already has a name. The picture did not move. The page is void.", true);
+          } else if (!written) {
+            say("这句话还没写下来。图没有动。页作废。", "That sentence is not written yet. The picture did not move. The page is void.", true);
+          } else {
+            say("页已经作废。图没有动。", "The page is already void. The picture did not move.", true);
+          }
+        } else {
+          if (kind === "orbit") orbitAfter = true;
+          else angleAfter = true;
+          stack.push(kind + "-after");
+          pushLog(verbZh + "发生在标出之后。图动了一点。转不是看见。", verbEn + " happened after the label. The picture moved a little. Turning is not seeing.");
+          say("标出之后才动。动不是看见。", "It moved only after the label. Moving is not seeing.");
+        }
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!stack.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        var step = stack.pop();
+        if (step === "write") written = "";
+        if (step === "orbit-before") orbitBefore = false;
+        if (step === "orbit-after") orbitAfter = false;
+        if (step === "angle-before") angleBefore = false;
+        if (step === "angle-after") angleAfter = false;
+        pushLog("收回了最近的一步。那一步不自动回来。", "The latest step was withdrawn. That step does not return by itself.");
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var zh = "还不能留。";
+          var en = "It cannot be kept yet.";
+          if (isVoid()) {
+            zh = "作废了，不能留。要改这一步，先收回。";
+            en = "The page is void, and cannot be kept. Withdraw that step before changing it.";
+          } else if (!written) {
+            zh = "还没标出这一层，不能留。";
+            en = "This layer is not labeled yet, so the sheet cannot be kept.";
+          }
+          say(zh, en, true);
+          return;
+        }
+        kept = true;
+        lastSheet = snapshot();
+        pushLog("这一页留下了。切掉的那层已经标出。", "This sheet was kept. The cut layer is labeled.");
+        say("这一页留下了。图上不写出已经看过了。", "This sheet is kept. The picture does not write that it has already been seen.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          written: written,
+          named: namedWritten(),
+          orbitBefore: orbitBefore,
+          angleBefore: angleBefore,
+          orbitAfter: orbitAfter,
+          angleAfter: angleAfter,
+          kept: kept,
+          voided: isVoid()
+        };
+      }
+
+      function resetSheet() {
+        if (written || orbitBefore || angleBefore || orbitAfter || angleAfter || kept) {
+          lastSheet = snapshot();
+        }
+        selected = "shell";
+        stack = [];
+        written = "";
+        orbitBefore = false;
+        angleBefore = false;
+        orbitAfter = false;
+        angleAfter = false;
+        kept = false;
+        sheetNo += 1;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet was begun. The last sheet stays in the afterimage.");
+        say("新的一页。还没有拿走一层。", "A new sheet. No layer has been taken yet.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        var cutZh = written ? LAYERS[written].zh : "还没写";
+        var cutEn = written ? LAYERS[written].en : "not written";
+        addItem(ledger, "拿掉的", cutZh, cutEn);
+        addItem(
+          ledger,
+          "这句话",
+          namedWritten() ? "先写下来了" : (draftWritten() ? "写上的不是一层有名字的东西" : "还没写下来"),
+          namedWritten() ? "written first" : (draftWritten() ? "what was written is not a named layer" : "not written yet")
+        );
+        addItem(
+          ledger,
+          "环绕",
+          orbitBefore ? "发生在之前，图没有转" : (orbitAfter ? "发生在之后，转不是看见" : "还没试"),
+          orbitBefore ? "before, and the picture did not turn" : (orbitAfter ? "after, and turning is not seeing" : "not tried")
+        );
+        addItem(
+          ledger,
+          "换角度",
+          angleBefore ? "发生在之前，角度没动" : (angleAfter ? "发生在之后，动不是看见" : "还没试"),
+          angleBefore ? "before, and the angle did not move" : (angleAfter ? "after, and moving is not seeing" : "not tried")
+        );
+        addItem(
+          ledger,
+          "这一页",
+          kept ? "留下了" : (isVoid() ? "作废，不能留" : "还没留下"),
+          kept ? "kept" : (isVoid() ? "void, and cannot be kept" : "not kept yet")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.written ? LAYERS[lastSheet.written].zh : "没有写下的一层";
+        var nameEn = lastSheet.written ? LAYERS[lastSheet.written].en : "no written layer";
+        var orbitZh = lastSheet.orbitBefore ? "环绕在之前" : (lastSheet.orbitAfter ? "环绕在之后" : "没有环绕");
+        var orbitEn = lastSheet.orbitBefore ? "orbit before" : (lastSheet.orbitAfter ? "orbit after" : "no orbit");
+        var angleZh = lastSheet.angleBefore ? "换角度在之前" : (lastSheet.angleAfter ? "换角度在之后" : "没有换角度");
+        var angleEn = lastSheet.angleBefore ? "angle before" : (lastSheet.angleAfter ? "angle after" : "no angle change");
+        var zh = "上一页：拿掉的是" + nameZh + "，" + (lastSheet.named ? "一层已经有名字" : "不是一层已经有名字的东西") + "，" + orbitZh + "，" + angleZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was removed is " + nameEn + ", " + (lastSheet.named ? "a layer that already has a name" : "not a layer that already has a name") + ", " + orbitEn + ", " + angleEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderPlate() {
+        var shellWall = document.getElementById("shell-wall");
+        var captionBand = document.getElementById("caption-band");
+        var captionWords = document.getElementById("caption-words");
+        shellWall.classList.toggle("is-selected", selected === "shell" && written !== "shell");
+        shellWall.classList.toggle("is-cut", written === "shell");
+        captionBand.classList.toggle("is-selected", selected === "caption" && written !== "caption");
+        captionBand.classList.toggle("is-cut", written === "caption");
+        show("shell", written !== "shell");
+        show("caption", written !== "caption");
+        show("cut-ticks", namedWritten() && !isVoid());
+        show("parked-shell", written === "shell" && !isVoid());
+        show("parked-caption", written === "caption" && !isVoid());
+        document.getElementById("shell").setAttribute("transform", "");
+        document.getElementById("caption").setAttribute("transform", "");
+        var turn = "";
+        if (orbitAfter) turn += "rotate(11 320 170) ";
+        if (angleAfter) turn += "translate(18 -12) ";
+        plan.setAttribute("transform", turn);
+        show("interior", namedWritten() && !isVoid());
+        show("orbit-ghost", orbitBefore);
+        show("angle-ghost", angleBefore);
+        show("draft-mark", draftWritten());
+        show("blank-box", written === "blank");
+        show("held-mark", kept);
+        var cut = document.getElementById("cut-zh");
+        cut.textContent = written ? ("切掉的是" + LAYERS[written].zh) : "";
+        cut.setAttribute("class", draftWritten() ? "lab is-void" : (kept ? "lab is-held" : "lab"));
+        document.getElementById("draft-zh").textContent = written === "blank" ? "无名" : "草稿";
+        var label = "还没有拿走一层。";
+        if (written) label = "切掉的是" + LAYERS[written].zh + "。";
+        if (orbitBefore) label += "环绕发生在之前，图没有转。";
+        if (angleBefore) label += "换角度发生在之前，角度没动。";
+        if (orbitAfter) label += "标出之后转过。转不是看见。";
+        if (angleAfter) label += "标出之后换过角度。动不是看见。";
+        if (kept) label += "这一页留下了。";
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("layer-" + id);
+          button.classList.toggle("is-selected", selected === id && written !== id);
+          button.classList.toggle("is-written", written === id);
+          button.classList.toggle("is-draft", written === id && !LAYERS[id].named);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("orbit").classList.toggle("is-on", orbitBefore);
+        document.getElementById("angle").classList.toggle("is-on", angleBefore);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = draftWritten() && !orbitBefore && !angleBefore ? "草稿" : "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (namedWritten()) {
+          stateWord.textContent = "已标出";
+          pageK.textContent = "第 " + sheetNo + " 页 · 这一层标出来了";
+        } else {
+          stateWord.textContent = "未写";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没标出";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。切掉的那层已经标出。图上不写出已经看过了。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。图没有被转成已经看过。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。这一层已经标出。环绕和换角度没有发生在这句话之前。";
+          hint.classList.add("is-ready");
+        } else {
+          hint.textContent = "左右选一层。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("layer-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeLayer);
+      document.getElementById("orbit").addEventListener("click", function () { tryTurn("orbit"); });
+      document.getElementById("angle").addEventListener("click", function () { tryTurn("angle"); });
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeLayer();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      render();
+      say("还没有拿走一层。先写下切掉的是什么。", "No layer has been taken yet. Write what was cut first.");
+    })();
+  </script>
+</body>
+</html>

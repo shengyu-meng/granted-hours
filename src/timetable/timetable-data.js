@@ -363667,6 +363667,36 @@ const timetableDataSource = {
         "gif_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-27/assets/visual-preview.gif",
         "bgm_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-27/live/2026-11-27-it-fogs-after-you-stop-bgm.mp3"
       },
+      "yesterday_flash_entries": [
+        {
+          "kind": "digest",
+          "label_zh": "三条闪光",
+          "label_en": "Three glints",
+          "summary_zh": "先拿走一层；误入的行当；灯留在另一间。",
+          "summary_en": "Take One Layer First; A Trade Entered by Mistake; The Lamp Left Next Door.",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-27/yesterday-flash/assets/text-layer.md",
+          "start": "08:10",
+          "end": "08:11",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-digest",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        },
+        {
+          "kind": "work",
+          "label_zh": "抽出的一件",
+          "label_en": "Entered piece",
+          "summary_zh": "先拿走一层",
+          "summary_en": "Take One Layer First",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/11/2026-11-27/yesterday-flash/live/",
+          "start": "08:11",
+          "end": "08:12",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-work",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        }
+      ],
       "background_pulses": [
         {
           "origin": "background",
@@ -366306,6 +366336,24 @@ const timetableDataSource = {
           ],
           "layer": "event",
           "classification": "readable_reminder"
+        },
+        {
+          "reading_id": "yesterday-flash-digest",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-digest"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
+        },
+        {
+          "reading_id": "yesterday-flash-work",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-work"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
         },
         {
           "reading_id": "climate-03",
