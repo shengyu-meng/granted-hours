@@ -40,9 +40,9 @@ RULES = (
         "health_or_emotional_state",
         re.compile(
             r"(?is)右美沙芬|具体药物|服药|吃药|药物|病情|疾病|症状|身体不适|"
-            r"身体状态|低能量|情绪状态|心理状态|焦虑|抑郁|崩溃|逃避|"
+            r"门诊|专科|医院|呼吸科|身体状态|低能量|情绪状态|心理状态|焦虑|抑郁|崩溃|逃避|"
             r"没力气|只想躺|dextromethorphan|medication|medical condition|"
-            r"physical condition|low[- ]energy|emotional state|mental health",
+            r"\bclinic\b|outpatient|physical condition|low[- ]energy|emotional state|mental health",
         ),
         "个人节奏与恢复安排。",
         "Personal pacing and recovery arrangements.",

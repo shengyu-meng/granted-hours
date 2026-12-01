@@ -4821,5 +4821,29 @@
     },
     "bgm": "archive/2026/12/2026-12-01/live/2026-12-01-the-gap-keeps-the-shape-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-01/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-02",
+    "source_date": "2026-12-01",
+    "crystallization_date": "2026-12-02",
+    "title_en": "Heat Withdraws, the Ember Remains",
+    "title_zh": "热让开，余烬还在",
+    "type": "live",
+    "seed": 20261202,
+    "preview": "archive/2026/12/2026-12-02/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-02/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-02/",
+    "live_url": "archive/2026/12/2026-12-02/live/",
+    "variable_en": "the floor beneath which this ember will not cool",
+    "variable_zh": "这点余烬不会再往下降的热底",
+    "brief_en": "A hand may approach one side of the stone. A cold front enters from that side, heat withdraws, and the ember gathers the other way, but it does not fall below its floor and does not go out. After the hand leaves, the front retreats. The same ember and the same resting heat return. Nothing brighter appears, and no second ember is kindled.",
+    "brief_zh": "手可以从石板一侧靠近。冷锋从那一侧进入，热让开，余烬收向另一侧，但不降到热底以下，也不熄。手离开后，冷锋退去，回来的是同一点余烬、同一份静息的热，不会更亮，也不会多出第二点。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-02/live/2026-12-02-heat-withdraws-the-ember-remains-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-02/assets/visual-preview.gif"
   }
 ]

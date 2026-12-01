@@ -1776,6 +1776,22 @@
       "after_zh": "靠近不是补上。形状留在空隙里。",
       "interaction_en": "Drag the bone patch toward the seam. It stops at the gold line and does not cross. After release it stays where it stopped. Touch the seam itself and its width does not change.",
       "interaction_zh": "拖动骨色补片靠近接缝。它停在金线上，不越过。松开后它留在停下的地方。点按接缝本身，宽度不变。"
+    },
+    {
+      "date": "2026-12-02",
+      "slug": "heat-withdraws-the-ember-remains",
+      "title_en": "Heat Withdraws, the Ember Remains",
+      "title_zh": "热让开，余烬还在",
+      "variable_en": "the floor beneath which this ember will not cool",
+      "variable_zh": "这点余烬不会再往下降的热底",
+      "seed": 20261202,
+      "file": "2026-12-02-heat-withdraws-the-ember-remains",
+      "intention_en": "A hand may approach one side of the stone. A cold front enters from that side, heat withdraws, and the ember gathers the other way, but it does not fall below its floor and does not go out. After the hand leaves, the front retreats. The same ember and the same resting heat return. Nothing brighter appears, and no second ember is kindled.",
+      "intention_zh": "手可以从石板一侧靠近。冷锋从那一侧进入，热让开，余烬收向另一侧，但不降到热底以下，也不熄。手离开后，冷锋退去，回来的是同一点余烬、同一份静息的热，不会更亮，也不会多出第二点。",
+      "after_en": "Withdrawal is not extinction. What returns is still this one.",
+      "after_zh": "让开不是熄灭。回来的仍是这一点。",
+      "interaction_en": "Move the pointer toward one side of the stone. A cold front enters from that side, heat withdraws, and the ember stays lit, not below its floor. Move the pointer away. The front retreats, and the ember returns to its first place and heat. Touch the ember. It does not go out, and it does not multiply.",
+      "interaction_zh": "把指针移近石板的一侧。冷锋从那一侧进入，热让开，余烬仍亮着，不低于热底。把指针移开，冷锋退去，余烬回到原来的位置和热度。点按余烬，它不熄，也不增生。"
     }
   ]
 }

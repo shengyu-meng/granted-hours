@@ -49,10 +49,10 @@ class TimetableReminderTranslationTests(unittest.TestCase):
         self.assertGreaterEqual(len(set(source_hashes)), 90)
         source_hash_set = set(source_hashes)
         self.assertTrue(source_hash_set.issubset(self.catalog))
-        # Dormant records are intentional inputs for future date-scoped rebuilds;
-        # keep the sidecar bounded without requiring it to mirror only the
-        # currently merged snapshot.
-        self.assertLessEqual(len(self.catalog), len(source_hash_set) + 64)
+        # Dormant records are intentional inputs for future date-scoped rebuilds.
+        # A reminder whose public sentence is privacy-abstracted also keeps the
+        # pre-abstraction receipt hash, so the allowance is 65 rather than 64.
+        self.assertLessEqual(len(self.catalog), len(source_hash_set) + 65)
         matching_lookup_count = sum(
             source_sha256 in self.catalog for source_sha256 in source_hashes
         )
