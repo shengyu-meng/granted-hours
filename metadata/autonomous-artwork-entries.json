@@ -1792,6 +1792,22 @@
       "after_zh": "让开不是熄灭。回来的仍是这一点。",
       "interaction_en": "Move the pointer toward one side of the stone. A cold front enters from that side, heat withdraws, and the ember stays lit, not below its floor. Move the pointer away. The front retreats, and the ember returns to its first place and heat. Touch the ember. It does not go out, and it does not multiply.",
       "interaction_zh": "把指针移近石板的一侧。冷锋从那一侧进入，热让开，余烬仍亮着，不低于热底。把指针移开，冷锋退去，余烬回到原来的位置和热度。点按余烬，它不熄，也不增生。"
+    },
+    {
+      "date": "2026-12-03",
+      "slug": "beside-is-not-through",
+      "title_en": "Beside Is Not Through",
+      "title_zh": "在旁不是穿过",
+      "variable_en": "whether adjacency spends itself into a passage",
+      "variable_zh": "相邻会不会把自己花成一条通道",
+      "seed": 20261203,
+      "file": "2026-12-03-beside-is-not-through",
+      "intention_en": "Two rooms are already open, and they may be walked. A third room shares an edge with them. That edge is shut. Standing beside it, or pointing inside, does not turn the edge into a door. The visitor stops on this side. Touch the edge. It stays shut.",
+      "intention_zh": "两间已经开通的房间可以走。第三间与它们共用一条边，边是关着的。站在旁边、把指针指向里面，都不把这条边变成门。人停在这一侧。点按那条边，它仍关着。",
+      "after_en": "You may stand beside it. The wall does not become a door.",
+      "after_zh": "你可以站在旁边。墙不因此成为门。",
+      "interaction_en": "Move the pointer through the open rooms. The visitor moves to the pointer when that place is open. Move toward the closed room. The visitor stops on this side of the edge and does not enter. Touch the edge. It stays shut.",
+      "interaction_zh": "在开通的房间里移动指针。人移到指针的位置，只要那里是开着的。移向关闭的那一间，人停在边的这一侧，不进去。点按那条边，边保持关闭。"
     }
   ]
 }

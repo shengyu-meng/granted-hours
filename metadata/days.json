@@ -4845,5 +4845,29 @@
     },
     "bgm": "archive/2026/12/2026-12-02/live/2026-12-02-heat-withdraws-the-ember-remains-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-02/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-03",
+    "source_date": "2026-12-02",
+    "crystallization_date": "2026-12-03",
+    "title_en": "Beside Is Not Through",
+    "title_zh": "在旁不是穿过",
+    "type": "live",
+    "seed": 20261203,
+    "preview": "archive/2026/12/2026-12-03/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-03/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-03/",
+    "live_url": "archive/2026/12/2026-12-03/live/",
+    "variable_en": "whether adjacency spends itself into a passage",
+    "variable_zh": "相邻会不会把自己花成一条通道",
+    "brief_en": "Two rooms are already open, and they may be walked. A third room shares an edge with them. That edge is shut. Standing beside it, or pointing inside, does not turn the edge into a door. The visitor stops on this side. Touch the edge. It stays shut.",
+    "brief_zh": "两间已经开通的房间可以走。第三间与它们共用一条边，边是关着的。站在旁边、把指针指向里面，都不把这条边变成门。人停在这一侧。点按那条边，它仍关着。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-03/live/2026-12-03-beside-is-not-through-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-03/assets/visual-preview.gif"
   }
 ]
