@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(255, 255, 255, 0.28); stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .rule { fill: none; stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .plinth { fill: #d9d0bf; stroke: #1a211f; stroke-width: 1.4; }
+    .plinth-lip { fill: #efe6d6; stroke: #1a211f; stroke-width: 1.2; }
+    .support-glow { fill: #b8924a; opacity: 0.14; }
+    .plate.is-bright .support-glow { opacity: 0.62; }
+    .object-body { fill: #f4efe4; stroke: #1a211f; stroke-width: 1.6; }
+    .object-glow { fill: #7f9ea6; opacity: 0.36; }
+    .object-core { fill: #4f7d88; }
+    .object-bar { fill: #4f7d88; }
+    .support-bar { fill: #b8924a; opacity: 0.45; }
+    .plate.is-bright .support-bar { opacity: 1; }
+    .limit { stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; stroke-dasharray: 2 3; }
+    .slip { fill: rgba(255, 255, 255, 0.55); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1; }
+    .slip.is-parked { fill: rgba(109, 84, 36, 0.08); stroke: var(--held); }
+    .hatch { fill: none; stroke: var(--refusal); stroke-width: 1; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.5; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .lab, .cap, .slip-zh {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .slip-zh { font-size: 11px; fill: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .support-glow, .support-bar, #claim-slip { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。比本体亮：托可以比本体更亮，但只在本体让出一句已经有名字的主张之后。没让出就先点亮，托不变亮，这页作废。让出的若不是一句主张，这页还是草稿。让出第二句，托也不许更亮。哪根是时针：三根针都在走。陌生人若能指出哪根是时针，这页作废。买不到的在场：在场写成一段话。末行若还能被标上价钱，这页作废。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Brighter Than the Object: The support may outshine the object only after the object surrenders one claim that already has a name. Lighting it first does not brighten the support, and voids the page. If what was surrendered is not a claim, the sheet is still a draft. A second surrender does not let the support stay brighter. Which Hand Is the Hour: Three hands keep moving. If a stranger can point to the hour hand, the page is void. Presence That Cannot Be Bought: Presence is written as a short passage. If the last line can still be priced, the page is void.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 比本体亮 / Brighter Than the Object</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没让出</span>
+          <strong>比本体亮</strong>
+          <p class="en-title">Brighter Than the Object</p>
+        </div>
+        <p class="state-word" id="state-word">未让出</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没有让出一句。">
+          <rect class="ground" x="28" y="28" width="584" height="284"></rect>
+          <line class="rule" x1="48" y1="248" x2="430" y2="248"></line>
+          <g id="support">
+            <ellipse class="support-glow" id="support-glow" cx="230" cy="214" rx="72" ry="18"></ellipse>
+            <path class="plinth" id="plinth" d="M168 190 H292 L308 246 H152 Z"></path>
+            <rect class="plinth-lip" id="plinth-lip" x="160" y="180" width="140" height="12"></rect>
+          </g>
+          <g id="vessel">
+            <ellipse class="object-glow" cx="230" cy="148" rx="34" ry="26"></ellipse>
+            <path class="object-body" d="M202 170 C202 128 258 128 258 170 C258 180 250 188 230 188 C210 188 202 180 202 170 Z"></path>
+            <circle class="object-core" cx="230" cy="154" r="8"></circle>
+          </g>
+          <g id="claim-slip">
+            <rect class="slip" id="slip" x="262" y="132" width="108" height="26"></rect>
+            <text class="slip-zh" id="slip-zh" x="270" y="149">它自己会发光</text>
+          </g>
+          <g id="measure">
+            <text class="lab" x="468" y="118">本体</text>
+            <rect class="object-bar" x="508" y="108" width="78" height="8"></rect>
+            <line class="limit" id="object-limit" x1="586" y1="96" x2="586" y2="168"></line>
+            <text class="lab" x="468" y="146">托</text>
+            <rect class="support-bar" id="support-bar" x="508" y="136" width="42" height="8"></rect>
+          </g>
+          <g id="refuse-mark" visibility="hidden">
+            <path class="refuse-tick" d="M156 168 L176 188 M176 168 L156 188"></path>
+            <text class="lab is-void" x="148" y="166">托没有更亮</text>
+          </g>
+          <g id="draft-mark" visibility="hidden">
+            <path class="hatch" d="M150 120 L310 230 M170 120 L330 220"></path>
+            <text class="cap is-void" id="draft-zh" x="148" y="112">草稿</text>
+          </g>
+          <g id="second-mark" visibility="hidden">
+            <text class="lab is-void" x="40" y="58">让出了两句</text>
+          </g>
+          <g id="parked" visibility="hidden">
+            <text class="lab is-held" id="parked-zh" x="40" y="36">让出 · 它自己会发光</text>
+          </g>
+          <g id="held-mark" visibility="hidden">
+            <path class="held-mark" d="M48 48 H72 V72"></path>
+            <path class="held-mark" d="M592 48 H568 V72"></path>
+          </g>
+        </svg>
+      </div>
+      <div class="layer-row" id="layers" role="group" aria-label="要让出的一句">
+        <button type="button" id="item-self">它自己会发光</button>
+        <button type="button" id="item-need">它不需要托</button>
+        <button type="button" id="item-reflection">映在托上的反光</button>
+        <button type="button" id="item-unnamed">还没命名的亮</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="surrender">让出这一句</button>
+        <button type="button" id="light" class="void-btn">点亮托</button>
+        <button type="button" id="another">再让出一句</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一句。上方向键让出。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>比本体亮</h2>
+      <p>托可以比本体更亮，但只在本体让出一句已经有名字的主张之后。可以让出的名字只有两个。它自己会发光。它不需要托。这句话没写下来，不要点亮托。提前点亮，托不变亮，页作废。让出的如果不是一句主张，这页还是草稿，页作废。只让出一句之后再点亮，托可以比本体更亮。更亮不是本体消失。再让出第二句，托不许更亮，页作废。图上不写出已经比本体亮。</p>
+      <p class="en">The support may outshine the object only after the object surrenders one claim that already has a name. Only two names can be surrendered. It shines by itself. It needs no support. Before that sentence is written, do not light the support. An early lighting does not brighten the support, and voids the page. If what was surrendered is not a claim, the sheet is still a draft, and the page is void. After exactly one claim, the support may become brighter than the object. Brighter is not the object disappearing. A second surrender does not let the support stay brighter, and voids the page. The picture never writes that the support has already outshone the object.</p>
+      <p>点要让出的那一句，或用左右方向键选中。按让出这一句，或用上方向键。按点亮托。按再让出一句。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select the sentence to surrender by pressing it, or with the left and right arrow keys. Press Surrender this sentence, or use the up arrow. Press Light the support. Press Surrender another. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["self", "need", "reflection", "unnamed"];
+      var ITEMS = {
+        self: { zh: "它自己会发光", en: "it shines by itself", named: true },
+        need: { zh: "它不需要托", en: "it needs no support", named: true },
+        reflection: { zh: "映在托上的反光", en: "a reflection on the support", named: false },
+        unnamed: { zh: "还没命名的亮", en: "an unnamed shine", named: false }
+      };
+
+      var selected = "self";
+      var stack = [];
+      var surrendered = "";
+      var second = "";
+      var litBefore = false;
+      var litAfter = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+
+      function namedSurrendered() {
+        return surrendered === "self" || surrendered === "need";
+      }
+
+      function draftSurrendered() {
+        return surrendered === "reflection" || surrendered === "unnamed";
+      }
+
+      function isVoid() {
+        return litBefore || !!second || draftSurrendered();
+      }
+
+      function legallyBright() {
+        return namedSurrendered() && litAfter && !litBefore && !second;
+      }
+
+      function canKeep() {
+        return legallyBright() && !kept;
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function surrender() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (surrendered) {
+          say("这一句已经让出。要换，先收回。要再让出，按再让出一句。", "This sentence is already surrendered. Withdraw it before writing another. To surrender another, press Surrender another.", true);
+          return;
+        }
+        surrendered = selected;
+        stack.push("surrender");
+        var item = ITEMS[surrendered];
+        if (item.named) {
+          pushLog("让出「" + item.zh + "」。一句主张标出来了。", "\"" + item.en + "\" was surrendered. One claim is labeled.");
+          say("让出了「" + item.zh + "」。现在可以点亮托。更亮不是本体消失。", "\"" + item.en + "\" was surrendered. The support may be lit now. Brighter is not the object disappearing.");
+        } else {
+          pushLog("让出「" + item.zh + "」。这不是一句主张。页作废。", "\"" + item.en + "\" was surrendered. That is not a claim. The page is void.");
+          say("这页还是草稿。让出的不是一句已经有名字的主张。托不许更亮。页作废。", "The sheet is still a draft. What was surrendered is not a claim that already has a name. The support may not outshine the object. The page is void.", true);
+        }
+        render();
+      }
+
+      function lightSupport() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (litBefore || litAfter) {
+          say("点亮已经试过。", "Lighting was already tried.", true);
+          return;
+        }
+        if (!namedSurrendered() || isVoid()) {
+          litBefore = true;
+          stack.push("light-before");
+          pushLog("点亮发生在这句话之前。托没有更亮。页作废。", "Lighting happened before the sentence. The support did not become brighter. The page is void.");
+          if (draftSurrendered()) {
+            say("写上的不是一句主张。托没有更亮。页作废。", "What was written is not a claim. The support did not become brighter. The page is void.", true);
+          } else if (!surrendered) {
+            say("这句话还没写下来。托没有更亮。页作废。", "That sentence is not written yet. The support did not become brighter. The page is void.", true);
+          } else {
+            say("页已经作废。托没有更亮。", "The page is already void. The support did not become brighter.", true);
+          }
+        } else {
+          litAfter = true;
+          stack.push("light-after");
+          pushLog("点亮发生在让出之后。托可以比本体更亮。更亮不是本体消失。", "Lighting happened after the surrender. The support may outshine the object. Brighter is not the object disappearing.");
+          say("一句主张之后，托可以更亮。图上不写出已经比本体亮。", "After one claim, the support may be brighter. The picture does not write that it has already outshone the object.");
+        }
+        render();
+      }
+
+      function surrenderAnother() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (second) {
+          say("第二句已经让出。", "A second sentence was already surrendered.", true);
+          return;
+        }
+        if (!surrendered) {
+          say("还没有让出第一句。再让出不作数。", "No first sentence has been surrendered. Another surrender does not count.");
+          return;
+        }
+        if (isVoid()) {
+          say("这页已经作废。要改这一步，先收回。", "The page is already void. Withdraw that step before changing it.", true);
+          return;
+        }
+        if (selected === surrendered) {
+          say("这一句已经让出。先选另一句。", "This sentence is already surrendered. Select another first.", true);
+          return;
+        }
+        second = selected;
+        stack.push("second");
+        pushLog("又让出「" + ITEMS[second].zh + "」。让出了两句。托不许更亮。页作废。", "\"" + ITEMS[second].en + "\" was also surrendered. Two sentences were given up. The support may not stay brighter. The page is void.");
+        say("让出了第二句。托不许更亮。页作废。", "A second sentence was surrendered. The support may not stay brighter. The page is void.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!stack.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        var step = stack.pop();
+        if (step === "surrender") surrendered = "";
+        if (step === "light-before") litBefore = false;
+        if (step === "light-after") litAfter = false;
+        if (step === "second") second = "";
+        pushLog("收回了最近的一步。那一步不自动回来。", "The latest step was withdrawn. That step does not return by itself.");
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var zh = "还不能留。";
+          var en = "It cannot be kept yet.";
+          if (isVoid()) {
+            zh = "作废了，不能留。要改这一步，先收回。";
+            en = "The page is void, and cannot be kept. Withdraw that step before changing it.";
+          } else if (!surrendered) {
+            zh = "还没让出这一句，不能留。";
+            en = "This sentence is not surrendered yet, so the sheet cannot be kept.";
+          } else if (!litAfter) {
+            zh = "还没在这句话之后点亮托，不能留。";
+            en = "The support has not been lit after that sentence, so the sheet cannot be kept.";
+          }
+          say(zh, en, true);
+          return;
+        }
+        kept = true;
+        lastSheet = snapshot();
+        pushLog("这一页留下了。一句主张之后，托可以比本体更亮。", "This sheet was kept. After one claim, the support may outshine the object.");
+        say("这一页留下了。图上不写出已经比本体亮。", "This sheet is kept. The picture does not write that the support has already outshone the object.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          surrendered: surrendered,
+          named: namedSurrendered(),
+          second: second,
+          litBefore: litBefore,
+          litAfter: litAfter,
+          kept: kept,
+          voided: isVoid()
+        };
+      }
+
+      function resetSheet() {
+        if (surrendered || second || litBefore || litAfter || kept) {
+          lastSheet = snapshot();
+        }
+        selected = "self";
+        stack = [];
+        surrendered = "";
+        second = "";
+        litBefore = false;
+        litAfter = false;
+        kept = false;
+        sheetNo += 1;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet was begun. The last sheet stays in the afterimage.");
+        say("新的一页。还没有让出一句。", "A new sheet. No sentence has been surrendered yet.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        var givenZh = surrendered ? ITEMS[surrendered].zh : "还没让出";
+        var givenEn = surrendered ? ITEMS[surrendered].en : "not surrendered";
+        addItem(ledger, "让出的", givenZh, givenEn);
+        addItem(
+          ledger,
+          "是不是主张",
+          namedSurrendered() ? "一句已经有名字的主张" : (draftSurrendered() ? "不是主张" : "还没写下来"),
+          namedSurrendered() ? "a claim that already has a name" : (draftSurrendered() ? "not a claim" : "not written yet")
+        );
+        addItem(
+          ledger,
+          "点亮",
+          litBefore ? "发生在之前，托没有更亮" : (litAfter ? "发生在之后，更亮不是本体消失" : "还没试"),
+          litBefore ? "before, and the support did not become brighter" : (litAfter ? "after, and brighter is not the object disappearing" : "not tried")
+        );
+        addItem(
+          ledger,
+          "第二句",
+          second ? ITEMS[second].zh : "没有",
+          second ? ITEMS[second].en : "none"
+        );
+        addItem(
+          ledger,
+          "这一页",
+          kept ? "留下了" : (isVoid() ? "作废，不能留" : "还没留下"),
+          kept ? "kept" : (isVoid() ? "void, and cannot be kept" : "not kept yet")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.surrendered ? ITEMS[lastSheet.surrendered].zh : "没有让出的一句";
+        var nameEn = lastSheet.surrendered ? ITEMS[lastSheet.surrendered].en : "no surrendered sentence";
+        var lightZh = lastSheet.litBefore ? "点亮在之前" : (lastSheet.litAfter ? "点亮在之后" : "没有点亮");
+        var lightEn = lastSheet.litBefore ? "lighting before" : (lastSheet.litAfter ? "lighting after" : "no lighting");
+        var secondZh = lastSheet.second ? "有第二句" : "没有第二句";
+        var secondEn = lastSheet.second ? "a second sentence" : "no second sentence";
+        var zh = "上一页：让出的是" + nameZh + "，" + (lastSheet.named ? "一句已经有名字的主张" : "不是一句已经有名字的主张") + "，" + lightZh + "，" + secondZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was surrendered is " + nameEn + ", " + (lastSheet.named ? "a claim that already has a name" : "not a claim that already has a name") + ", " + lightEn + ", " + secondEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderPlate() {
+        var bright = legallyBright();
+        plate.classList.toggle("is-bright", bright);
+        var glow = document.getElementById("support-glow");
+        var bar = document.getElementById("support-bar");
+        glow.setAttribute("rx", bright ? "148" : "72");
+        glow.setAttribute("ry", bright ? "40" : "18");
+        bar.setAttribute("width", bright ? "112" : "42");
+        var slip = document.getElementById("claim-slip");
+        var slipRect = document.getElementById("slip");
+        var parked = namedSurrendered() && !draftSurrendered();
+        if (surrendered && ITEMS[surrendered].named) {
+          slip.setAttribute("transform", "translate(-214 -96)");
+          slipRect.classList.add("is-parked");
+          document.getElementById("slip-zh").textContent = ITEMS[surrendered].zh;
+        } else if (surrendered) {
+          slip.setAttribute("transform", "");
+          slipRect.classList.remove("is-parked");
+          document.getElementById("slip-zh").textContent = ITEMS[surrendered].zh;
+        } else {
+          slip.setAttribute("transform", "");
+          slipRect.classList.remove("is-parked");
+          document.getElementById("slip-zh").textContent = ITEMS[selected].zh;
+        }
+        show("parked", parked && !isVoid());
+        if (parked) document.getElementById("parked-zh").textContent = "让出 · " + ITEMS[surrendered].zh;
+        show("refuse-mark", litBefore);
+        show("draft-mark", draftSurrendered());
+        show("second-mark", !!second);
+        show("held-mark", kept);
+        document.getElementById("draft-zh").textContent = surrendered === "unnamed" ? "无名" : "草稿";
+        var label = "还没有让出一句。托还没有比本体更亮。";
+        if (surrendered) label = "让出的是" + ITEMS[surrendered].zh + "。";
+        if (litBefore) label += "点亮发生在之前，托没有更亮。";
+        if (bright) label += "一句主张之后，托的光越过本体。图上不写出已经比本体亮。";
+        if (second) label += "让出了两句，托不许更亮。";
+        if (kept) label += "这一页留下了。";
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", selected === id && surrendered !== id && second !== id);
+          button.classList.toggle("is-written", surrendered === id || second === id);
+          button.classList.toggle("is-draft", (surrendered === id || second === id) && !ITEMS[id].named);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("light").classList.toggle("is-on", litBefore);
+        document.getElementById("another").classList.toggle("is-on", !!second);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = draftSurrendered() && !litBefore && !second ? "草稿" : "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (legallyBright()) {
+          stateWord.textContent = "亮在托上";
+          pageK.textContent = "第 " + sheetNo + " 页 · 一句主张之后";
+        } else if (namedSurrendered()) {
+          stateWord.textContent = "已让出";
+          pageK.textContent = "第 " + sheetNo + " 页 · 一句主张标出来了";
+        } else {
+          stateWord.textContent = "未让出";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没让出";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。一句主张之后，托可以比本体更亮。图上不写出已经比本体亮。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。托没有被点成已经比本体亮。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。一句主张已经让出。点亮发生在这句话之后。没有第二句。";
+          hint.classList.add("is-ready");
+        } else if (namedSurrendered()) {
+          hint.textContent = "一句主张已经让出。现在可以点亮托。提前点亮过的，这页不能留。";
+        } else {
+          hint.textContent = "左右选一句。上方向键让出。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("surrender").addEventListener("click", surrender);
+      document.getElementById("light").addEventListener("click", lightSupport);
+      document.getElementById("another").addEventListener("click", surrenderAnother);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          surrender();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      render();
+      say("还没有让出一句。先标出本体让出的是什么。", "No sentence has been surrendered yet. Label what the object gives up first.");
+    })();
+  </script>
+</body>
+</html>
