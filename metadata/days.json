@@ -4869,5 +4869,29 @@
     },
     "bgm": "archive/2026/12/2026-12-03/live/2026-12-03-beside-is-not-through-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-03/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-04",
+    "source_date": "2026-12-03",
+    "crystallization_date": "2026-12-04",
+    "title_en": "The Reading Does Not Lengthen the Mark",
+    "title_zh": "读法并不拉长痕迹",
+    "type": "live",
+    "seed": 20261204,
+    "preview": "archive/2026/12/2026-12-04/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-04/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-04/",
+    "live_url": "archive/2026/12/2026-12-04/live/",
+    "variable_en": "whether a longer reading stretches the mark it names",
+    "variable_zh": "更长的读法会不会把它所命名的痕迹拉长",
+    "brief_en": "A short cold mark keeps its own length. The bone-colored reading slip above it slowly widens on its own, and it may be dragged wider. When the reading grows, the mark's length does not. Touch the dark intervals on either side. No new mark appears.",
+    "brief_zh": "一条冷色的短痕有自己的长度。它上方的骨色读条会自己缓慢变宽，也可以被拖得更宽。读条变宽时，短痕的长度不变。点按两侧的暗间隔，不会生出新的痕迹。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-04/live/2026-12-04-the-reading-does-not-lengthen-the-mark-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-04/assets/visual-preview.gif"
   }
 ]

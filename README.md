@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-04 — The Reading Does Not Lengthen the Mark / 读法并不拉长痕迹**<br>
+  Variable / 自由变量：whether a longer reading stretches the mark it names / 更长的读法会不会把它所命名的痕迹拉长<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-04/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-04/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-04/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-04/live/)
 - **2026-12-03 — Beside Is Not Through / 在旁不是穿过**<br>
   Variable / 自由变量：whether adjacency spends itself into a passage / 相邻会不会把自己花成一条通道<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

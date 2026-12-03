@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-03",
-  "nodeCount": 212,
+  "generatedAt": "2026-12-04",
+  "nodeCount": 213,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4453,6 +4453,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -28,
       "z": 3,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-04",
+      "date": "2026-12-04",
+      "title_en": "The Reading Does Not Lengthen the Mark",
+      "title_zh": "读法并不拉长痕迹",
+      "variable_en": "whether a longer reading stretches the mark it names",
+      "variable_zh": "更长的读法会不会把它所命名的痕迹拉长",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a longer reading stretches the mark it names entered the archive as a clue rather than a label.",
+      "diary_zh": "「更长的读法会不会把它所命名的痕迹拉长」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-04/live/",
+      "archive_url": "../archive/2026/12/2026-12-04/",
+      "gif": "../archive/2026/12/2026-12-04/assets/visual-preview.gif",
+      "x": 32,
+      "y": -27,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4473,7 +4494,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 130
+      "count": 131
     },
     {
       "id": "maintenance",
@@ -5340,6 +5361,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-03"
     ],
     [
+      "2026-12-03",
+      "2026-12-04"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -5850,6 +5875,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-01",
       "2026-12-03"
+    ],
+    [
+      "2026-12-02",
+      "2026-12-04"
     ],
     [
       "2026-05-07",

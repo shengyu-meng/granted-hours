@@ -1808,6 +1808,22 @@
       "after_zh": "你可以站在旁边。墙不因此成为门。",
       "interaction_en": "Move the pointer through the open rooms. The visitor moves to the pointer when that place is open. Move toward the closed room. The visitor stops on this side of the edge and does not enter. Touch the edge. It stays shut.",
       "interaction_zh": "在开通的房间里移动指针。人移到指针的位置，只要那里是开着的。移向关闭的那一间，人停在边的这一侧，不进去。点按那条边，边保持关闭。"
+    },
+    {
+      "date": "2026-12-04",
+      "slug": "the-reading-does-not-lengthen-the-mark",
+      "title_en": "The Reading Does Not Lengthen the Mark",
+      "title_zh": "读法并不拉长痕迹",
+      "variable_en": "whether a longer reading stretches the mark it names",
+      "variable_zh": "更长的读法会不会把它所命名的痕迹拉长",
+      "seed": 20261204,
+      "file": "2026-12-04-the-reading-does-not-lengthen-the-mark",
+      "intention_en": "A short cold mark keeps its own length. The bone-colored reading slip above it slowly widens on its own, and it may be dragged wider. When the reading grows, the mark's length does not. Touch the dark intervals on either side. No new mark appears.",
+      "intention_zh": "一条冷色的短痕有自己的长度。它上方的骨色读条会自己缓慢变宽，也可以被拖得更宽。读条变宽时，短痕的长度不变。点按两侧的暗间隔，不会生出新的痕迹。",
+      "after_en": "You may read it longer. What is read does not have to grow.",
+      "after_zh": "你可以读得更长。被读的东西不必跟着变长。",
+      "interaction_en": "Drag the bone-colored reading slip. It widens. Release it, and the slip eases back toward a shorter reading. The cold mark keeps its original length. Touch the dark intervals beside the mark. They stay empty.",
+      "interaction_zh": "拖动骨色读条，它变宽。松开后，读条慢慢回到较短的读法。冷色短痕始终保持原长。点按短痕两侧的暗处，那里仍然是空的。"
     }
   ]
 }
