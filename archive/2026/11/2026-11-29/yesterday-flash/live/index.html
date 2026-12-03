@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(255, 255, 255, 0.28); stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .rule { fill: none; stroke: rgba(26, 33, 31, 0.18); stroke-width: 1; }
+    .profile { fill: none; stroke: #1a211f; stroke-width: 1.6; stroke-linejoin: round; }
+    .profile.is-quiet { stroke: rgba(26, 33, 31, 0.35); stroke-dasharray: 3 4; }
+    .profile.is-written { stroke: #3e5960; stroke-width: 2.2; }
+    .pt { stroke: #1a211f; stroke-width: 1.2; }
+    .pt.is-kept { fill: #1a211f; }
+    .pt.is-dropped { fill: rgba(255, 255, 255, 0.2); stroke: rgba(26, 33, 31, 0.28); }
+    .z-num, .lab, .cap, .habit-zh {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .z-num { font-size: 11px; fill: rgba(26, 33, 31, 0.72); }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .habit-zh { font-size: 13px; fill: var(--held); letter-spacing: 0.08em; }
+    .knob-ring { fill: none; stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .knob-mark { stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.4; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.6; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong {
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .profile, .pt { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。间距写的高度：同一批点，留下的疏密自己把坡拉高或放倒。竖向的数字不许碰。做完还觉得高度是你设计的，这页作废。脖子记得的那页：动笔之前只准三条。每条只记对着同一张图、别人代看写不出来的一下。三条若全写成这里弯、那里密，这页不算。偷看的那一列：左边只留那天早上就写得出来的词。右边那一列可以知道后来怎样。左边若被搬空，当时没有判断，只有事后的记忆。这页不买卖。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Spacing Writes the Height: The same points. How densely you keep them writes the slope up or lays it down. The vertical numbers may not be touched. If you still feel you designed the height, the page is void. The Page the Neck Remembers: Before the first line, only three notes. Each note may record one moment of looking at the same sheet that a stand-in could not have written. If all three say only that it bends here and thickens there, the page does not count. The Column That Peeked: The left side may hold only words that morning could already have written. The right column may know what came later. If the left side is emptied, there was no judgment then, only memory afterward. This page does not buy or sell.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 间距写的高度 / Spacing Writes the Height</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没写下</span>
+          <strong>间距写的高度</strong>
+          <p class="en-title">Spacing Writes the Height</p>
+        </div>
+        <p class="state-word" id="state-word">未写下</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没有写下量地的习惯。竖向数字不许碰。">
+          <rect class="ground" x="28" y="24" width="584" height="252"></rect>
+          <line class="rule" x1="48" y1="250" x2="520" y2="250"></line>
+          <polyline class="profile is-quiet" id="profile" points=""></polyline>
+          <g id="points"></g>
+          <g id="numbers"></g>
+          <text class="habit-zh" id="habit-zh" x="48" y="46"></text>
+          <g id="knob">
+            <circle class="knob-ring" cx="568" cy="78" r="22"></circle>
+            <line class="knob-mark" x1="568" y1="78" x2="568" y2="60"></line>
+            <text class="lab" x="536" y="116">旋钮</text>
+          </g>
+          <g id="refuse-mark" visibility="hidden">
+            <path class="refuse-tick" d="M548 58 L588 98 M588 58 L548 98"></path>
+            <text class="lab is-void" id="refuse-zh" x="512" y="132">没有被拧高</text>
+          </g>
+          <g id="draft-mark" visibility="hidden">
+            <text class="cap is-void" id="draft-zh" x="48" y="72">草稿</text>
+          </g>
+          <g id="held-mark" visibility="hidden">
+            <path class="held-mark" d="M48 48 H72 V72"></path>
+            <path class="held-mark" d="M500 48 H476 V72"></path>
+          </g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>竖向数字不许碰</span>
+        <strong id="z-row">42 · 55 · 118 · 126 · 168 · 174 · 210 · 214</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="留下的办法">
+        <button type="button" id="item-all">每个测点都留</button>
+        <button type="button" id="item-other">隔一个丢一个</button>
+        <button type="button" id="item-foot">只留站得上的</button>
+        <button type="button" id="item-knob">好看的旋钮</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这一句</button>
+        <button type="button" id="space">让间距写高度</button>
+        <button type="button" id="designed" class="void-btn">高度是我设计的</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一种留下的办法。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>间距写的高度</h2>
+      <p>间距写高度。同一批点，三种留下的办法。竖向的数字不许碰。每一种下面只写一句，被拉高的是哪种量地的习惯。这句话没写下来，不要让间距写高度。写上旋钮，这页还是草稿。一句习惯写下以后，坡才按疏密拉高或放倒。数字不动。做完还觉得高度是你设计的，坡不按旋钮变高，页作废。图上不写出高度是你设计的。</p>
+      <p class="en">Spacing writes the height. The same points, three ways of keeping them. The vertical numbers may not be touched. Under the one you keep, write which surveying habit was stretched tall. Before that sentence is written, do not let spacing write the height. Writing the knob leaves the sheet a draft. After one habit, the slope may stand up or lie down according to which points remain. The numbers do not move. If you still feel you designed the height, the slope does not rise by the knob, and the page is void. The picture never writes that you designed the height.</p>
+      <p>点一种留下的办法，或用左右方向键。按写下这一句，或用上方向键。按让间距写高度。按高度是我设计的。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a way of keeping the points, or use the left and right arrow keys. Press Write this sentence, or use the up arrow. Press Let spacing write the height. Press I designed the height. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var LOCKED_Z = [42, 55, 118, 126, 168, 174, 210, 214];
+      var STATIONS = [
+        { x: 64, z: 42, foot: true },
+        { x: 124, z: 55, foot: true },
+        { x: 184, z: 118, foot: false },
+        { x: 244, z: 126, foot: true },
+        { x: 304, z: 168, foot: false },
+        { x: 364, z: 174, foot: true },
+        { x: 424, z: 210, foot: false },
+        { x: 484, z: 214, foot: true }
+      ];
+      var SCALES = { quiet: 0.36, all: 0.96, other: 0.52, foot: 0.28 };
+      var ORDER = ["all", "other", "foot", "knob"];
+      var ITEMS = {
+        all: { zh: "每个测点都留", en: "keep every point", habit: "量得密", habitEn: "measured dense", legal: true },
+        other: { zh: "隔一个丢一个", en: "drop every other", habit: "隔着量", habitEn: "measured with gaps", legal: true },
+        foot: { zh: "只留站得上的", en: "keep only what a foot can stand on", habit: "只留能站住的", habitEn: "kept only where a foot can stand", legal: true },
+        knob: { zh: "好看的旋钮", en: "the pretty knob", habit: "不是习惯", habitEn: "not a habit", legal: false }
+      };
+
+      var selected = "all";
+      var stack = [];
+      var written = "";
+      var spacedBefore = false;
+      var spacedAfter = false;
+      var designed = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+      var crest = 0;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var zRow = document.getElementById("z-row");
+      var LOCKED_TEXT = "42 · 55 · 118 · 126 · 168 · 174 · 210 · 214";
+
+      function legalWritten() {
+        return written === "all" || written === "other" || written === "foot";
+      }
+
+      function draftWritten() {
+        return written === "knob";
+      }
+
+      function isVoid() {
+        return spacedBefore || designed || draftWritten();
+      }
+
+      function legallySpaced() {
+        return legalWritten() && spacedAfter && !spacedBefore && !designed;
+      }
+
+      function canKeep() {
+        return legallySpaced() && !kept;
+      }
+
+      function keptIndices() {
+        if (!legallySpaced() && !kept) return STATIONS.map(function (_, i) { return i; });
+        if (written === "other") return [0, 2, 4, 6];
+        if (written === "foot") return STATIONS.map(function (station, i) { return station.foot ? i : -1; }).filter(function (i) { return i >= 0; });
+        return STATIONS.map(function (_, i) { return i; });
+      }
+
+      function activeScale() {
+        if (legallySpaced() || (kept && legalWritten())) return SCALES[written];
+        return SCALES.quiet;
+      }
+
+      function yFor(z, scale) {
+        return Math.round(250 - z * scale);
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function writeSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (written) {
+          say("这一句已经写下。要换，先收回。", "This sentence is already written. Withdraw it before writing another.", true);
+          return;
+        }
+        written = selected;
+        stack.push("write");
+        var item = ITEMS[written];
+        if (item.legal) {
+          pushLog("写下「" + item.zh + "」。被拉高的是" + item.habit + "。", "\"" + item.en + "\" was written. What was stretched is " + item.habitEn + ".");
+          say("写下了「" + item.zh + "」。被拉高的是" + item.habit + "。现在可以让间距写高度。数字不许碰。", "\"" + item.en + "\" was written. What was stretched is " + item.habitEn + ". Spacing may write the height now. The numbers may not be touched.");
+        } else {
+          pushLog("写下「" + item.zh + "」。这不是一句习惯。页作废。", "\"" + item.en + "\" was written. That is not a habit. The page is void.");
+          say("这页还是草稿。写下的不是一句量地的习惯。坡不改。页作废。", "The sheet is still a draft. What was written is not a surveying habit. The slope does not change. The page is void.", true);
+        }
+        render();
+      }
+
+      function letSpacingWrite() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (spacedBefore || spacedAfter) {
+          say("让间距写高度已经试过。", "Letting spacing write the height was already tried.", true);
+          return;
+        }
+        if (!legalWritten() || isVoid()) {
+          spacedBefore = true;
+          stack.push("space-before");
+          pushLog("间距写高度发生在这句话之前。坡没有改。页作废。", "Spacing was asked to write before the sentence. The slope did not change. The page is void.");
+          if (draftWritten()) {
+            say("写上的不是一句习惯。坡没有改。页作废。", "What was written is not a habit. The slope did not change. The page is void.", true);
+          } else if (!written) {
+            say("这句话还没写下来。坡没有改。页作废。", "That sentence is not written yet. The slope did not change. The page is void.", true);
+          } else {
+            say("页已经作废。坡没有改。", "The page is already void. The slope did not change.", true);
+          }
+        } else {
+          spacedAfter = true;
+          stack.push("space-after");
+          pushLog("间距在这句话之后写了高度。竖向数字没有动。", "Spacing wrote the height after the sentence. The vertical numbers did not move.");
+          say("一句习惯之后，留下的疏密写了高度。竖向数字还是原来那些。图上不写出高度是你设计的。", "After one habit, which points remain wrote the height. The vertical numbers are still the same ones. The picture does not write that you designed the height.");
+        }
+        render();
+      }
+
+      function claimDesigned() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (designed) {
+          say("这一句已经说过。坡没有被拧高。", "That claim was already made. The slope was not turned taller.", true);
+          return;
+        }
+        designed = true;
+        stack.push("designed");
+        pushLog("还是觉得高度是自己设计的。坡不按旋钮变高。页作废。", "The height was still felt as a design. The slope does not rise by the knob. The page is void.");
+        say("你还是觉得高度是你设计的。坡不按旋钮变高。页作废。它还是效果图。", "You still feel you designed the height. The slope does not rise by the knob. The page is void. It is still a rendering.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!stack.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        var step = stack.pop();
+        if (step === "write") written = "";
+        if (step === "space-before") spacedBefore = false;
+        if (step === "space-after") spacedAfter = false;
+        if (step === "designed") designed = false;
+        pushLog("收回了最近的一步。那一步不自动回来。", "The latest step was withdrawn. That step does not return by itself.");
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var zh = "还不能留。";
+          var en = "It cannot be kept yet.";
+          if (isVoid()) {
+            zh = "作废了，不能留。要改这一步，先收回。";
+            en = "The page is void, and cannot be kept. Withdraw that step before changing it.";
+          } else if (!written) {
+            zh = "还没写下这一句，不能留。";
+            en = "This sentence is not written yet, so the sheet cannot be kept.";
+          } else if (!spacedAfter) {
+            zh = "还没在这句话之后让间距写高度，不能留。";
+            en = "Spacing has not written the height after that sentence, so the sheet cannot be kept.";
+          }
+          say(zh, en, true);
+          return;
+        }
+        kept = true;
+        lastSheet = snapshot();
+        pushLog("这一页留下了。间距写了高度。竖向数字没有动。", "This sheet was kept. Spacing wrote the height. The vertical numbers did not move.");
+        say("这一页留下了。图上不写出高度是你设计的。", "This sheet is kept. The picture does not write that you designed the height.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          written: written,
+          legal: legalWritten(),
+          spacedBefore: spacedBefore,
+          spacedAfter: spacedAfter,
+          designed: designed,
+          kept: kept,
+          voided: isVoid(),
+          crest: crest
+        };
+      }
+
+      function resetSheet() {
+        if (written || spacedBefore || spacedAfter || designed || kept) {
+          lastSheet = snapshot();
+        }
+        selected = "all";
+        stack = [];
+        written = "";
+        spacedBefore = false;
+        spacedAfter = false;
+        designed = false;
+        kept = false;
+        sheetNo += 1;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet was begun. The last sheet stays in the afterimage.");
+        say("新的一页。还没有写下量地的习惯。竖向数字不许碰。", "A new sheet. No surveying habit has been written yet. The vertical numbers may not be touched.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        addItem(
+          ledger,
+          "写下的",
+          written ? ITEMS[written].zh : "还没写下",
+          written ? ITEMS[written].en : "not written"
+        );
+        addItem(
+          ledger,
+          "是不是习惯",
+          legalWritten() ? "一句量地的习惯" : (draftWritten() ? "不是习惯" : "还没写下来"),
+          legalWritten() ? "a surveying habit" : (draftWritten() ? "not a habit" : "not written yet")
+        );
+        addItem(
+          ledger,
+          "间距写高度",
+          spacedBefore ? "发生在之前，坡没有改" : (spacedAfter ? "发生在之后，疏密写了高度" : "还没试"),
+          spacedBefore ? "before, and the slope did not change" : (spacedAfter ? "after, and spacing wrote the height" : "not tried")
+        );
+        addItem(ledger, "竖向数字", "没有动", "did not move");
+        addItem(
+          ledger,
+          "还觉得是自己设计的",
+          designed ? "是，页作废" : "没有",
+          designed ? "yes, and the page is void" : "no"
+        );
+        addItem(
+          ledger,
+          "画上的脊线",
+          String(crest),
+          "drawing crest, not a vertical number"
+        );
+        addItem(
+          ledger,
+          "这一页",
+          kept ? "留下了" : (isVoid() ? "作废，不能留" : "还没留下"),
+          kept ? "kept" : (isVoid() ? "void, and cannot be kept" : "not kept yet")
+        );
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.written ? ITEMS[lastSheet.written].zh : "没有写下的一句";
+        var nameEn = lastSheet.written ? ITEMS[lastSheet.written].en : "no written sentence";
+        var whenZh = lastSheet.spacedBefore ? "间距写在之前" : (lastSheet.spacedAfter ? "间距写在之后" : "间距还没写");
+        var whenEn = lastSheet.spacedBefore ? "spacing before" : (lastSheet.spacedAfter ? "spacing after" : "spacing not asked");
+        var designedZh = lastSheet.designed ? "还觉得是自己设计的" : "没有觉得是自己设计的";
+        var designedEn = lastSheet.designed ? "still felt as a design" : "not felt as a design";
+        var zh = "上一页：写下的是" + nameZh + "，" + (lastSheet.legal ? "一句量地的习惯" : "不是一句量地的习惯") + "，" + whenZh + "，竖向数字没有动，" + designedZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was written is " + nameEn + ", " + (lastSheet.legal ? "a surveying habit" : "not a surveying habit") + ", " + whenEn + ", the vertical numbers did not move, " + designedEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderPlate() {
+        var scale = activeScale();
+        var keep = keptIndices();
+        var showWritten = legallySpaced() || kept;
+        var profile = document.getElementById("profile");
+        var points = document.getElementById("points");
+        var numbers = document.getElementById("numbers");
+        points.innerHTML = "";
+        numbers.innerHTML = "";
+        var coords = [];
+        var high = 0;
+        STATIONS.forEach(function (station, index) {
+          var y = yFor(station.z, scale);
+          var rise = 250 - y;
+          if (rise > high) high = rise;
+          var dot = document.createElementNS(plate.namespaceURI, "circle");
+          dot.setAttribute("cx", String(station.x));
+          dot.setAttribute("cy", String(y));
+          dot.setAttribute("r", keep.indexOf(index) >= 0 ? "4.5" : "3.2");
+          dot.setAttribute("class", "pt " + (keep.indexOf(index) >= 0 && showWritten ? "is-kept" : "is-dropped"));
+          if (!showWritten) dot.setAttribute("class", "pt is-kept");
+          points.appendChild(dot);
+          var num = document.createElementNS(plate.namespaceURI, "text");
+          num.setAttribute("class", "z-num");
+          num.setAttribute("x", String(station.x - 10));
+          num.setAttribute("y", "292");
+          num.textContent = String(LOCKED_Z[index]);
+          numbers.appendChild(num);
+          if (!showWritten || keep.indexOf(index) >= 0) coords.push(station.x + "," + y);
+        });
+        crest = high;
+        profile.setAttribute("points", coords.join(" "));
+        profile.classList.toggle("is-quiet", !showWritten);
+        profile.classList.toggle("is-written", showWritten);
+        var habit = document.getElementById("habit-zh");
+        habit.textContent = showWritten ? "被拉高的是" + ITEMS[written].habit : "";
+        show("refuse-mark", designed || spacedBefore);
+        show("draft-mark", draftWritten() && !designed && !spacedBefore);
+        show("held-mark", kept);
+        if (zRow.textContent !== LOCKED_TEXT) zRow.textContent = LOCKED_TEXT;
+        var label = "还没有写下量地的习惯。竖向数字不许碰。";
+        if (written) label = "写下的是" + ITEMS[written].zh + "。";
+        if (showWritten) label += "留下的疏密写了高度。竖向数字没有动。画上的脊线是" + crest + "。";
+        if (spacedBefore) label += "间距写在这句话之前，坡没有改。";
+        if (designed) label += "坡没有被拧高。";
+        if (kept) label += "这一页留下了。";
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", selected === id && written !== id);
+          button.classList.toggle("is-written", written === id);
+          button.classList.toggle("is-draft", written === id && !ITEMS[id].legal);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("space").classList.toggle("is-on", spacedBefore);
+        document.getElementById("designed").classList.toggle("is-on", designed);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = draftWritten() && !spacedBefore && !designed ? "草稿" : "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (legallySpaced()) {
+          stateWord.textContent = "间距写了";
+          pageK.textContent = "第 " + sheetNo + " 页 · 疏密写了高度";
+        } else if (legalWritten()) {
+          stateWord.textContent = "已写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 一句习惯标出来了";
+        } else {
+          stateWord.textContent = "未写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没写下";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。间距写了高度。竖向数字没有动。图上不写出高度是你设计的。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。坡没有被拧高。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。一句习惯已经写下。间距在这句话之后写了高度。你没有觉得高度是你设计的。";
+          hint.classList.add("is-ready");
+        } else if (legalWritten()) {
+          hint.textContent = "一句习惯已经写下。现在可以让间距写高度。竖向数字不许碰。";
+        } else {
+          hint.textContent = "左右选一种留下的办法。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeSentence);
+      document.getElementById("space").addEventListener("click", letSpacingWrite);
+      document.getElementById("designed").addEventListener("click", claimDesigned);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeSentence();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      render();
+      say("还没有写下量地的习惯。竖向数字不许碰。", "No surveying habit has been written yet. The vertical numbers may not be touched.");
+    })();
+  </script>
+</body>
+</html>
