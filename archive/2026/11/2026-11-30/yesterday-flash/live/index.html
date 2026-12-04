@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .board { fill: rgba(255, 255, 255, 0.42); stroke: rgba(26, 33, 31, 0.18); stroke-width: 1.2; }
+    .back-strip { fill: rgba(26, 33, 31, 0.06); stroke: rgba(26, 33, 31, 0.16); }
+    .baseline { fill: none; stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; }
+    .glyph {
+      font-family: "Songti SC", "Noto Serif SC", Palatino, serif;
+      fill: #1a211f;
+      text-anchor: middle;
+    }
+    .glyph.is-quiet { fill: rgba(26, 33, 31, 0.34); }
+    .lab, .cap, .stance-zh {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .stance-zh { font-size: 13px; fill: var(--held); letter-spacing: 0.08em; }
+    .back-mark { fill: none; stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.3; }
+    .light-chip { stroke: rgba(26, 33, 31, 0.28); stroke-width: 0.6; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.6; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong {
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glyph { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。错字的站姿：对的字可以站住，但只许站在被擦掉那行的姿势里。倾斜、大小、受光，三样只抄一样。站姿若看起来就是为这些正确的字设计的，这是一块普通牌子，页作废。正面不写出被擦掉的字。借来的起飞：小场子可以借一张自己控制不了的时刻表。时刻表上的地名留在后台，不写出来。借来之前先写下它控制不了哪一班。没写下就起飞，场子不动，页作废。说法税：三副嗓子说出同一句不信。要付的是这句必须相同，不是把话说圆。这页不买卖。三句若不再相同，税没有发生，页不算。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Stance of the Wrong Characters: Correct letters may stand only in the stance of the line that was erased. Copy only one of tilt, size, and light. If the stance looks designed for these correct letters, it is an ordinary sign, and the page is void. The front does not write the erased characters. A Takeoff That Was Borrowed: A small yard may borrow a timetable it cannot control. The place-name on that timetable stays backstage and is not written. Before borrowing, write which departure it cannot control. Taking off before that sentence does not move the yard, and voids the page. A Tax on the Wording: Three voices say the same line of disbelief. The tax is that the line must stay identical, not that the wording be smoothed. This page does not buy or sell. If the three lines no longer match, the tax did not happen, and the page does not count.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 错字的站姿 / The Stance of the Wrong Characters</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没写下</span>
+          <strong>错字的站姿</strong>
+          <p class="en-title">The Stance of the Wrong Characters</p>
+        </div>
+        <p class="state-word" id="state-word">未写下</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="对的字还没站住。正面不写被擦掉的字。">
+          <rect class="board" x="36" y="36" width="468" height="228" rx="2"></rect>
+          <rect class="back-strip" x="516" y="36" width="88" height="228"></rect>
+          <line class="baseline" x1="72" y1="196" x2="468" y2="196"></line>
+          <g id="glyphs"></g>
+          <text class="stance-zh" id="stance-zh" x="56" y="58"></text>
+          <text class="lab" x="528" y="58">背面</text>
+          <g id="back-marks"></g>
+          <g id="refuse-mark" visibility="hidden">
+            <path class="refuse-tick" d="M548 78 L588 118 M588 78 L548 118"></path>
+            <text class="lab is-void" x="522" y="146">没有按这句话站好</text>
+          </g>
+          <g id="draft-mark" visibility="hidden">
+            <text class="cap is-void" id="draft-zh" x="56" y="84">草稿</text>
+          </g>
+          <g id="held-mark" visibility="hidden">
+            <path class="held-mark" d="M48 48 H72 V72"></path>
+            <path class="held-mark" d="M492 48 H468 V72"></path>
+          </g>
+          <text class="lab" id="front-note" x="56" y="246">正面不写被擦掉的字</text>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>正面不写被擦掉的字</span>
+        <strong id="stance-row">倾斜 · 大小 · 受光</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="站姿来源">
+        <button type="button" id="item-tilt">抄倾斜</button>
+        <button type="button" id="item-size">抄大小</button>
+        <button type="button" id="item-light">抄受光</button>
+        <button type="button" id="item-redesign">为正确的字重排站姿</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这一句</button>
+        <button type="button" id="stand">让对的字站住</button>
+        <button type="button" id="designed" class="void-btn">站姿是为这些字设计的</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一种站姿来源。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>错字的站姿</h2>
+      <p>对的字站进错字的姿势。正面四个字是对的。背面那行已经被擦掉，不在正面写出来。能抄的只有三种站姿。抄倾斜。抄大小。抄受光。三样只抄一样。这句话没写下来，不要让对的字站住。写上重排，这页还是草稿。一句背面的站姿写下以后，对的字才按这一种姿势站住。做完还觉得站姿是为这些正确的字设计的，字不按这句话站好，页作废。牌子上不写出站姿是为这些字设计的。</p>
+      <p class="en">Correct letters stand in the stance of the wrong characters. The four letters on the front are correct. The erased line is not written on the front. Only three stances may be copied, and only one of them. Before that sentence is written, do not let the correct letters stand. Writing the rearrangement leaves the sheet a draft. After one stance from the back, the letters may stand in that one posture. If you still feel the stance was designed for these correct letters, the letters do not stand by that sentence, and the page is void. The sign never writes that the stance was designed for these letters.</p>
+      <p>点一种站姿来源，或用左右方向键。按写下这一句，或用上方向键。按让对的字站住。按站姿是为这些字设计的。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a source of stance, or use the left and right arrow keys. Press Write this sentence, or use the up arrow. Press Let the correct letters stand. Press The stance was designed for these letters. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var LETTERS = ["字", "是", "对", "的"];
+      var XS = [118, 214, 310, 406];
+      var BASELINE = 188;
+      var ERASED = {
+        tilt: [-14, 9, -6, 16],
+        size: [0.78, 1.22, 0.86, 1.18],
+        light: [0.38, 0.95, 0.52, 0.8]
+      };
+      var ORDER = ["tilt", "size", "light", "redesign"];
+      var ITEMS = {
+        tilt: { zh: "抄倾斜", en: "copy the tilt", stance: "被擦掉那行的倾斜", stanceEn: "the tilt of the erased line", legal: true },
+        size: { zh: "抄大小", en: "copy the size", stance: "被擦掉那行的大小", stanceEn: "the size of the erased line", legal: true },
+        light: { zh: "抄受光", en: "copy the light", stance: "被擦掉那行的受光", stanceEn: "the light of the erased line", legal: true },
+        redesign: { zh: "为正确的字重排站姿", en: "rearrange the stance for the correct letters", stance: "不是背面的站姿", stanceEn: "not a stance from the back", legal: false }
+      };
+      var LOCKED_TEXT = "倾斜 · 大小 · 受光";
+
+      var selected = "tilt";
+      var stack = [];
+      var written = "";
+      var stoodBefore = false;
+      var stoodAfter = false;
+      var designed = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var stanceRow = document.getElementById("stance-row");
+
+      function legalWritten() {
+        return written === "tilt" || written === "size" || written === "light";
+      }
+
+      function draftWritten() {
+        return written === "redesign";
+      }
+
+      function isVoid() {
+        return stoodBefore || designed || draftWritten();
+      }
+
+      function legallyStood() {
+        return legalWritten() && stoodAfter && !stoodBefore && !designed;
+      }
+
+      function canKeep() {
+        return legallyStood() && !kept;
+      }
+
+      function showingStance() {
+        return legallyStood() || (kept && legalWritten());
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function show(id, on) {
+        var node = document.getElementById(id);
+        if (node) node.setAttribute("visibility", on ? "visible" : "hidden");
+      }
+
+      function svgEl(name) {
+        return document.createElementNS(plate.namespaceURI, name);
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function writeSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (written) {
+          say("这一句已经写下。要换，先收回。", "This sentence is already written. Withdraw it before writing another.", true);
+          return;
+        }
+        written = selected;
+        stack.push("write");
+        var item = ITEMS[written];
+        if (item.legal) {
+          pushLog("写下「" + item.zh + "」。抄的是" + item.stance + "。", "\"" + item.en + "\" was written. What is copied is " + item.stanceEn + ".");
+          say("写下了「" + item.zh + "」。抄的是" + item.stance + "。现在可以让对的字站住。正面不写被擦掉的字。", "\"" + item.en + "\" was written. What is copied is " + item.stanceEn + ". The correct letters may stand now. The front does not write the erased characters.");
+        } else {
+          pushLog("写下「" + item.zh + "」。这不是背面的站姿。页作废。", "\"" + item.en + "\" was written. That is not a stance from the back. The page is void.");
+          say("这页还是草稿。写下的不是背面的一种站姿。字不改姿势。页作废。", "The sheet is still a draft. What was written is not a stance from the back. The letters do not change posture. The page is void.", true);
+        }
+        render();
+      }
+
+      function letLettersStand() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (stoodBefore || stoodAfter) {
+          say("让对的字站住已经试过。", "Letting the correct letters stand was already tried.", true);
+          return;
+        }
+        if (!legalWritten() || isVoid()) {
+          stoodBefore = true;
+          stack.push("stand-before");
+          pushLog("对的字被要求在这句话之前站住。字没有改姿势。页作废。", "The letters were asked to stand before the sentence. Their posture did not change. The page is void.");
+          say("站住发生在这句话之前。字不改姿势。页作废。正面仍然不写被擦掉的字。", "Standing happened before the sentence. The letters do not change posture. The page is void. The front still does not write the erased characters.", true);
+        } else {
+          stoodAfter = true;
+          stack.push("stand-after");
+          var item = ITEMS[written];
+          pushLog("对的字在这句话之后站住。抄的是" + item.stance + "。正面没有写出被擦掉的字。", "The correct letters stood after the sentence. What was copied is " + item.stanceEn + ". The front did not write the erased characters.");
+          say("对的字站住了。抄的是" + item.stance + "。另外两样保持平。正面没有写出被擦掉的字。", "The correct letters stood. What was copied is " + item.stanceEn + ". The other two stay even. The front did not write the erased characters.");
+        }
+        render();
+      }
+
+      function claimDesigned() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (designed) {
+          say("这句话已经说过。字没有按它站好。", "That sentence was already said. The letters did not stand by it.", true);
+          return;
+        }
+        designed = true;
+        stack.push("designed");
+        pushLog("觉得站姿是为这些正确的字设计的。字没有按这句话站好。页作废。", "The stance was felt as designed for these correct letters. The letters did not stand by that sentence. The page is void.");
+        say("字不按这句话站好。页作废。它还是一块普通牌子。牌子上不写出站姿是为这些字设计的。", "The letters do not stand by that sentence. The page is void. It is still an ordinary sign. The sign does not write that the stance was designed for these letters.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        var step = stack.pop();
+        if (!step) {
+          say("没有可以收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        if (step === "write") written = "";
+        if (step === "stand-before") stoodBefore = false;
+        if (step === "stand-after") stoodAfter = false;
+        if (step === "designed") designed = false;
+        pushLog("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        say("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var why = "还不能留下。";
+          var whyEn = "It cannot be kept yet.";
+          if (!written) {
+            why = "没有写下，不能留。";
+            whyEn = "Without a sentence, it cannot be kept.";
+          } else if (draftWritten() || isVoid()) {
+            why = "作废了，不能留。草稿也不能留。";
+            whyEn = "If the page is void, it cannot be kept. A draft cannot be kept.";
+          } else if (!stoodAfter) {
+            why = "没让对的字站住，不能留。";
+            whyEn = "Without letting them stand, it cannot be kept.";
+          }
+          say(why, whyEn, true);
+          return;
+        }
+        kept = true;
+        pushLog("这一页留下了。对的字站进了被擦掉的一种姿势。正面没有写出被擦掉的字。", "This sheet was kept. The correct letters stood in one erased stance. The front did not write the erased characters.");
+        say("这一页留下了。抄的是" + ITEMS[written].stance + "。你没有觉得站姿是为这些正确的字设计的。", "This sheet was kept. What was copied is " + ITEMS[written].stanceEn + ". You did not feel the stance was designed for these correct letters.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          written: written,
+          legal: legalWritten(),
+          stoodBefore: stoodBefore,
+          stoodAfter: stoodAfter,
+          designed: designed,
+          kept: kept
+        };
+      }
+
+      function resetSheet() {
+        lastSheet = snapshot();
+        sheetNo += 1;
+        selected = "tilt";
+        stack = [];
+        written = "";
+        stoodBefore = false;
+        stoodAfter = false;
+        designed = false;
+        kept = false;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet began. The last sheet stays in the afterimage.");
+        say("另起一页。上一页发生过的事留在余像里。", "Another sheet began. What happened to the last sheet stays in the afterimage.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        var source = written ? ITEMS[written] : null;
+        var sourceZh = source ? (source.legal ? "背面的一种站姿" : "不是背面的站姿") : "还没写下";
+        var sourceEn = source ? (source.legal ? "a stance from the back" : "not a stance from the back") : "not yet written";
+        var whenZh = stoodBefore ? "站住在之前" : (stoodAfter ? "站住在之后" : "还没让它们站");
+        var whenEn = stoodBefore ? "stood before" : (stoodAfter ? "stood after" : "not asked to stand");
+        var frontZh = "正面没有写出被擦掉的字";
+        var frontEn = "the front did not write the erased characters";
+        var designedZh = designed ? "还觉得是为正确的字设计的" : "没有觉得是为正确的字设计的";
+        var designedEn = designed ? "still felt as designed for the correct letters" : "not felt as designed for the correct letters";
+        var keptZh = kept ? "这一页留下了" : "这一页还没留下";
+        var keptEn = kept ? "this sheet was kept" : "this sheet is not kept";
+        addItem(ledger, "写下", sourceZh, sourceEn);
+        addItem(ledger, "先后", whenZh, whenEn);
+        addItem(ledger, "正面", frontZh, frontEn);
+        addItem(ledger, "觉得", designedZh, designedEn);
+        addItem(ledger, "留下", keptZh, keptEn);
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.written ? ITEMS[lastSheet.written].zh : "没有写下的一句";
+        var nameEn = lastSheet.written ? ITEMS[lastSheet.written].en : "no written sentence";
+        var whenZh = lastSheet.stoodBefore ? "站住在之前" : (lastSheet.stoodAfter ? "站住在之后" : "还没让它们站");
+        var whenEn = lastSheet.stoodBefore ? "stood before" : (lastSheet.stoodAfter ? "stood after" : "not asked to stand");
+        var designedZh = lastSheet.designed ? "还觉得是为正确的字设计的" : "没有觉得是为正确的字设计的";
+        var designedEn = lastSheet.designed ? "still felt as designed" : "not felt as designed";
+        var zh = "上一页：写下的是" + nameZh + "，" + (lastSheet.legal ? "背面的一种站姿" : "不是背面的站姿") + "，" + whenZh + "，正面没有写出被擦掉的字，" + designedZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was written is " + nameEn + ", " + (lastSheet.legal ? "a stance from the back" : "not a stance from the back") + ", " + whenEn + ", the front did not write the erased characters, " + designedEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function renderBackMarks() {
+        var host = document.getElementById("back-marks");
+        host.innerHTML = "";
+        var tiltLine = svgEl("line");
+        tiltLine.setAttribute("class", "back-mark");
+        tiltLine.setAttribute("x1", "534");
+        tiltLine.setAttribute("y1", "92");
+        tiltLine.setAttribute("x2", "586");
+        tiltLine.setAttribute("y2", "74");
+        host.appendChild(tiltLine);
+        ERASED.size.forEach(function (scale, index) {
+          var bar = svgEl("line");
+          bar.setAttribute("class", "back-mark");
+          var x = 534 + index * 14;
+          var h = Math.round(18 * scale);
+          bar.setAttribute("x1", String(x));
+          bar.setAttribute("x2", String(x));
+          bar.setAttribute("y1", "128");
+          bar.setAttribute("y2", String(128 - h));
+          host.appendChild(bar);
+        });
+        ERASED.light.forEach(function (light, index) {
+          var chip = svgEl("rect");
+          chip.setAttribute("class", "light-chip");
+          chip.setAttribute("x", String(532 + index * 16));
+          chip.setAttribute("y", "148");
+          chip.setAttribute("width", "12");
+          chip.setAttribute("height", "12");
+          chip.setAttribute("fill", "rgba(26,33,31," + light + ")");
+          host.appendChild(chip);
+        });
+      }
+
+      function renderPlate() {
+        var glyphs = document.getElementById("glyphs");
+        glyphs.innerHTML = "";
+        var standing = showingStance();
+        LETTERS.forEach(function (letter, index) {
+          var node = svgEl("text");
+          node.setAttribute("class", "glyph" + (standing ? "" : " is-quiet"));
+          node.setAttribute("x", "0");
+          node.setAttribute("y", "0");
+          node.textContent = letter;
+          var tilt = standing && written === "tilt" ? ERASED.tilt[index] : 0;
+          var size = standing && written === "size" ? ERASED.size[index] : 1;
+          var light = standing && written === "light" ? ERASED.light[index] : (standing ? 0.92 : 0.34);
+          node.setAttribute("font-size", String(Math.round(64 * size)));
+          node.setAttribute("fill-opacity", String(light));
+          node.setAttribute("transform", "translate(" + XS[index] + " " + BASELINE + ") rotate(" + tilt + ")");
+          glyphs.appendChild(node);
+        });
+        var stance = document.getElementById("stance-zh");
+        stance.textContent = standing ? "抄的是" + ITEMS[written].stance : "";
+        show("refuse-mark", designed || stoodBefore);
+        show("draft-mark", draftWritten() && !designed && !stoodBefore);
+        show("held-mark", kept);
+        if (stanceRow.textContent !== LOCKED_TEXT) stanceRow.textContent = LOCKED_TEXT;
+        var label = "对的字还没站住。正面不写被擦掉的字。";
+        if (written) label = "写下的是" + ITEMS[written].zh + "。";
+        if (standing) label += "对的字站进了" + ITEMS[written].stance + "。正面没有写出被擦掉的字。";
+        if (stoodBefore) label += "站住发生在这句话之前，字没有改姿势。";
+        if (designed) label += "字没有按这句话站好。";
+        if (kept) label += "这一页留下了。";
+        plate.setAttribute("aria-label", label);
+        renderBackMarks();
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", selected === id && written !== id);
+          button.classList.toggle("is-written", written === id);
+          button.classList.toggle("is-draft", written === id && !ITEMS[id].legal);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("stand").classList.toggle("is-on", stoodBefore);
+        document.getElementById("designed").classList.toggle("is-on", designed);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = draftWritten() && !stoodBefore && !designed ? "草稿" : "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (legallyStood()) {
+          stateWord.textContent = "站住了";
+          pageK.textContent = "第 " + sheetNo + " 页 · 对的字站住了";
+        } else if (legalWritten()) {
+          stateWord.textContent = "已写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 一句站姿写下来了";
+        } else {
+          stateWord.textContent = "未写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没写下";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。对的字站进了被擦掉的一种姿势。正面没有写出被擦掉的字。牌子上不写出站姿是为这些字设计的。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。字没有按这句话站好。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。一句背面的站姿已经写下。对的字在这句话之后站住。你没有觉得站姿是为这些正确的字设计的。";
+          hint.classList.add("is-ready");
+        } else if (legalWritten()) {
+          hint.textContent = "一句背面的站姿已经写下。现在可以让对的字站住。正面不写被擦掉的字。";
+        } else {
+          hint.textContent = "左右选一种站姿来源。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeSentence);
+      document.getElementById("stand").addEventListener("click", letLettersStand);
+      document.getElementById("designed").addEventListener("click", claimDesigned);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeSentence();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      renderBackMarks();
+      render();
+    })();
+  </script>
+</body>
+</html>
