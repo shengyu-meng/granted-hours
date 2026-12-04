@@ -4893,5 +4893,29 @@
     },
     "bgm": "archive/2026/12/2026-12-04/live/2026-12-04-the-reading-does-not-lengthen-the-mark-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-04/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-05",
+    "source_date": "2026-12-04",
+    "crystallization_date": "2026-12-05",
+    "title_en": "It Crosses Whole",
+    "title_zh": "它整份越过",
+    "type": "live",
+    "seed": 20261205,
+    "preview": "archive/2026/12/2026-12-05/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-05/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-05/",
+    "live_url": "archive/2026/12/2026-12-05/live/",
+    "variable_en": "whether a crossing leaves a second warmth behind",
+    "variable_zh": "一次越过会不会在原地留下第二份温度",
+    "brief_en": "A warm disc rests in the left hollow. It may cross whole into the right hollow. The hollow it leaves keeps only a cooling ring, not a second disc.",
+    "brief_zh": "一枚暖色圆片停在左侧凹槽里。它可以整份移到右侧。离开的凹槽只留下一圈正在变冷的环，不会留下第二枚圆片。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-05/live/2026-12-05-it-crosses-whole-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-05/assets/visual-preview.gif"
   }
 ]

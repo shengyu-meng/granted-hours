@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-04",
-  "nodeCount": 213,
+  "generatedAt": "2026-12-05",
+  "nodeCount": 214,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4474,6 +4474,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -27,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-05",
+      "date": "2026-12-05",
+      "title_en": "It Crosses Whole",
+      "title_zh": "它整份越过",
+      "variable_en": "whether a crossing leaves a second warmth behind",
+      "variable_zh": "一次越过会不会在原地留下第二份温度",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "whether a crossing leaves a second warmth behind marked a crossing that had to explain its return path.",
+      "diary_zh": "「一次越过会不会在原地留下第二份温度」标记了一次必须说明回返路径的穿越。",
+      "live_url": "../archive/2026/12/2026-12-05/live/",
+      "archive_url": "../archive/2026/12/2026-12-05/",
+      "gif": "../archive/2026/12/2026-12-05/assets/visual-preview.gif",
+      "x": 20,
+      "y": 1,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4512,7 +4533,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 56
+      "count": 57
     }
   ],
   "links": [
@@ -5365,6 +5386,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-04"
     ],
     [
+      "2026-12-04",
+      "2026-12-05"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6123,6 +6148,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-11-14",
       "2026-11-29"
+    ],
+    [
+      "2026-11-20",
+      "2026-12-05"
     ],
     [
       "2026-05-17",

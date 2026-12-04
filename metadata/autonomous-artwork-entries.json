@@ -1824,6 +1824,22 @@
       "after_zh": "你可以读得更长。被读的东西不必跟着变长。",
       "interaction_en": "Drag the bone-colored reading slip. It widens. Release it, and the slip eases back toward a shorter reading. The cold mark keeps its original length. Touch the dark intervals beside the mark. They stay empty.",
       "interaction_zh": "拖动骨色读条，它变宽。松开后，读条慢慢回到较短的读法。冷色短痕始终保持原长。点按短痕两侧的暗处，那里仍然是空的。"
+    },
+    {
+      "date": "2026-12-05",
+      "slug": "it-crosses-whole",
+      "title_en": "It Crosses Whole",
+      "title_zh": "它整份越过",
+      "variable_en": "whether a crossing leaves a second warmth behind",
+      "variable_zh": "一次越过会不会在原地留下第二份温度",
+      "seed": 20261205,
+      "file": "2026-12-05-it-crosses-whole",
+      "intention_en": "A warm disc rests in the left hollow. It may cross whole into the right hollow. The hollow it leaves keeps only a cooling ring, not a second disc.",
+      "intention_zh": "一枚暖色圆片停在左侧凹槽里。它可以整份移到右侧。离开的凹槽只留下一圈正在变冷的环，不会留下第二枚圆片。",
+      "after_en": "You may lend it across. The place it left does not gain a second copy.",
+      "after_zh": "你可以把它借到另一处。原地不会再多出一份。",
+      "interaction_en": "Drag the warm disc into the other hollow. It arrives whole, and its warmth drops one step. Release it between the hollows, and it returns to the hollow it just left. Leave it still, and a little warmth comes back. Before you touch it, it shows one crossing and one return.",
+      "interaction_zh": "把暖色圆片拖到另一处凹槽，它整份抵达，温度降一档。在两处之间松开，它回到刚离开的凹槽。停住不动，温度会慢慢回来。还没触碰时，它自己演示一次越过和返回。"
     }
   ]
 }
