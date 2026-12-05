@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(255, 255, 255, 0.28); }
+    .wash { fill: rgba(127, 158, 166, 0.16); }
+    .wash.is-poster { fill: rgba(184, 146, 74, 0.1); }
+    .pretty {
+      fill: none;
+      stroke: rgba(184, 146, 74, 0.85);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+    .pretty.is-faint { stroke: rgba(184, 146, 74, 0.28); stroke-width: 1.6; }
+    .pretty.is-second { stroke: rgba(141, 92, 86, 0.7); stroke-width: 3.2; }
+    .measured {
+      fill: none;
+      stroke: #1a211f;
+      stroke-width: 1.7;
+      stroke-linejoin: round;
+      stroke-linecap: square;
+    }
+    .clumsy {
+      fill: none;
+      stroke: #6d5424;
+      stroke-width: 5;
+      stroke-linecap: butt;
+    }
+    .pointer { fill: none; stroke: #3e5960; stroke-width: 1.3; }
+    .cap, .lab, .seam-zh {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .seam-zh { font-size: 13px; fill: var(--held); letter-spacing: 0.08em; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.6; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong {
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pretty, .measured, .clumsy { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。量过的那条边：图可以把别处填上颜色。已经量过的那一条不许重画。它若重画了，不要再叫一次来补，用一个笨标记盖住它的版本，缝留在画面上。没到过现场的人应能指着那条缝说，这里不是画的。缝若被磨平，这是一张海报，场地也不在了，页作废。画面不写出量出来的数字。移交许可页：东西离开桌子之前，先要一页许可，不写作品说明。每扇门一句它自己的话，至少留一行现在还写不出来的。假章，或者把东西再做漂亮一点，这页还是空的。那行还在，东西就还只是桌上的。只能拨方向：画面可以跟着手指拐。先写下三件在真街上会做、但跟转向无关的事。一件都停不住，它还是一幅会动的画，先不要叫它一个地方。人得能在里面做错一件跟方向无关的小事。停不住，页不算一个地方。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Edge That Was Measured: The picture may color everywhere else. The one edge already measured may not be redrawn. If it is redrawn, do not call another pass to repair it. Cover that version with a clumsy mark and leave the seam on the picture. Someone who never visited should be able to point at the seam and say this was not drawn. If the seam is polished smooth, it is a poster, the site is gone, and the page is void. The picture does not write the measured numbers. The Transfer Permit Page: Before the thing leaves the table, a permit page must exist. It does not explain the work. Each door needs a sentence of its own, and at least one line you cannot write yet. A false stamp, or making the thing prettier, leaves the page empty. While that line remains unwritten, the thing is still only on the table. A Turn Without a Place: The picture may turn with the hand. First write three things you would do on a real street that have nothing to do with turning. If none of them can stop, it is still a moving picture. Do not call it a place yet. A person must be able to do one small wrong thing inside it that is not about direction. If nothing can stop, the page is not a place.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 量过的那条边 / The Edge That Was Measured</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没写下</span>
+          <strong>量过的那条边</strong>
+          <p class="en-title">The Edge That Was Measured</p>
+        </div>
+        <p class="state-word" id="state-word">未写下</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没点名那条边。画面不写量出来的数字。">
+          <rect class="ground" x="28" y="28" width="584" height="284"></rect>
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>画面不写量出来的数字</span>
+        <strong id="edge-row">洪水线 · 树冠 · 下午的影子</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="点名哪一条边">
+        <button type="button" id="item-flood">点名洪水线</button>
+        <button type="button" id="item-canopy">点名树冠</button>
+        <button type="button" id="item-shadow">点名下午的影子</button>
+        <button type="button" id="item-repair">再叫一次来补</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这一句</button>
+        <button type="button" id="seam">让缝留下</button>
+        <button type="button" id="polish" class="void-btn">把缝磨平</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一条边。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>量过的那条边</h2>
+      <p>图可以把别处填上颜色。已经量过的那一条不许重画。能点名的只有三条。洪水线。树冠。下午两点的影子。三条只点名一条。这句话没写下来，不要让缝留下。写上再叫一次来补，这页还是草稿。一条边点名以后，才用一个笨标记盖住它重画的版本，缝留在画面上。画面不写出量出来的数字。把缝磨平，缝消失，页作废，它还是一张海报。</p>
+      <p class="en">The picture may color everywhere else. The one edge already measured may not be redrawn. Only three edges may be named, and only one of them. Before that sentence is written, do not let the seam stay. Writing another pass leaves the sheet a draft. After one edge is named, a clumsy mark may cover the redrawn version, and the seam stays. The picture does not write the measured numbers. Polishing the seam makes it disappear, voids the page, and leaves a poster.</p>
+      <p>点一条边，或用左右方向键。按写下这一句，或用上方向键。按让缝留下。按把缝磨平。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select an edge, or use the left and right arrow keys. Press Write this sentence, or use the up arrow. Press Let the seam stay. Press Polish the seam. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var EDGES = {
+        flood: {
+          measured: [[72, 236], [118, 214], [164, 242], [210, 208], [256, 234], [302, 212], [348, 240], [394, 206], [440, 230], [486, 216], [532, 228]],
+          pretty: [[72, 224], [164, 220], [256, 222], [348, 219], [440, 221], [532, 220]]
+        },
+        canopy: {
+          measured: [[72, 86], [118, 112], [164, 68], [210, 118], [256, 74], [302, 108], [348, 64], [394, 116], [440, 78], [486, 104], [532, 82]],
+          pretty: [[72, 92], [164, 90], [256, 88], [348, 91], [440, 89], [532, 90]]
+        },
+        shadow: {
+          measured: [[78, 72], [124, 98], [168, 84], [214, 128], [258, 112], [304, 164], [348, 146], [394, 196], [438, 178], [484, 226], [530, 208]],
+          pretty: [[78, 86], [168, 118], [258, 142], [348, 168], [438, 196], [530, 214]]
+        }
+      };
+      var UNNAMED = [[72, 168], [164, 166], [256, 170], [348, 164], [440, 168], [532, 166]];
+      var POSTER = [[72, 170], [188, 168], [304, 170], [420, 169], [532, 170]];
+      var ORDER = ["flood", "canopy", "shadow", "repair"];
+      var ITEMS = {
+        flood: { zh: "点名洪水线", en: "name the flood line", edge: "洪水线", edgeEn: "the flood line", legal: true },
+        canopy: { zh: "点名树冠", en: "name the canopy", edge: "树冠", edgeEn: "the canopy", legal: true },
+        shadow: { zh: "点名下午的影子", en: "name the two-o'clock shadow", edge: "下午两点的影子", edgeEn: "the two-o'clock shadow", legal: true },
+        repair: { zh: "再叫一次来补", en: "call another pass to repair it", edge: "不是量过的边", edgeEn: "not a measured edge", legal: false }
+      };
+      var LOCKED_TEXT = "洪水线 · 树冠 · 下午的影子";
+
+      var selected = "flood";
+      var stack = [];
+      var written = "";
+      var seamBefore = false;
+      var seamAfter = false;
+      var polished = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var edgeRow = document.getElementById("edge-row");
+
+      function legalWritten() {
+        return written === "flood" || written === "canopy" || written === "shadow";
+      }
+
+      function draftWritten() {
+        return written === "repair";
+      }
+
+      function isVoid() {
+        return seamBefore || polished || draftWritten();
+      }
+
+      function legallySeamed() {
+        return legalWritten() && seamAfter && !seamBefore && !polished;
+      }
+
+      function canKeep() {
+        return legallySeamed() && !kept;
+      }
+
+      function showingSeam() {
+        return legallySeamed() || (kept && legalWritten() && !polished);
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function svgEl(name) {
+        return document.createElementNS(plate.namespaceURI, name);
+      }
+
+      function clear(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function pointsOf(list) {
+        return list.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+      }
+
+      function addPoly(host, list, className) {
+        var node = svgEl("polyline");
+        node.setAttribute("class", className);
+        node.setAttribute("points", pointsOf(list));
+        host.appendChild(node);
+        return node;
+      }
+
+      function addText(host, className, x, y, text) {
+        var node = svgEl("text");
+        node.setAttribute("class", className);
+        node.setAttribute("x", String(x));
+        node.setAttribute("y", String(y));
+        node.textContent = text;
+        host.appendChild(node);
+        return node;
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function writeSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (written) {
+          say("这一句已经写下。要换，先收回。", "This sentence is already written. Withdraw it before writing another.", true);
+          return;
+        }
+        written = selected;
+        stack.push("write");
+        var item = ITEMS[written];
+        if (item.legal) {
+          pushLog("写下「" + item.zh + "」。点名的是" + item.edge + "。", "\"" + item.en + "\" was written. What was named is " + item.edgeEn + ".");
+          say("写下了「" + item.zh + "」。点名的是" + item.edge + "。现在可以让缝留下。画面不写量出来的数字。", "\"" + item.en + "\" was written. What was named is " + item.edgeEn + ". The seam may stay now. The picture does not write the measured numbers.");
+        } else {
+          pushLog("写下「" + item.zh + "」。这不是量过的边。页作废。", "\"" + item.en + "\" was written. That is not a measured edge. The page is void.");
+          say("这页还是草稿。写下的不是一条量过的边。缝不出现。页作废。", "The sheet is still a draft. What was written is not a measured edge. The seam does not appear. The page is void.", true);
+        }
+        render();
+      }
+
+      function letSeamStay() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (seamBefore || seamAfter) {
+          say("让缝留下已经试过。", "Letting the seam stay was already tried.", true);
+          return;
+        }
+        if (!legalWritten() || isVoid()) {
+          seamBefore = true;
+          stack.push("seam-before");
+          pushLog("缝被要求在这句话之前留下。缝没有出现。页作废。", "The seam was asked to stay before the sentence. It did not appear. The page is void.");
+          say("留缝发生在这句话之前。缝不出现。页作废。画面仍然不写量出来的数字。", "The seam was asked to stay before the sentence. It does not appear. The page is void. The picture still does not write the measured numbers.", true);
+        } else {
+          seamAfter = true;
+          stack.push("seam-after");
+          var item = ITEMS[written];
+          pushLog("缝在这句话之后留下。盖住的是" + item.edge + "重画的版本。画面没有写出量出来的数字。", "The seam stayed after the sentence. What was covered is the redrawn version of " + item.edgeEn + ". The picture did not write the measured numbers.");
+          say("缝留下了。笨标记盖住" + item.edge + "重画的版本。另外两条不出现。没到过现场的人指得着这里不是画的。", "The seam stayed. A clumsy mark covers the redrawn version of " + item.edgeEn + ". The other two do not appear. Someone who never visited can point and say this was not drawn.");
+        }
+        render();
+      }
+
+      function polishSeam() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (polished) {
+          say("缝已经磨平。它还是一张海报。", "The seam was already polished. It is still a poster.", true);
+          return;
+        }
+        polished = true;
+        stack.push("polish");
+        pushLog("把缝磨平。缝消失。页作废。它还是一张海报。", "The seam was polished. It disappeared. The page is void. It is still a poster.");
+        say("缝消失了。页作废。它还是一张海报。场地也不在了。海报上不写出这是量过的边。", "The seam disappeared. The page is void. It is still a poster. The site is gone. The poster does not write that this was a measured edge.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        var step = stack.pop();
+        if (!step) {
+          say("没有可以收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        if (step === "write") written = "";
+        if (step === "seam-before") seamBefore = false;
+        if (step === "seam-after") seamAfter = false;
+        if (step === "polish") polished = false;
+        pushLog("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        say("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var why = "还不能留下。";
+          var whyEn = "It cannot be kept yet.";
+          if (!written) {
+            why = "没有写下，不能留。";
+            whyEn = "Without a sentence, it cannot be kept.";
+          } else if (draftWritten() || isVoid()) {
+            why = "作废了，不能留。草稿也不能留。";
+            whyEn = "If the page is void, it cannot be kept. A draft cannot be kept.";
+          } else if (!seamAfter) {
+            why = "没让缝留下，不能留。";
+            whyEn = "Without letting the seam stay, it cannot be kept.";
+          }
+          say(why, whyEn, true);
+          return;
+        }
+        kept = true;
+        pushLog("这一页留下了。缝盖住了重画的那一版。画面没有写出量出来的数字。", "This sheet was kept. The seam covered the redrawn version. The picture did not write the measured numbers.");
+        say("这一页留下了。点名的是" + ITEMS[written].edge + "。缝没有被磨平。", "This sheet was kept. What was named is " + ITEMS[written].edgeEn + ". The seam was not polished.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          written: written,
+          legal: legalWritten(),
+          seamBefore: seamBefore,
+          seamAfter: seamAfter,
+          polished: polished,
+          kept: kept
+        };
+      }
+
+      function resetSheet() {
+        lastSheet = snapshot();
+        sheetNo += 1;
+        selected = "flood";
+        stack = [];
+        written = "";
+        seamBefore = false;
+        seamAfter = false;
+        polished = false;
+        kept = false;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet began. The last sheet stays in the afterimage.");
+        say("另起一页。上一页发生过的事留在余像里。", "Another sheet began. What happened to the last sheet stays in the afterimage.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        var source = written ? ITEMS[written] : null;
+        var sourceZh = source ? (source.legal ? "一条量过的边" : "不是量过的边") : "还没写下";
+        var sourceEn = source ? (source.legal ? "a measured edge" : "not a measured edge") : "not yet written";
+        var whenZh = seamBefore ? "缝留在之前" : (seamAfter ? "缝留在之后" : "还没让缝留下");
+        var whenEn = seamBefore ? "stayed before" : (seamAfter ? "stayed after" : "not asked to stay");
+        var frontZh = "画面没有写出量出来的数字";
+        var frontEn = "the picture did not write the measured numbers";
+        var polishZh = polished ? "缝被磨平了" : "缝没有被磨平";
+        var polishEn = polished ? "the seam was polished" : "the seam was not polished";
+        var keptZh = kept ? "这一页留下了" : "这一页还没留下";
+        var keptEn = kept ? "this sheet was kept" : "this sheet is not kept";
+        addItem(ledger, "写下", sourceZh, sourceEn);
+        addItem(ledger, "先后", whenZh, whenEn);
+        addItem(ledger, "画面", frontZh, frontEn);
+        addItem(ledger, "磨平", polishZh, polishEn);
+        addItem(ledger, "留下", keptZh, keptEn);
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.innerHTML = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.written ? ITEMS[lastSheet.written].edge : "没有写下的一句";
+        var nameEn = lastSheet.written ? ITEMS[lastSheet.written].edgeEn : "no written sentence";
+        var whenZh = lastSheet.seamBefore ? "缝留在之前" : (lastSheet.seamAfter ? "缝留在之后" : "还没让缝留下");
+        var whenEn = lastSheet.seamBefore ? "stayed before" : (lastSheet.seamAfter ? "stayed after" : "not asked to stay");
+        var polishZh = lastSheet.polished ? "缝被磨平了" : "缝没有被磨平";
+        var polishEn = lastSheet.polished ? "polished" : "not polished";
+        var zh = "上一页：写下的是" + nameZh + "，" + (lastSheet.legal ? "一条量过的边" : "不是量过的边") + "，" + whenZh + "，画面没有写出量出来的数字，" + polishZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was written is " + nameEn + ", " + (lastSheet.legal ? "a measured edge" : "not a measured edge") + ", " + whenEn + ", the picture did not write the measured numbers, the seam was " + polishEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function clumsyTicks(host, pretty) {
+        for (var i = 0; i < pretty.length - 1; i += 1) {
+          var a = pretty[i];
+          var b = pretty[i + 1];
+          var mx = (a[0] + b[0]) / 2;
+          var my = (a[1] + b[1]) / 2;
+          var tick = svgEl("line");
+          tick.setAttribute("class", "clumsy");
+          tick.setAttribute("x1", String(mx - 7));
+          tick.setAttribute("y1", String(my - 11));
+          tick.setAttribute("x2", String(mx + 8));
+          tick.setAttribute("y2", String(my + 9));
+          host.appendChild(tick);
+        }
+      }
+
+      function renderPlate() {
+        var host = document.getElementById("drawing");
+        clear(host);
+        var wash = svgEl("path");
+        wash.setAttribute("class", "wash" + (polished ? " is-poster" : ""));
+        wash.setAttribute("d", "M48 52 H592 V292 H48 Z M48 188 C160 150 280 210 400 170 C480 146 540 188 592 176 V292 H48 Z");
+        host.appendChild(wash);
+
+        if (polished) {
+          addPoly(host, POSTER, "pretty");
+          addText(host, "cap is-void", 48, 64, "海报");
+          addText(host, "lab is-void", 48, 86, "场地也不在了");
+        } else if (draftWritten()) {
+          addPoly(host, UNNAMED, "pretty is-faint");
+          addPoly(host, POSTER.map(function (p) { return [p[0], p[1] - 18]; }), "pretty is-second");
+          addText(host, "cap is-void", 48, 64, "草稿");
+          addText(host, "lab is-void", 48, 86, "再叫一次来补");
+        } else if (legalWritten()) {
+          var edge = EDGES[written];
+          addPoly(host, edge.pretty, "pretty");
+          if (showingSeam()) {
+            clumsyTicks(host, edge.pretty);
+            addPoly(host, edge.measured, "measured");
+            var mid = edge.measured[5];
+            var pointer = svgEl("path");
+            pointer.setAttribute("class", "pointer");
+            pointer.setAttribute("d", "M" + (mid[0] + 28) + " " + (mid[1] - 36) + " L" + mid[0] + " " + (mid[1] - 6));
+            host.appendChild(pointer);
+            addText(host, "seam-zh", 48, 64, "这里不是画的");
+            addText(host, "lab", 48, 84, "没到过现场的人");
+          } else {
+            addPoly(host, edge.measured, "measured");
+            addText(host, "lab", 48, 64, "重画的版本还盖在上面");
+          }
+        } else {
+          addPoly(host, UNNAMED, "pretty is-faint");
+          addText(host, "lab", 48, 64, "还没点名那条边");
+        }
+
+        if (seamBefore && !polished) {
+          var tick = svgEl("path");
+          tick.setAttribute("class", "refuse-tick");
+          tick.setAttribute("d", "M548 58 L588 98 M588 58 L548 98");
+          host.appendChild(tick);
+          addText(host, "lab is-void", 500, 118, "缝没有出现");
+        }
+        if (kept) {
+          var a = svgEl("path");
+          a.setAttribute("class", "held-mark");
+          a.setAttribute("d", "M40 40 H64 V64");
+          host.appendChild(a);
+          var b = svgEl("path");
+          b.setAttribute("class", "held-mark");
+          b.setAttribute("d", "M600 40 H576 V64");
+          host.appendChild(b);
+        }
+        addText(host, "lab", 48, 292, "画面不写量出来的数字");
+        if (edgeRow.textContent !== LOCKED_TEXT) edgeRow.textContent = LOCKED_TEXT;
+
+        var label = "还没点名那条边。画面不写量出来的数字。";
+        if (written) label = "写下的是" + ITEMS[written].zh + "。";
+        if (showingSeam()) label += "缝留下了。笨标记盖住重画的版本。没到过现场的人指得着这里不是画的。";
+        if (seamBefore) label += "留缝发生在这句话之前，缝没有出现。";
+        if (polished) label += "缝被磨平。它还是一张海报。";
+        if (kept) label += "这一页留下了。";
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", selected === id && written !== id);
+          button.classList.toggle("is-written", written === id);
+          button.classList.toggle("is-draft", written === id && !ITEMS[id].legal);
+          button.setAttribute("aria-pressed", selected === id ? "true" : "false");
+        });
+        document.getElementById("seam").classList.toggle("is-on", seamBefore);
+        document.getElementById("polish").classList.toggle("is-on", polished);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = draftWritten() && !seamBefore && !polished ? "草稿" : "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (legallySeamed()) {
+          stateWord.textContent = "缝在";
+          pageK.textContent = "第 " + sheetNo + " 页 · 缝留下了";
+        } else if (legalWritten()) {
+          stateWord.textContent = "已写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 一条边点名了";
+        } else {
+          stateWord.textContent = "未写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没写下";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。缝盖住了重画的那一版。画面没有写出量出来的数字。海报上不写出这是量过的边。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          hint.textContent = "作废。缝没有按这句话留下。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。一条量过的边已经点名。缝在这句话之后留下。缝没有被磨平。";
+          hint.classList.add("is-ready");
+        } else if (legalWritten()) {
+          hint.textContent = "一条量过的边已经点名。现在可以让缝留下。画面不写量出来的数字。";
+        } else {
+          hint.textContent = "左右选一条边。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeSentence);
+      document.getElementById("seam").addEventListener("click", letSeamStay);
+      document.getElementById("polish").addEventListener("click", polishSeam);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeSentence();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
