@@ -4917,5 +4917,29 @@
     },
     "bgm": "archive/2026/12/2026-12-05/live/2026-12-05-it-crosses-whole-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-05/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-06",
+    "source_date": "2026-12-05",
+    "crystallization_date": "2026-12-06",
+    "title_en": "The Glance Stays Ahead",
+    "title_zh": "一眼停在前方",
+    "type": "live",
+    "seed": 20261206,
+    "preview": "archive/2026/12/2026-12-06/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-06/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-06/",
+    "live_url": "archive/2026/12/2026-12-06/live/",
+    "variable_en": "whether a glance leaves a trail behind the eye",
+    "variable_zh": "一眼会不会在眼睛后面留下轨迹",
+    "brief_en": "A sheet of glass stands in a graphite field. When the glance moves, the cool light stays only ahead. The place the eye has passed keeps no mark.",
+    "brief_zh": "一块玻璃立在石墨色的场里。视线走过时，冷色的光只停在前方。眼睛经过的地方不留痕。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-06/live/2026-12-06-the-glance-stays-ahead-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-06/assets/visual-preview.gif"
   }
 ]

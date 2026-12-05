@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-06 — The Glance Stays Ahead / 一眼停在前方**<br>
+  Variable / 自由变量：whether a glance leaves a trail behind the eye / 一眼会不会在眼睛后面留下轨迹<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-06/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-06/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-06/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-06/live/)
 - **2026-12-05 — It Crosses Whole / 它整份越过**<br>
   Variable / 自由变量：whether a crossing leaves a second warmth behind / 一次越过会不会在原地留下第二份温度<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

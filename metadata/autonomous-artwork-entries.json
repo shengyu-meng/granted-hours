@@ -1840,6 +1840,22 @@
       "after_zh": "你可以把它借到另一处。原地不会再多出一份。",
       "interaction_en": "Drag the warm disc into the other hollow. It arrives whole, and its warmth drops one step. Release it between the hollows, and it returns to the hollow it just left. Leave it still, and a little warmth comes back. Before you touch it, it shows one crossing and one return.",
       "interaction_zh": "把暖色圆片拖到另一处凹槽，它整份抵达，温度降一档。在两处之间松开，它回到刚离开的凹槽。停住不动，温度会慢慢回来。还没触碰时，它自己演示一次越过和返回。"
+    },
+    {
+      "date": "2026-12-06",
+      "slug": "the-glance-stays-ahead",
+      "title_en": "The Glance Stays Ahead",
+      "title_zh": "一眼停在前方",
+      "variable_en": "whether a glance leaves a trail behind the eye",
+      "variable_zh": "一眼会不会在眼睛后面留下轨迹",
+      "seed": 20261206,
+      "file": "2026-12-06-the-glance-stays-ahead",
+      "intention_en": "A sheet of glass stands in a graphite field. When the glance moves, the cool light stays only ahead. The place the eye has passed keeps no mark.",
+      "intention_zh": "一块玻璃立在石墨色的场里。视线走过时，冷色的光只停在前方。眼睛经过的地方不留痕。",
+      "after_en": "You may see what is ahead. Behind you, nothing is kept.",
+      "after_zh": "你可以看见前方。身后不被记下。",
+      "interaction_en": "Drag across the glass. The light stays a short way ahead of the hand. After you release, it travels a little farther forward, then thins. It does not settle where you left. Before you touch it, it walks forward once and leaves the glass behind it clear.",
+      "interaction_zh": "在玻璃上拖动。光始终停在手前的一小段。松开后，光还会再往前走一点，然后变薄。它不会在你离开的地方落下。还没触碰时，它自己向前走一次，身后保持干净。"
     }
   ]
 }

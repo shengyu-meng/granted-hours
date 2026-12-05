@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-05",
-  "nodeCount": 214,
+  "generatedAt": "2026-12-06",
+  "nodeCount": 215,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4495,6 +4495,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": 1,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-06",
+      "date": "2026-12-06",
+      "title_en": "The Glance Stays Ahead",
+      "title_zh": "一眼停在前方",
+      "variable_en": "whether a glance leaves a trail behind the eye",
+      "variable_zh": "一眼会不会在眼睛后面留下轨迹",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "whether a glance leaves a trail behind the eye marked a crossing that had to explain its return path.",
+      "diary_zh": "「一眼会不会在眼睛后面留下轨迹」标记了一次必须说明回返路径的穿越。",
+      "live_url": "../archive/2026/12/2026-12-06/live/",
+      "archive_url": "../archive/2026/12/2026-12-06/",
+      "gif": "../archive/2026/12/2026-12-06/assets/visual-preview.gif",
+      "x": 18,
+      "y": 3,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4533,7 +4554,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 57
+      "count": 58
     }
   ],
   "links": [
@@ -5390,6 +5411,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-05"
     ],
     [
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6152,6 +6177,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-11-20",
       "2026-12-05"
+    ],
+    [
+      "2026-11-29",
+      "2026-12-06"
     ],
     [
       "2026-05-17",
