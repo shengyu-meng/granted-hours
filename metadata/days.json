@@ -4941,5 +4941,29 @@
     },
     "bgm": "archive/2026/12/2026-12-06/live/2026-12-06-the-glance-stays-ahead-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-06/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-07",
+    "source_date": "2026-12-06",
+    "crystallization_date": "2026-12-07",
+    "title_en": "The Fold Belongs to the Sheet",
+    "title_zh": "折痕属于纸",
+    "type": "live",
+    "seed": 20261207,
+    "preview": "archive/2026/12/2026-12-07/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-07/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-07/",
+    "live_url": "archive/2026/12/2026-12-07/live/",
+    "variable_en": "whether a crease follows the hand or stays in the paper",
+    "variable_zh": "折痕跟着手当下走，还是留在纸上",
+    "brief_en": "A warm sheet lies in a graphite field. A crease is written when the hand lets go, and does not follow the finger afterward. The paper keeps the fold, not the hand.",
+    "brief_zh": "一张暖色的纸放在石墨色的场里。折痕在松开时写下，之后不再跟着手指。纸记住折痕，不记住手。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-07/live/2026-12-07-the-fold-belongs-to-the-sheet-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-07/assets/visual-preview.gif"
   }
 ]

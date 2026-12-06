@@ -9191,6 +9191,11 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "provenance": "record_based",
+      "assigned_residues": []
     }
   ]
 }

@@ -1856,6 +1856,22 @@
       "after_zh": "你可以看见前方。身后不被记下。",
       "interaction_en": "Drag across the glass. The light stays a short way ahead of the hand. After you release, it travels a little farther forward, then thins. It does not settle where you left. Before you touch it, it walks forward once and leaves the glass behind it clear.",
       "interaction_zh": "在玻璃上拖动。光始终停在手前的一小段。松开后，光还会再往前走一点，然后变薄。它不会在你离开的地方落下。还没触碰时，它自己向前走一次，身后保持干净。"
+    },
+    {
+      "date": "2026-12-07",
+      "slug": "the-fold-belongs-to-the-sheet",
+      "title_en": "The Fold Belongs to the Sheet",
+      "title_zh": "折痕属于纸",
+      "variable_en": "whether a crease follows the hand or stays in the paper",
+      "variable_zh": "折痕跟着手当下走，还是留在纸上",
+      "seed": 20261207,
+      "file": "2026-12-07-the-fold-belongs-to-the-sheet",
+      "intention_en": "A warm sheet lies in a graphite field. A crease is written when the hand lets go, and does not follow the finger afterward. The paper keeps the fold, not the hand.",
+      "intention_zh": "一张暖色的纸放在石墨色的场里。折痕在松开时写下，之后不再跟着手指。纸记住折痕，不记住手。",
+      "after_en": "The hand may leave. The crease remains in the paper.",
+      "after_zh": "手可以离开。折痕还在纸上。",
+      "interaction_en": "Press and drag on the sheet to see a fold that has not yet fallen. On release, the crease stays between the press and the release, and does not move. Drag along an existing crease and it pales, while its ends stay put. Before you touch the sheet, it folds one line, then a second line across the first.",
+      "interaction_zh": "在纸上按下并拖动，看见一条尚未落下的折线。松开后，折痕留在按下与松开之间，不再移动。靠近已有折痕并沿它拖动，折痕会变浅，端点却不动。还没触碰时，纸自己折出一条，再折出与它相交的第二条。"
     }
   ]
 }
