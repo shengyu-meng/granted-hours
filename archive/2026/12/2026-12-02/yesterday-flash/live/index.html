@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void, .state-word.is-refusal { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(255, 255, 255, 0.28); }
+    .drawer { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1.2; }
+    .panel { fill: rgba(255, 255, 255, 0.34); stroke: rgba(26, 33, 31, 0.18); stroke-width: 1; }
+    .panel.is-clip { fill: rgba(127, 158, 166, 0.08); }
+    .frame { fill: rgba(255, 255, 255, 0.42); stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; }
+    .frame.is-broken { stroke: var(--held); }
+    .frame.is-lock { stroke: var(--gold); }
+    .gap-line { fill: none; stroke: rgba(26, 33, 31, 0.2); stroke-width: 1; stroke-dasharray: 3 4; }
+    .figure { fill: none; stroke: #1a211f; stroke-width: 1.7; stroke-linecap: square; }
+    .figure.is-faint { stroke: rgba(26, 33, 31, 0.38); }
+    .figure.is-break { stroke: var(--held); stroke-width: 2.1; }
+    .figure.is-lock { stroke: var(--gold); }
+    .clumsy { fill: none; stroke: #6d5424; stroke-width: 5; stroke-linecap: butt; }
+    .lock-path { fill: none; stroke: var(--gold); stroke-width: 1.6; }
+    .refuse-tick { fill: none; stroke: var(--refusal); stroke-width: 1.6; }
+    .held-mark { fill: none; stroke: var(--held); stroke-width: 1.3; }
+    .cap, .lab, .pose-zh {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 12px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 15px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .pose-zh { font-size: 13px; fill: var(--held); letter-spacing: 0.08em; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-written.is-draft {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .frame.is-broken { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。冻着也能对上：一张不动的画和一段三秒的片子可以并排放着。并排不是路。进那三秒之前，先写下哪一个姿态活不成，必须改。改的是低头、让开，还是被掀起来，要能指给别人看。两边冻着也能对上，就不是路，这一对扔掉。抽屉里的靠近不是脚下的靠近。页上不写出抽屉的距离。米还在撒谎：一张平的照片给每个点标了米。走过去，步数对不上。对不上的那个米不许改，留在照片上，旁边写这是照片说的，不是脚说的。陌生人应能指着它说，这里在撒谎，而且没被涂掉。把数字修到和脚步一致，场地就变成照片的附和，页作废。分不出去的那轨：录音可以拆开。钢琴、人声、鼓，都能交出去。房间自己的声音没有乐器名。留一条不许归属的轨，名字就叫房间。分不进乐器的都进这里，不许为了干净再塞回钢琴。每一种声音都有了乐器，这条轨是空的，手里只剩一份目录，场地没了，页作废。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. It Can Match While Frozen: A still picture and a three-second clip may sit side by side. Side by side is not a path. Before entering those three seconds, write which posture cannot survive and must change. The change is bowing the head, yielding, or being lifted, and someone else must be able to point at it. If both sides can still match while frozen, it is not a path. Throw that pair away. Nearness in the drawer is not nearness underfoot. The page does not write the drawer's distance. The Meter Is Still Lying: A flat photograph marks every point in meters. You walk, and the steps do not agree. The disagreeing meter may not be changed. It stays on the photograph, beside the words that the photograph said this, not the feet. A stranger should be able to point and say this is lying, and it was not painted over. If the numbers are revised to match the steps, the site becomes the photograph's echo, and the page is void. The Track That Cannot Be Assigned: A recording may be split. Piano, voice, and drum can each be handed on. The room's own sound has no instrument name. Keep one track that may not be assigned. Its name is the room. Whatever cannot enter an instrument goes there, and may not be stuffed back into the piano to make the split clean. If every sound has an instrument, the track is empty, only a catalog remains, the site is gone, and the page is void.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 冻着也能对上 / It Can Match While Frozen</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没写下</span>
+          <strong>冻着也能对上</strong>
+          <p class="en-title">It Can Match While Frozen</p>
+        </div>
+        <p class="state-word" id="state-word">未写下</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没点名姿态。页上不写抽屉的距离。">
+          <rect class="ground" x="28" y="28" width="584" height="284"></rect>
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>页上不写抽屉的距离</span>
+        <strong id="edge-row">低头 · 让开 · 被掀起来</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="点名哪一个姿态">
+        <button type="button" id="item-bow">点名低头</button>
+        <button type="button" id="item-yield">点名让开</button>
+        <button type="button" id="item-lifted">点名被掀起来</button>
+        <button type="button" id="item-frozen">冻着也对上</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write">写下这一句</button>
+        <button type="button" id="break">让姿态改掉</button>
+        <button type="button" id="lock" class="void-btn">把冻着的对上留成路</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一个姿态。上方向键写下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>冻着也能对上</h2>
+      <p>并排不是路。能点名的只有三个进了那三秒就活不成的姿态。低头。让开。被掀起来。三个只点名一个。这句话没写下来，不要让姿态改掉。写上冻着也对上，这页还是草稿。一个姿态点名以后，才让它在片子里改掉。不动的画不跟着改。页上不写出抽屉的距离。把冻着的对上留成路，对上锁死，页作废。</p>
+      <p class="en">Side by side is not a path. Only three postures may be named, and only one of them. Before that sentence is written, do not let the posture break. Writing that they match while frozen leaves the sheet a draft. After one posture is named, it may break inside the clip. The still picture does not follow. The page does not write the drawer's distance. Keeping the frozen match as a path locks the match and voids the page.</p>
+      <p>点一个姿态，或用左右方向键。按写下这一句，或用上方向键。按让姿态改掉。按把冻着的对上留成路。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a posture, or use the left and right arrow keys. Press Write this sentence, or use the up arrow. Press Let the posture break. Press Keep the frozen match as a path. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["bow", "yield", "lifted", "frozen"];
+      var ITEMS = {
+        bow: { zh: "点名低头", en: "name the bow", pose: "低头", poseEn: "bowing the head", legal: true },
+        yield: { zh: "点名让开", en: "name the yield", pose: "让开", poseEn: "yielding", legal: true },
+        lifted: { zh: "点名被掀起来", en: "name being lifted", pose: "被掀起来", poseEn: "being lifted", legal: true },
+        frozen: { zh: "冻着也对上", en: "they match while frozen", pose: "不是姿态", poseEn: "not a posture", legal: false }
+      };
+
+      var selected = "bow";
+      var stack = [];
+      var written = "";
+      var breakBefore = false;
+      var breakAfter = false;
+      var lockedPath = false;
+      var kept = false;
+      var sheetNo = 1;
+      var log = [];
+      var lastSheet = null;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var edgeRow = document.getElementById("edge-row");
+
+      function legalWritten() {
+        return written === "bow" || written === "yield" || written === "lifted";
+      }
+
+      function draftWritten() {
+        return written === "frozen";
+      }
+
+      function isVoid() {
+        return breakBefore || lockedPath || draftWritten();
+      }
+
+      function legallyBroken() {
+        return legalWritten() && breakAfter && !breakBefore && !lockedPath;
+      }
+
+      function canKeep() {
+        return legallyBroken() && !kept;
+      }
+
+      function showingBreak() {
+        return legallyBroken() || (kept && legalWritten() && !lockedPath);
+      }
+
+      function say(zh, en, refusal) {
+        readout.classList.toggle("is-refusal", !!refusal);
+        readout.textContent = "";
+        readout.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        readout.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 6) log.pop();
+      }
+
+      function lockedSay() {
+        say("这一页已经留下。要重来，另起一页。", "This sheet is already kept. To begin again, begin another sheet.");
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var quiet = document.createElement("span");
+        quiet.className = "quiet";
+        quiet.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(zh));
+        li.appendChild(quiet);
+        list.appendChild(li);
+      }
+
+      function svgEl(name) {
+        return document.createElementNS(plate.namespaceURI, name);
+      }
+
+      function clear(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function addLine(host, x1, y1, x2, y2, className) {
+        var node = svgEl("line");
+        node.setAttribute("class", className);
+        node.setAttribute("x1", String(x1));
+        node.setAttribute("y1", String(y1));
+        node.setAttribute("x2", String(x2));
+        node.setAttribute("y2", String(y2));
+        host.appendChild(node);
+        return node;
+      }
+
+      function addText(host, className, x, y, text) {
+        var node = svgEl("text");
+        node.setAttribute("class", className);
+        node.setAttribute("x", String(x));
+        node.setAttribute("y", String(y));
+        node.textContent = text;
+        host.appendChild(node);
+        return node;
+      }
+
+      function poseShift(pose) {
+        if (pose === "bow-half") return { drop: 12, shift: 0, lift: 0, lean: 4 };
+        if (pose === "bow") return { drop: 26, shift: 0, lift: 0, lean: 10 };
+        if (pose === "yield-half") return { drop: 0, shift: 8, lift: 0, lean: 6 };
+        if (pose === "yield") return { drop: 0, shift: 18, lift: 0, lean: 14 };
+        if (pose === "lifted-half") return { drop: 0, shift: 0, lift: -12, lean: 0 };
+        if (pose === "lifted") return { drop: 0, shift: 0, lift: -26, lean: 0 };
+        return { drop: 0, shift: 0, lift: 0, lean: 0 };
+      }
+
+      function drawFigure(host, x, footY, pose, className) {
+        var s = poseShift(pose);
+        var ox = x + s.shift;
+        var fy = footY + s.lift;
+        var hipY = fy - 28;
+        var shoulderY = fy - 52 + s.drop * 0.35;
+        var headY = fy - 70 + s.drop;
+        var lean = s.lean;
+        addLine(host, ox, shoulderY, ox + lean * 0.3, hipY, className);
+        addLine(host, ox - 16, shoulderY + 4, ox + 16 + lean, shoulderY + 8, className);
+        addLine(host, ox, hipY, ox - 12, fy, className);
+        addLine(host, ox, hipY, ox + 12 + lean, fy, className);
+        var head = svgEl("circle");
+        head.setAttribute("class", className);
+        head.setAttribute("cx", String(ox + lean * 0.2));
+        head.setAttribute("cy", String(headY));
+        head.setAttribute("r", "8");
+        host.appendChild(head);
+        if (s.lift < 0) {
+          addLine(host, ox - 10, footY, ox + 14, footY, "gap-line");
+        }
+      }
+
+      function selectId(id) {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        selected = id;
+        render();
+      }
+
+      function writeSentence() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (written) {
+          say("这一句已经写下。要换，先收回。", "This sentence is already written. Withdraw it before writing another.", true);
+          return;
+        }
+        written = selected;
+        stack.push("write");
+        var item = ITEMS[written];
+        if (item.legal) {
+          pushLog("写下「" + item.zh + "」。点名的是" + item.pose + "。", "\"" + item.en + "\" was written. What was named is " + item.poseEn + ".");
+          say("写下了「" + item.zh + "」。点名的是" + item.pose + "。现在可以让它改掉。页上不写抽屉的距离。", "\"" + item.en + "\" was written. What was named is " + item.poseEn + ". It may break now. The page does not write the drawer's distance.");
+        } else {
+          pushLog("写下「" + item.zh + "」。这不是必须改的姿态。页作废。", "\"" + item.en + "\" was written. That is not a posture that must break. The page is void.");
+          say("这页还是草稿。写下的不是一个必须改的姿态。改不出现。页作废。", "The sheet is still a draft. What was written is not a posture that must break. The break does not appear. The page is void.", true);
+        }
+        render();
+      }
+
+      function letBreak() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (breakBefore || breakAfter) {
+          say("让姿态改掉已经试过。", "Letting the posture break was already tried.", true);
+          return;
+        }
+        if (!legalWritten() || isVoid()) {
+          breakBefore = true;
+          stack.push("break-before");
+          pushLog("姿态被要求在这句话之前改掉。改没有出现。页作废。", "The posture was asked to break before the sentence. It did not appear. The page is void.");
+          say("改掉发生在这句话之前。改不出现。页作废。页上仍然不写抽屉的距离。", "The posture was asked to break before the sentence. It does not appear. The page is void. The page still does not write the drawer's distance.", true);
+        } else {
+          breakAfter = true;
+          stack.push("break-after");
+          var item = ITEMS[written];
+          pushLog("姿态在这句话之后改掉。改的是" + item.pose + "。不动的画没有跟着改。页上没有写出抽屉的距离。", "The posture broke after the sentence. What broke is " + item.poseEn + ". The still picture did not follow. The page did not write the drawer's distance.");
+          say("改掉了。三秒里活不成的是" + item.pose + "。不动的画还冻着。另外两个不出现。没到过现场的人指得着这里。", "It broke. What cannot survive the three seconds is " + item.poseEn + ". The still picture stays frozen. The other two do not appear. Someone who never visited can point here.");
+        }
+        render();
+      }
+
+      function lockPath() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (lockedPath) {
+          say("冻着的对上已经留成路。它还不是路。", "The frozen match was already kept as a path. It is still not a path.", true);
+          return;
+        }
+        lockedPath = true;
+        stack.push("lock");
+        pushLog("把冻着的对上留成路。对上锁死。页作废。抽屉里的靠近被当成了脚下的靠近。", "The frozen match was kept as a path. It locked. The page is void. Nearness in the drawer was mistaken for nearness underfoot.");
+        say("对上锁死了。页作废。抽屉里的靠近被当成了脚下的靠近。留成路的时候不写出这是走过的。", "The match locked. The page is void. Nearness in the drawer was mistaken for nearness underfoot. The locked match does not write that this was walked.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        var step = stack.pop();
+        if (!step) {
+          say("没有可以收回的一步。", "There is no step to withdraw.");
+          return;
+        }
+        if (step === "write") written = "";
+        if (step === "break-before") breakBefore = false;
+        if (step === "break-after") breakAfter = false;
+        if (step === "lock") lockedPath = false;
+        pushLog("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        say("收回了最近的一步。它不自动回来。", "The latest step was withdrawn. It does not return by itself.");
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          lockedSay();
+          return;
+        }
+        if (!canKeep()) {
+          var why = "还不能留下。";
+          var whyEn = "It cannot be kept yet.";
+          if (!written) {
+            why = "没有写下，不能留。";
+            whyEn = "Without a sentence, it cannot be kept.";
+          } else if (draftWritten() || isVoid()) {
+            why = "作废了，不能留。草稿也不能留。";
+            whyEn = "If the page is void, it cannot be kept. A draft cannot be kept.";
+          } else if (!breakAfter) {
+            why = "没让姿态改掉，不能留。";
+            whyEn = "Without letting the posture break, it cannot be kept.";
+          }
+          say(why, whyEn, true);
+          return;
+        }
+        kept = true;
+        pushLog("这一页留下了。点名的姿态在这句话之后改掉。冻着的对上没有被留成路。", "This sheet was kept. The named posture broke after the sentence. The frozen match was not kept as a path.");
+        say("这一页留下了。点名的是" + ITEMS[written].pose + "。冻着的对上没有被留成路。", "This sheet was kept. What was named is " + ITEMS[written].poseEn + ". The frozen match was not kept as a path.");
+        render();
+      }
+
+      function snapshot() {
+        return {
+          written: written,
+          legal: legalWritten(),
+          breakBefore: breakBefore,
+          breakAfter: breakAfter,
+          lockedPath: lockedPath,
+          kept: kept
+        };
+      }
+
+      function resetSheet() {
+        lastSheet = snapshot();
+        sheetNo += 1;
+        selected = "bow";
+        stack = [];
+        written = "";
+        breakBefore = false;
+        breakAfter = false;
+        lockedPath = false;
+        kept = false;
+        pushLog("另起一页。上一页留在余像里。", "Another sheet began. The last sheet stays in the afterimage.");
+        say("另起一页。上一页发生过的事留在余像里。", "Another sheet began. What happened to the last sheet stays in the afterimage.");
+        render();
+      }
+
+      function renderLedger() {
+        ledger.textContent = "";
+        var source = written ? ITEMS[written] : null;
+        var sourceZh = source ? (source.legal ? "一个必须改的姿态" : "不是必须改的姿态") : "还没写下";
+        var sourceEn = source ? (source.legal ? "a posture that must break" : "not a posture that must break") : "not yet written";
+        var whenZh = breakBefore ? "改在之前" : (breakAfter ? "改在之后" : "还没让姿态改掉");
+        var whenEn = breakBefore ? "broke before" : (breakAfter ? "broke after" : "not asked to break");
+        var frontZh = "页上没有写出抽屉的距离";
+        var frontEn = "the page did not write the drawer's distance";
+        var lockZh = lockedPath ? "冻着的对上被留成路" : "冻着的对上没有被留成路";
+        var lockEn = lockedPath ? "the frozen match was kept as a path" : "the frozen match was not kept as a path";
+        var keptZh = kept ? "这一页留下了" : "这一页还没留下";
+        var keptEn = kept ? "this sheet was kept" : "this sheet is not kept";
+        addItem(ledger, "写下", sourceZh, sourceEn);
+        addItem(ledger, "先后", whenZh, whenEn);
+        addItem(ledger, "画面", frontZh, frontEn);
+        addItem(ledger, "留路", lockZh, lockEn);
+        addItem(ledger, "留下", keptZh, keptEn);
+      }
+
+      function renderLog() {
+        logList.textContent = "";
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        after.textContent = "";
+        if (!lastSheet) return;
+        var nameZh = lastSheet.written ? ITEMS[lastSheet.written].pose : "没有写下的一句";
+        var nameEn = lastSheet.written ? ITEMS[lastSheet.written].poseEn : "no written sentence";
+        var whenZh = lastSheet.breakBefore ? "改在之前" : (lastSheet.breakAfter ? "改在之后" : "还没让姿态改掉");
+        var whenEn = lastSheet.breakBefore ? "broke before" : (lastSheet.breakAfter ? "broke after" : "not asked to break");
+        var lockZh = lastSheet.lockedPath ? "冻着的对上被留成路" : "冻着的对上没有被留成路";
+        var lockEn = lastSheet.lockedPath ? "kept as a path" : "not kept as a path";
+        var zh = "上一页：写下的是" + nameZh + "，" + (lastSheet.legal ? "一个必须改的姿态" : "不是必须改的姿态") + "，" + whenZh + "，页上没有写出抽屉的距离，" + lockZh + "，这一页" + (lastSheet.kept ? "留下了" : "没有留下") + "。";
+        var en = "Last sheet: what was written is " + nameEn + ", " + (lastSheet.legal ? "a posture that must break" : "not a posture that must break") + ", " + whenEn + ", the page did not write the drawer's distance, the frozen match was " + lockEn + ", and the sheet was " + (lastSheet.kept ? "kept" : "not kept") + ".";
+        after.appendChild(document.createTextNode(zh));
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        after.appendChild(enNode);
+      }
+
+      function framePose(index) {
+        if (!showingBreak()) return "stand";
+        if (index === 0) return "stand";
+        if (index === 1) return written + "-half";
+        return written;
+      }
+
+      function renderPlate() {
+        var drawing = document.getElementById("drawing");
+        clear(drawing);
+        var drawer = svgEl("rect");
+        drawer.setAttribute("class", "drawer");
+        drawer.setAttribute("x", "40");
+        drawer.setAttribute("y", "46");
+        drawer.setAttribute("width", "560");
+        drawer.setAttribute("height", "214");
+        drawing.appendChild(drawer);
+
+        var still = svgEl("rect");
+        still.setAttribute("class", "panel");
+        still.setAttribute("x", "56");
+        still.setAttribute("y", "64");
+        still.setAttribute("width", "168");
+        still.setAttribute("height", "156");
+        drawing.appendChild(still);
+        addText(drawing, "lab", 64, 82, "不动的画");
+
+        var clip = svgEl("rect");
+        clip.setAttribute("class", "panel is-clip");
+        clip.setAttribute("x", "292");
+        clip.setAttribute("y", "64");
+        clip.setAttribute("width", "288");
+        clip.setAttribute("height", "156");
+        drawing.appendChild(clip);
+        addText(drawing, "lab", 300, 82, "三秒");
+
+        var locked = lockedPath || draftWritten();
+        var broken = showingBreak();
+        var frames = [308, 392, 476];
+        frames.forEach(function (x, index) {
+          var frame = svgEl("rect");
+          frame.setAttribute("class", "frame" + (broken ? " is-broken" : "") + (locked ? " is-lock" : ""));
+          frame.setAttribute("x", String(x));
+          frame.setAttribute("y", "92");
+          frame.setAttribute("width", "78");
+          frame.setAttribute("height", "112");
+          drawing.appendChild(frame);
+          var pose = locked ? "stand" : framePose(index);
+          var tone = broken ? "figure is-break" : (locked ? "figure is-lock" : "figure is-faint");
+          drawFigure(drawing, x + 34, 188, pose, tone);
+        });
+        drawFigure(drawing, 140, 188, "stand", locked ? "figure is-lock" : "figure");
+
+        if (broken) {
+          addLine(drawing, 246, 118, 262, 142, "clumsy");
+          addLine(drawing, 262, 118, 246, 142, "clumsy");
+          addText(drawing, "pose-zh", 232, 168, "改了");
+          addText(drawing, "cap", 64, 248, ITEMS[written].pose + "进了三秒就活不成");
+        } else if (locked) {
+          addLine(drawing, 224, 132, 308, 132, "lock-path");
+          addLine(drawing, 224, 156, 308, 156, "lock-path");
+          addText(drawing, "cap is-void", 232, 112, "不是路");
+          addText(drawing, "cap is-void", 64, 248, "冻着对上，不是走过");
+        } else if (breakBefore) {
+          addLine(drawing, 246, 118, 262, 142, "refuse-tick");
+          addLine(drawing, 262, 118, 246, 142, "refuse-tick");
+          addText(drawing, "cap is-void", 64, 248, "改不出现");
+        } else {
+          addLine(drawing, 236, 142, 280, 142, "gap-line");
+          addText(drawing, "lab", 236, 168, "抽屉");
+          addText(drawing, "cap", 64, 248, legalWritten() ? "已点名，还没改" : "并排还不是路");
+        }
+
+        if (kept) {
+          addLine(drawing, 52, 40, 588, 40, "held-mark");
+        }
+        var label = broken
+          ? "点名的姿态已经改掉。页上不写抽屉的距离。"
+          : (locked
+            ? "冻着的对上不是路。页上不写抽屉的距离。"
+            : (breakBefore
+              ? "改掉发生在这句话之前。改不出现。页上不写抽屉的距离。"
+              : "还没让姿态改掉。页上不写抽屉的距离。"));
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", id === selected && !written);
+          button.classList.toggle("is-written", written === id);
+          button.classList.toggle("is-draft", written === id && !ITEMS[id].legal);
+        });
+        document.getElementById("break").classList.toggle("is-on", breakBefore);
+        document.getElementById("lock").classList.toggle("is-on", lockedPath);
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", isVoid() && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        edgeRow.textContent = "低头 · 让开 · 被掀起来";
+        if (kept) {
+          stateWord.textContent = "已留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (isVoid()) {
+          stateWord.textContent = "作废";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 作废";
+        } else if (legallyBroken()) {
+          stateWord.textContent = "已改掉";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 改在之后";
+        } else if (legalWritten()) {
+          stateWord.textContent = "已点名";
+          pageK.textContent = "第 " + sheetNo + " 页 · 已写下";
+        } else {
+          stateWord.textContent = "未写下";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没写下";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。点名的姿态进了三秒就活不成。抽屉里的靠近没有被当成脚下的靠近。";
+          hint.classList.add("is-ready");
+        } else if (isVoid()) {
+          if (lockedPath) hint.textContent = "作废。冻着的对上被留成路。要改这一步，先收回。";
+          else if (draftWritten()) hint.textContent = "作废。写下的不是必须改的姿态。要改这一步，先收回。";
+          else hint.textContent = "作废。改掉发生在这句话之前。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。一个必须改的姿态已经点名。它在这句话之后改掉。冻着的对上没有被留成路。";
+          hint.classList.add("is-ready");
+        } else if (legalWritten()) {
+          hint.textContent = "一个必须改的姿态已经点名。现在可以让它改掉。页上不写抽屉的距离。";
+        } else {
+          hint.textContent = "左右选一个姿态。上方向键写下。下方向键收回。";
+        }
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("write").addEventListener("click", writeSentence);
+      document.getElementById("break").addEventListener("click", letBreak);
+      document.getElementById("lock").addEventListener("click", lockPath);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden && event.key === "Escape") {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
+        if (event.key === "Enter" && event.target && event.target.tagName === "BUTTON") return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var index = ORDER.indexOf(selected);
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = ORDER.length - 1;
+          if (next >= ORDER.length) next = 0;
+          selectId(ORDER[next]);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          writeSentence();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
