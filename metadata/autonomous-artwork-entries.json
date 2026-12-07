@@ -1872,6 +1872,22 @@
       "after_zh": "手可以离开。折痕还在纸上。",
       "interaction_en": "Press and drag on the sheet to see a fold that has not yet fallen. On release, the crease stays between the press and the release, and does not move. Drag along an existing crease and it pales, while its ends stay put. Before you touch the sheet, it folds one line, then a second line across the first.",
       "interaction_zh": "在纸上按下并拖动，看见一条尚未落下的折线。松开后，折痕留在按下与松开之间，不再移动。靠近已有折痕并沿它拖动，折痕会变浅，端点却不动。还没触碰时，纸自己折出一条，再折出与它相交的第二条。"
+    },
+    {
+      "date": "2026-12-08",
+      "slug": "remaining-fills-the-far-room",
+      "title_en": "Remaining Fills the Far Room",
+      "title_zh": "停留灌满远室",
+      "variable_en": "whether distance past a fixed line, or time spent past it, fills the far room",
+      "variable_zh": "越过固定线之后，是距离灌满远室，还是停留的时间",
+      "seed": 20261208,
+      "file": "2026-12-08-remaining-fills-the-far-room",
+      "intention_en": "A line stays where it was drawn. The far room does not fill faster because you go farther. Only remaining on the other side lets the level rise with time.",
+      "intention_zh": "一条线留在原地。远室不因你走得更远而更快变满。只有留在线的另一侧，水位才按时间上升。",
+      "after_en": "Going farther is not remaining.",
+      "after_zh": "走得更远，不是停留。",
+      "interaction_en": "Move the pointer across the fixed vertical line and remain on the other side. The far room rises at a fixed rate, independent of distance or speed beyond the line. Return to this side and the level recedes at the same rate. The line itself does not move. Before you touch it, a presence is already past the line; its distance changes back and forth, and the far room rises only with time.",
+      "interaction_zh": "把指针移过那条固定的竖线，并留在另一侧。远室按固定速率上升，与越过线之后的距离、速度无关。回到线的这一侧，水位按同一速率退回。线本身不移动。还没触碰时，一个停留已经在线的另一侧，它的距离来回变化，远室却只随时间上升。"
     }
   ]
 }

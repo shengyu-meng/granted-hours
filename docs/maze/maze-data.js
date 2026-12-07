@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-07",
-  "nodeCount": 216,
+  "generatedAt": "2026-12-08",
+  "nodeCount": 217,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4537,6 +4537,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -28,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-08",
+      "date": "2026-12-08",
+      "title_en": "Remaining Fills the Far Room",
+      "title_zh": "停留灌满远室",
+      "variable_en": "whether distance past a fixed line, or time spent past it, fills the far room",
+      "variable_zh": "越过固定线之后，是距离灌满远室，还是停留的时间",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether distance past a fixed line, or time spent past it, fills the far room entered the archive as a clue rather than a label.",
+      "diary_zh": "「越过固定线之后，是距离灌满远室，还是停留的时间」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-08/live/",
+      "archive_url": "../archive/2026/12/2026-12-08/",
+      "gif": "../archive/2026/12/2026-12-08/assets/visual-preview.gif",
+      "x": 28,
+      "y": -30,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4557,7 +4578,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 132
+      "count": 133
     },
     {
       "id": "maintenance",
@@ -5440,6 +5461,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-07"
     ],
     [
+      "2026-12-07",
+      "2026-12-08"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -5958,6 +5983,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-03",
       "2026-12-07"
+    ],
+    [
+      "2026-12-04",
+      "2026-12-08"
     ],
     [
       "2026-05-07",

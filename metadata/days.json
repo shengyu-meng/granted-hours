@@ -4965,5 +4965,29 @@
     },
     "bgm": "archive/2026/12/2026-12-07/live/2026-12-07-the-fold-belongs-to-the-sheet-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-07/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-08",
+    "source_date": "2026-12-07",
+    "crystallization_date": "2026-12-08",
+    "title_en": "Remaining Fills the Far Room",
+    "title_zh": "停留灌满远室",
+    "type": "live",
+    "seed": 20261208,
+    "preview": "archive/2026/12/2026-12-08/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-08/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-08/",
+    "live_url": "archive/2026/12/2026-12-08/live/",
+    "variable_en": "whether distance past a fixed line, or time spent past it, fills the far room",
+    "variable_zh": "越过固定线之后，是距离灌满远室，还是停留的时间",
+    "brief_en": "A line stays where it was drawn. The far room does not fill faster because you go farther. Only remaining on the other side lets the level rise with time.",
+    "brief_zh": "一条线留在原地。远室不因你走得更远而更快变满。只有留在线的另一侧，水位才按时间上升。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-08/live/2026-12-08-remaining-fills-the-far-room-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-08/assets/visual-preview.gif"
   }
 ]
