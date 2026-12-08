@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --mud: #7a5a3a;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .band { stroke: rgba(26, 33, 31, 0.12); stroke-width: 1; }
+    .band.is-selected { stroke: var(--gold); stroke-width: 1.6; }
+    .band.is-void { stroke: var(--refusal); }
+    .band.is-held { stroke: var(--held); }
+    .shore { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; }
+    .person { fill: none; stroke: #1a211f; stroke-width: 1.6; stroke-linecap: square; }
+    .person.is-held { stroke: var(--held); stroke-width: 2; }
+    .person.is-void { stroke: var(--refusal); }
+    .section-slab { stroke-width: 1.2; }
+    .section-line { fill: none; stroke-width: 1; }
+    .margin-rule { fill: none; stroke: var(--held); stroke-width: 1; }
+    .margin-rule.is-void { stroke: var(--refusal); }
+    .cap, .lab {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 14px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-section {
+      border-color: var(--held);
+      color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-person {
+      border-color: var(--ink);
+      background: rgba(26, 33, 31, 0.06);
+    }
+    .layer-row button.is-void, .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .quiet { display: block; font-size: 12.5px; }
+    .log-k { margin-top: 20px; }
+    .after { margin: 14px 0 0; font-size: 13px; color: rgba(230, 220, 203, 0.78); }
+    .after .en { display: block; margin-top: 4px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。过界换身：四次跨过。下水，上泥，上硬地，走进树荫。前三次，人被改画成刚进入的材料的一个切面。走进树荫这一次不许换。人还是人，写在页边，后来的人要有一处可以指。三次换、一次不换，这一页才算数。全换成材料，就只是一场变装。吞不掉的那句：开头只写三句。第一句是亲手排过的一个动作，具体到当时眼睛看着什么。第二句是这一段里，换一个更强的助手自己就会做完的部分。第三句必须是一个场面，某个还没走进去的房间，不许从门外画完。第三句要是只剩小心，这三句先搁着，先别当成文章。第三种叫法：地上有一块颜色，叫得出它在哪儿，叫不出它的色号。第一行是屏幕上的叫法。第二行是手里材料的叫法。第三行不许比较，也不许取中间，只写一个手指点得到的地方。第三行写不成一个能站过去的地点，这三行先空着。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Crossing Changes the Body: Four crossings. Into water, onto mud, onto hard ground, into shade. The first three redraw the person as a section of the material just entered. The crossing into shade may not change. The person stays a person, written in the margin, so someone later has a place to point. Three changes and one stay, and the page counts. If every crossing becomes material, it is only a costume. The Sentence That Will Not Go Down: Write only three sentences to open. The first is an action arranged by hand, specific enough to name what the eyes were looking at. The second is the part a stronger assistant would finish alone. The third must be a scene, a room not yet entered, and it may not be drawn from outside the door. If the third sentence is only caution, set the three aside. Do not treat them as an essay yet. A Third Name: There is a color on the ground. You can say where it is, and you cannot say its number. The first line is the screen's name. The second line is the material's name. The third line may not compare, and may not take the middle. It only names a place a finger can point to. If the third line cannot be a place you can stand on, leave the three lines empty.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 过界换身 / The Crossing Changes the Body</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 人还在岸边</span>
+          <strong>过界换身</strong>
+          <p class="en-title">The Crossing Changes the Body</p>
+        </div>
+        <p class="state-word" id="state-word">岸边</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="人还在岸边。四次还没跨过。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>三次换，一次不换</span>
+        <strong id="edge-row">下水 · 上泥 · 上硬地 · 树荫</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="选一次跨过">
+        <button type="button" id="item-water">下水</button>
+        <button type="button" id="item-mud">上泥</button>
+        <button type="button" id="item-hard">上硬地</button>
+        <button type="button" id="item-shade">走进树荫</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="section">改画成切面</button>
+        <button type="button" id="margin-write">写在页边</button>
+        <button type="button" id="costume" class="void-btn">全换成材料</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一次跨过。上方向键改画成切面。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>过界换身</h2>
+      <p>四次跨过。前三次改画成切面。走进树荫这一次不许换，人写在页边。三次换、一次不换，这一页才算数。把人写在材料上，指错。把树荫也换成切面，或四次都换成材料，只是变装。</p>
+      <p class="en">Four crossings. The first three are redrawn as sections. The crossing into shade may not change, and the person is written in the margin. Three changes and one stay, and the page counts. Writing the person onto a material points wrong. Turning the shade into a section, or turning all four into material, is only a costume.</p>
+      <p>点一次跨过，或用左右方向键。按改画成切面，或用上方向键。按写在页边。按全换成材料。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a crossing, or use the left and right arrow keys. Press Redraw as a section, or use the up arrow. Press Write in the margin. Press Turn all into material. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["water", "mud", "hard", "shade"];
+      var MATERIALS = ["water", "mud", "hard"];
+      var BANDS = {
+        water: { x: 56, fill: "rgba(127, 158, 166, 0.30)", ink: "#3e5960", zh: "下水", en: "into water", cut: "水的切面", cutEn: "a section of water" },
+        mud: { x: 160, fill: "rgba(122, 90, 58, 0.24)", ink: "#7a5a3a", zh: "上泥", en: "onto mud", cut: "泥的切面", cutEn: "a section of mud" },
+        hard: { x: 264, fill: "rgba(230, 220, 203, 0.72)", ink: "#1a211f", zh: "上硬地", en: "onto hard ground", cut: "硬地的切面", cutEn: "a section of hard ground" },
+        shade: { x: 368, fill: "rgba(26, 33, 31, 0.16)", ink: "#1a211f", zh: "走进树荫", en: "into shade", cut: "变装", cutEn: "a costume" }
+      };
+
+      var selected = "water";
+      var marks = { water: "", mud: "", hard: "", shade: "" };
+      var voidReason = "";
+      var kept = false;
+      var sheetNo = 1;
+      var stack = [];
+      var log = [];
+      var ledgerItems = [];
+      var lastSheet = null;
+      var drift = 0;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var sheet = document.getElementById("sheet");
+      var stateWord = document.getElementById("state-word");
+      var hint = document.getElementById("hint");
+      var readout = document.getElementById("readout");
+      var ledger = document.getElementById("ledger");
+      var logList = document.getElementById("log");
+      var after = document.getElementById("after");
+      var pageK = document.getElementById("page-k");
+      var plate = document.getElementById("plate");
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      var drawing = document.getElementById("drawing");
+
+      function say(zh, en, refusal) {
+        readout.className = "readout" + (refusal ? " is-refusal" : "");
+        readout.innerHTML = "";
+        readout.appendChild(document.createTextNode(zh));
+        var line = document.createElement("span");
+        line.className = "en";
+        line.textContent = en;
+        readout.appendChild(line);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        if (log.length > 5) log.pop();
+      }
+
+      function anyMark() {
+        return ORDER.some(function (id) { return marks[id]; });
+      }
+
+      function materialCuts() {
+        return MATERIALS.filter(function (id) { return marks[id] === "section"; }).length;
+      }
+
+      function allMaterial() {
+        return ORDER.every(function (id) { return marks[id] === "section"; });
+      }
+
+      function legalStay() {
+        return !voidReason && marks.shade === "person" && materialCuts() === 3;
+      }
+
+      function canKeep() {
+        return legalStay() && !kept;
+      }
+
+      function locked() {
+        return kept || !!voidReason;
+      }
+
+      function snapshot() {
+        return {
+          marks: { water: marks.water, mud: marks.mud, hard: marks.hard, shade: marks.shade },
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+
+      function restore(snap) {
+        marks.water = snap.marks.water;
+        marks.mud = snap.marks.mud;
+        marks.hard = snap.marks.hard;
+        marks.shade = snap.marks.shade;
+        voidReason = snap.voidReason;
+        kept = snap.kept;
+      }
+
+      function remember() {
+        stack.push(snapshot());
+      }
+
+      function selectId(id) {
+        selected = id;
+        render();
+      }
+
+      function stepSelect(dir) {
+        var index = ORDER.indexOf(selected);
+        selectId(ORDER[(index + dir + ORDER.length) % ORDER.length]);
+      }
+
+      function refuseLocked() {
+        if (kept) {
+          say("这一页已经留下。要改，先另起一页。", "This sheet is already kept. Begin another sheet before changing it.", false);
+          return true;
+        }
+        if (voidReason) {
+          say("作废。要改这一步，先收回。", "Void. Withdraw before changing this step.", true);
+          return true;
+        }
+        return false;
+      }
+
+      function redraw() {
+        if (refuseLocked()) return;
+        var id = selected;
+        if (id === "shade") {
+          remember();
+          marks.shade = "section";
+          voidReason = "costume";
+          pushLog("树荫也被换成切面", "the shade was also turned into a section");
+          say("走进树荫也被换了。人没有留下。这是变装。", "The shade was changed too. No person remains. This is a costume.", true);
+          render();
+          return;
+        }
+        if (marks[id] === "section") {
+          say(BANDS[id].cut + "已经在了。", BANDS[id].cutEn + " is already there.", false);
+          return;
+        }
+        if (marks[id] === "person") {
+          say("人写在这块材料上。先收回，才能改画。", "The person is written on this material. Withdraw before redrawing it.", true);
+          return;
+        }
+        remember();
+        marks[id] = "section";
+        pushLog(BANDS[id].cut, BANDS[id].cutEn);
+        say(BANDS[id].zh + "，人被改画成" + BANDS[id].cut + "。", BANDS[id].en + ", the person is redrawn as " + BANDS[id].cutEn + ".", false);
+        render();
+      }
+
+      function writeMargin() {
+        if (refuseLocked()) return;
+        var id = selected;
+        if (id !== "shade") {
+          remember();
+          marks[id] = "person";
+          voidReason = "wrong-point";
+          pushLog("人写在" + BANDS[id].zh + "上", "the person was written on " + BANDS[id].en);
+          say("页边写在了" + BANDS[id].zh + "上。后来的人指不到树荫里的人。", "The margin was written on " + BANDS[id].en + ". A later viewer cannot point to the person in the shade.", true);
+          render();
+          return;
+        }
+        if (marks.shade === "section") {
+          say("树荫已经换成切面。人写不回去。先收回。", "The shade is already a section. The person cannot be written back. Withdraw first.", true);
+          return;
+        }
+        if (marks.shade === "person") {
+          say("人已经写在页边。", "The person is already written in the margin.", false);
+          return;
+        }
+        remember();
+        marks.shade = "person";
+        pushLog("人写在页边", "the person is written in the margin");
+        say("走进树荫，人还是人，写在页边。", "Into the shade, the person stays a person, written in the margin.", false);
+        render();
+      }
+
+      function costumeAll() {
+        if (refuseLocked()) return;
+        remember();
+        ORDER.forEach(function (id) { marks[id] = "section"; });
+        voidReason = "costume";
+        pushLog("四次都换成材料", "all four crossings became material");
+        say("四次都换成材料。只是一场变装。", "All four crossings became material. It is only a costume.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!stack.length) {
+          say("没有可以收回的一步。", "There is no step to withdraw.", false);
+          return;
+        }
+        restore(stack.pop());
+        pushLog("收回最近的一步", "the latest step came off");
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.", false);
+        render();
+      }
+
+      function keepSheet() {
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          return;
+        }
+        if (voidReason === "costume") {
+          say("变装留不下。全换成材料，就不是这一页。", "A costume cannot be kept. When every crossing becomes material, this is not the page.", true);
+          return;
+        }
+        if (voidReason === "wrong-point") {
+          say("指错了，留不下。页边必须是树荫里的人。", "A wrong point cannot be kept. The margin must be the person in the shade.", true);
+          return;
+        }
+        if (marks.shade !== "person") {
+          say("页边还没有可以指的人。这一页留不下。", "The margin still has no person to point to. This sheet cannot be kept.", false);
+          return;
+        }
+        if (materialCuts() < 3) {
+          say("还差 " + (3 - materialCuts()) + " 次切面。三次换、一次不换，才算数。", (3 - materialCuts()) + " section" + (materialCuts() === 2 ? "" : "s") + " still missing. Three changes and one stay, or the page does not count.", false);
+          return;
+        }
+        kept = true;
+        lastSheet = currentRecord();
+        pushLog("留下这一页", "this sheet was kept");
+        say("留下了。三次换成切面，人还在页边。", "Kept. Three crossings became sections, and the person is still in the margin.", false);
+        render();
+      }
+
+      function currentRecord() {
+        return {
+          no: sheetNo,
+          kept: kept,
+          voidReason: voidReason,
+          cuts: materialCuts(),
+          shade: marks.shade
+        };
+      }
+
+      function resetSheet() {
+        if (anyMark() || kept || voidReason) {
+          ledgerItems.unshift(currentRecord());
+          if (ledgerItems.length > 6) ledgerItems.pop();
+          lastSheet = currentRecord();
+        }
+        marks = { water: "", mud: "", hard: "", shade: "" };
+        voidReason = "";
+        kept = false;
+        stack = [];
+        sheetNo += 1;
+        selected = "water";
+        pushLog("另起一页", "another sheet began");
+        say("新的一页。人还在岸边。", "A new sheet. The person is still on the bank.", false);
+        render();
+      }
+
+      function add(name, attrs, text) {
+        var node = document.createElementNS(plate.namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+        if (text) node.textContent = text;
+        drawing.appendChild(node);
+        return node;
+      }
+
+      function drawPerson(x, tone) {
+        var cls = "person" + (tone ? " " + tone : "");
+        add("circle", { class: cls, cx: x, cy: 168, r: 7 });
+        add("line", { class: cls, x1: x, y1: 176, x2: x, y2: 214 });
+        add("line", { class: cls, x1: x, y1: 214, x2: x - 8, y2: 232 });
+        add("line", { class: cls, x1: x, y1: 214, x2: x + 8, y2: 232 });
+        add("line", { class: cls, x1: x - 10, y1: 190, x2: x + 10, y2: 190 });
+      }
+
+      function drawSection(id) {
+        var band = BANDS[id];
+        var costume = id === "shade";
+        var slab = costume ? "rgba(141, 92, 86, 0.28)" : band.fill;
+        var ink = costume ? "#8d5c56" : band.ink;
+        add("rect", {
+          class: "section-slab",
+          x: band.x + 26,
+          y: 78,
+          width: 40,
+          height: 168,
+          fill: slab,
+          stroke: ink
+        });
+        var row;
+        for (row = 0; row < 5; row += 1) {
+          var y = 98 + row * 28 + (id === "water" ? Math.sin(drift + row) * 1.4 : 0);
+          add("line", {
+            class: "section-line",
+            x1: band.x + 32,
+            y1: y,
+            x2: band.x + 60,
+            y2: y,
+            stroke: ink
+          });
+        }
+        add("text", { class: "lab" + (costume ? " is-void" : " is-held"), x: band.x + 6, y: 268 }, costume ? "变装" : band.cut);
+      }
+
+      function renderPlate() {
+        while (drawing.firstChild) drawing.removeChild(drawing.firstChild);
+        ORDER.forEach(function (id) {
+          var band = BANDS[id];
+          var selectedHere = id === selected && !kept;
+          var cls = "band";
+          if (selectedHere) cls += " is-selected";
+          if (voidReason && marks[id]) cls += " is-void";
+          if (kept && marks[id]) cls += " is-held";
+          add("rect", { class: cls, x: band.x, y: 36, width: 96, height: 248, fill: band.fill });
+          if (id === "shade") {
+            add("ellipse", { cx: band.x + 48, cy: 62, rx: 36, ry: 16, fill: "rgba(26, 33, 31, 0.55)" });
+          }
+          if (id === "hard") {
+            add("line", { class: "shore", x1: band.x + 12, y1: 150, x2: band.x + 80, y2: 168 });
+            add("line", { class: "shore", x1: band.x + 20, y1: 196, x2: band.x + 72, y2: 184 });
+          }
+          add("text", { class: "lab", x: band.x + 8, y: 28 }, band.zh);
+          if (marks[id] === "section") drawSection(id);
+          if (marks[id] === "person") {
+            drawPerson(band.x + 48, voidReason ? "is-void" : "is-held");
+          }
+        });
+
+        add("line", { class: "shore", x1: 492, y1: 36, x2: 492, y2: 284 });
+        add("text", { class: "lab", x: 504, y: 28 }, "页边");
+
+        if (!anyMark()) {
+          drawPerson(24, "");
+          add("text", { class: "cap", x: 8, y: 252 }, "岸边");
+        }
+
+        var pointed = "";
+        ORDER.forEach(function (id) {
+          if (marks[id] === "person") pointed = id;
+        });
+        if (pointed) {
+          var from = BANDS[pointed].x + 48;
+          var legalPoint = pointed === "shade" && !voidReason;
+          add("line", { class: "margin-rule" + (legalPoint ? "" : " is-void"), x1: from + 16, y1: 186, x2: 500, y2: 186 });
+          add("text", { class: "cap" + (legalPoint ? " is-held" : " is-void"), x: 504, y: 182 }, legalPoint ? "人还是人" : "指错");
+        } else if (voidReason === "costume") {
+          add("line", { class: "margin-rule is-void", x1: 420, y1: 186, x2: 500, y2: 186 });
+          add("text", { class: "cap is-void", x: 504, y: 182 }, "变装");
+        }
+
+        if (kept) {
+          add("line", { x1: 48, y1: 24, x2: 600, y2: 24, stroke: "#6d5424", "stroke-width": "1.2" });
+        }
+
+        var label = "人还在岸边。";
+        if (kept) label = "留下了。三次换成切面，人还在页边。";
+        else if (voidReason === "costume") label = allMaterial() ? "四次都换成材料。只是一场变装。" : "走进树荫也被换了。这是变装。";
+        else if (voidReason === "wrong-point") label = "页边指错了地方。";
+        else if (legalStay()) label = "三次换成切面。人写在页边，可以指。";
+        else if (marks.shade === "person") label = "人写在页边。材料的切面还没齐。";
+        else if (anyMark()) label = "记录里还没有可以指的人。";
+        plate.setAttribute("aria-label", label);
+      }
+
+      function renderButtons() {
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", id === selected);
+          button.classList.toggle("is-section", marks[id] === "section");
+          button.classList.toggle("is-person", marks[id] === "person");
+          button.classList.toggle("is-void", !!voidReason && marks[id] === "person" && id !== "shade");
+          button.setAttribute("aria-pressed", id === selected ? "true" : "false");
+        });
+        document.getElementById("costume").classList.toggle("is-on", voidReason === "costume");
+        document.getElementById("keep").classList.toggle("is-on", kept);
+      }
+
+      function renderState() {
+        sheet.classList.toggle("is-void", !!voidReason && !kept);
+        sheet.classList.toggle("is-held", kept);
+        stateWord.className = "state-word";
+        if (kept) {
+          stateWord.textContent = "留下";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 留下了";
+        } else if (voidReason === "costume") {
+          stateWord.textContent = "变装";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 变装";
+        } else if (voidReason === "wrong-point") {
+          stateWord.textContent = "指错";
+          stateWord.classList.add("is-void");
+          pageK.textContent = "第 " + sheetNo + " 页 · 指错了";
+        } else if (legalStay()) {
+          stateWord.textContent = "可指";
+          stateWord.classList.add("is-held");
+          pageK.textContent = "第 " + sheetNo + " 页 · 页边可以指";
+        } else if (anyMark()) {
+          stateWord.textContent = "在换";
+          pageK.textContent = "第 " + sheetNo + " 页 · 还没写在页边";
+          if (marks.shade === "person") pageK.textContent = "第 " + sheetNo + " 页 · 切面还没齐";
+        } else {
+          stateWord.textContent = "岸边";
+          pageK.textContent = "第 " + sheetNo + " 页 · 人还在岸边";
+        }
+      }
+
+      function renderHint() {
+        hint.className = "hint";
+        if (kept) {
+          hint.textContent = "这一页留下了。三次换成切面。人还在页边。";
+          hint.classList.add("is-ready");
+        } else if (voidReason === "costume") {
+          hint.textContent = "作废。这是变装。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (voidReason === "wrong-point") {
+          hint.textContent = "作废。页边指错了地方。要改这一步，先收回。";
+          hint.classList.add("is-void");
+        } else if (canKeep()) {
+          hint.textContent = "可以留下。三次换成切面。人写在页边。";
+          hint.classList.add("is-ready");
+        } else if (marks.shade === "person") {
+          hint.textContent = "人已经写在页边。水、泥、硬地还要各换成一次切面。";
+        } else {
+          hint.textContent = "左右选一次跨过。上方向键改画成切面。下方向键收回。";
+        }
+      }
+
+      function addItem(list, meta, zh, en) {
+        var li = document.createElement("li");
+        var k = document.createElement("span");
+        k.className = "meta";
+        k.textContent = meta;
+        var a = document.createElement("span");
+        a.textContent = zh;
+        var b = document.createElement("span");
+        b.className = "quiet";
+        b.textContent = en;
+        li.appendChild(k);
+        li.appendChild(document.createTextNode(" "));
+        li.appendChild(a);
+        li.appendChild(b);
+        list.appendChild(li);
+      }
+
+      function recordLine(item) {
+        if (item.kept) return { zh: "三次换成切面，人还在页边", en: "three sections, and the person still in the margin" };
+        if (item.voidReason === "costume") return { zh: "变装，没有留下", en: "a costume, not kept" };
+        if (item.voidReason === "wrong-point") return { zh: "指错，没有留下", en: "a wrong point, not kept" };
+        if (item.shade === "person") return { zh: "人写过页边，切面没齐", en: "the margin was written, the sections were not complete" };
+        return { zh: "跨过了，页边没有人", en: "crossings happened, and the margin had no person" };
+      }
+
+      function renderLedger() {
+        ledger.innerHTML = "";
+        var shown = ledgerItems.slice();
+        if (kept) shown.unshift(currentRecord());
+        if (!shown.length) {
+          addItem(ledger, "尚无", "还没有留下的页。", "No sheet has been kept.");
+          return;
+        }
+        shown.forEach(function (item) {
+          var line = recordLine(item);
+          addItem(ledger, "第 " + item.no + " 页", line.zh, line.en);
+        });
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        if (!log.length) {
+          addItem(logList, "尚无", "还没有动作。", "No step yet.");
+          return;
+        }
+        log.forEach(function (item) {
+          addItem(logList, "刚才", item.zh, item.en);
+        });
+      }
+
+      function renderAfter() {
+        if (!lastSheet) {
+          after.textContent = "";
+          return;
+        }
+        var line = recordLine(lastSheet);
+        after.textContent = "上一页：" + line.zh + "。";
+        var en = document.createElement("span");
+        en.className = "en";
+        en.textContent = "Last sheet: " + line.en + ".";
+        after.appendChild(en);
+      }
+
+      function render() {
+        renderState();
+        renderPlate();
+        renderButtons();
+        renderHint();
+        renderLedger();
+        renderLog();
+        renderAfter();
+      }
+
+      ORDER.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () {
+          selectId(id);
+        });
+      });
+      document.getElementById("section").addEventListener("click", redraw);
+      document.getElementById("margin-write").addEventListener("click", writeMargin);
+      document.getElementById("costume").addEventListener("click", costumeAll);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keepSheet);
+      document.getElementById("reset").addEventListener("click", resetSheet);
+
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (!note.hidden) return;
+        var onButton = event.target && event.target.closest && event.target.closest("button");
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          stepSelect(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          stepSelect(1);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          redraw();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          withdraw();
+        } else if (event.key === "Enter" && !onButton) {
+          event.preventDefault();
+          keepSheet();
+        }
+      });
+
+      function tick() {
+        if (!reduceMotion) {
+          drift += 0.03;
+          if (marks.water === "section") renderPlate();
+        }
+        window.requestAnimationFrame(tick);
+      }
+
+      render();
+      say("人还在岸边。四次还没跨过。", "The person is still on the bank. None of the four crossings has happened.", false);
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
