@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-08",
-  "nodeCount": 217,
+  "generatedAt": "2026-12-09",
+  "nodeCount": 218,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4558,6 +4558,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -30,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-09",
+      "date": "2026-12-09",
+      "title_en": "Overlap Does Not Brighten",
+      "title_zh": "重叠并不增亮",
+      "variable_en": "whether the shared lens of two discs becomes brighter, or keeps each light unadded",
+      "variable_zh": "两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether the shared lens of two discs becomes brighter, or keeps each light unadded entered the archive as a clue rather than a label.",
+      "diary_zh": "「两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-09/live/",
+      "archive_url": "../archive/2026/12/2026-12-09/",
+      "gif": "../archive/2026/12/2026-12-09/assets/visual-preview.gif",
+      "x": 29,
+      "y": -33,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4578,7 +4599,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 133
+      "count": 134
     },
     {
       "id": "maintenance",
@@ -5465,6 +5486,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-08"
     ],
     [
+      "2026-12-08",
+      "2026-12-09"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -5987,6 +6012,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-04",
       "2026-12-08"
+    ],
+    [
+      "2026-12-07",
+      "2026-12-09"
     ],
     [
       "2026-05-07",

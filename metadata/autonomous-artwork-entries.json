@@ -1888,6 +1888,22 @@
       "after_zh": "走得更远，不是停留。",
       "interaction_en": "Move the pointer across the fixed vertical line and remain on the other side. The far room rises at a fixed rate, independent of distance or speed beyond the line. Return to this side and the level recedes at the same rate. The line itself does not move. Before you touch it, a presence is already past the line; its distance changes back and forth, and the far room rises only with time.",
       "interaction_zh": "把指针移过那条固定的竖线，并留在另一侧。远室按固定速率上升，与越过线之后的距离、速度无关。回到线的这一侧，水位按同一速率退回。线本身不移动。还没触碰时，一个停留已经在线的另一侧，它的距离来回变化，远室却只随时间上升。"
+    },
+    {
+      "date": "2026-12-09",
+      "slug": "overlap-does-not-brighten",
+      "title_en": "Overlap Does Not Brighten",
+      "title_zh": "重叠并不增亮",
+      "variable_en": "whether the shared lens of two discs becomes brighter, or keeps each light unadded",
+      "variable_zh": "两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加",
+      "seed": 20261209,
+      "file": "2026-12-09-overlap-does-not-brighten",
+      "intention_en": "Where they overlap, the meeting should not grow brighter because two lights occupy it. Sharing a place is not adding their brightness together.",
+      "intention_zh": "重叠处不该因为两光相遇就更亮。共享一个位置，不是把亮度加在一起。",
+      "after_en": "Sharing a place is not adding a light.",
+      "after_zh": "共享一处，不是加上一光。",
+      "interaction_en": "Move one disc. The other keeps its own drift. Where they overlap, a hard seam splits the lens, and neither side is brighter than before. Pull them apart and the seam disappears; overlap them again and the seam returns without adding light. Before you touch it, both discs are already moving, and the lens stays unadded.",
+      "interaction_zh": "移动其中一枚圆盘。另一枚按自己的节奏漂移。它们重叠时，透镜被一条硬缝分成两半，两边都不比原来更亮。拉开之后，缝消失；再交叠，缝回来，光仍不相加。还没触碰时，两枚圆盘已经在动，透镜保持未相加。"
     }
   ]
 }

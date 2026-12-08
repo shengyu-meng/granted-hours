@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-09 — Overlap Does Not Brighten / 重叠并不增亮**<br>
+  Variable / 自由变量：whether the shared lens of two discs becomes brighter, or keeps each light unadded / 两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-09/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-09/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-09/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-09/live/)
 - **2026-12-08 — Remaining Fills the Far Room / 停留灌满远室**<br>
   Variable / 自由变量：whether distance past a fixed line, or time spent past it, fills the far room / 越过固定线之后，是距离灌满远室，还是停留的时间<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

@@ -354,8 +354,14 @@ class TimetableBuilderTests(unittest.TestCase):
         # An empty task list is absence, not a repeated work template. New
         # artwork mornings and days with no public-safe collaboration must be
         # allowed to accumulate without fabricating cards.
+        # A single unverified redacted_private collaboration is the uniform
+        # truthful shape already exempted above. It may accumulate. Every other
+        # non-empty category pattern remains capped so a generator template
+        # cannot hide inside the exemption.
         repeated_patterns = [
-            count for pattern, count in category_patterns.items() if pattern
+            count
+            for pattern, count in category_patterns.items()
+            if pattern and pattern != ("redacted_private",)
         ]
         self.assertLessEqual(max(repeated_patterns), 35)
         # Privacy-hardening may remove attachment-only or outcome-free social

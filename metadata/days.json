@@ -4989,5 +4989,29 @@
     },
     "bgm": "archive/2026/12/2026-12-08/live/2026-12-08-remaining-fills-the-far-room-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-08/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-09",
+    "source_date": "2026-12-08",
+    "crystallization_date": "2026-12-09",
+    "title_en": "Overlap Does Not Brighten",
+    "title_zh": "重叠并不增亮",
+    "type": "live",
+    "seed": 20261209,
+    "preview": "archive/2026/12/2026-12-09/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-09/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-09/",
+    "live_url": "archive/2026/12/2026-12-09/live/",
+    "variable_en": "whether the shared lens of two discs becomes brighter, or keeps each light unadded",
+    "variable_zh": "两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加",
+    "brief_en": "Where they overlap, the meeting should not grow brighter because two lights occupy it. Sharing a place is not adding their brightness together.",
+    "brief_zh": "重叠处不该因为两光相遇就更亮。共享一个位置，不是把亮度加在一起。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-09/live/2026-12-09-overlap-does-not-brighten-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-09/assets/visual-preview.gif"
   }
 ]
