@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-10 — The Turn Continues Past the Request / 转动越过请求**<br>
+  Variable / 自由变量：whether a request can stop the turn on its angle / 一次请求能不能让转动停在它的角度上<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-10/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-10/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-10/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-10/live/)
 - **2026-12-09 — Overlap Does Not Brighten / 重叠并不增亮**<br>
   Variable / 自由变量：whether the shared lens of two discs becomes brighter, or keeps each light unadded / 两枚圆盘的共享透镜，是变得更亮，还是各自的光并不相加<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

@@ -1904,6 +1904,22 @@
       "after_zh": "共享一处，不是加上一光。",
       "interaction_en": "Move one disc. The other keeps its own drift. Where they overlap, a hard seam splits the lens, and neither side is brighter than before. Pull them apart and the seam disappears; overlap them again and the seam returns without adding light. Before you touch it, both discs are already moving, and the lens stays unadded.",
       "interaction_zh": "移动其中一枚圆盘。另一枚按自己的节奏漂移。它们重叠时，透镜被一条硬缝分成两半，两边都不比原来更亮。拉开之后，缝消失；再交叠，缝回来，光仍不相加。还没触碰时，两枚圆盘已经在动，透镜保持未相加。"
+    },
+    {
+      "date": "2026-12-10",
+      "slug": "the-turn-continues-past-the-request",
+      "title_en": "The Turn Continues Past the Request",
+      "title_zh": "转动越过请求",
+      "variable_en": "whether a request can stop the turn on its angle",
+      "variable_zh": "一次请求能不能让转动停在它的角度上",
+      "seed": 20261210,
+      "file": "2026-12-10-the-turn-continues-past-the-request",
+      "intention_en": "A request may indicate an angle. The turn does not stop there, and it does not change its rate.",
+      "intention_zh": "请求可以指出一个角度。转动不因此停在那里，也不改自己的速率。",
+      "after_en": "You may indicate an angle. The turn is not handed to you.",
+      "after_zh": "你可以指出一个角度。转动并不因此交给你。",
+      "interaction_en": "Before you touch it, a request mark appears and fades on its own, and the turn does not stop on it. Moving along the ring moves the mark to your angle, and the rate still does not change. Pressing the bone bar neither speeds it nor stops it.",
+      "interaction_zh": "还没触碰时，一枚请求痕会自己出现再淡去，转动不停在它上面。沿环移动时，请求痕改到你所指的角度，速率仍然不变。点按骨条，它不加快，也不停住。"
     }
   ]
 }

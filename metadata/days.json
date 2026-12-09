@@ -5013,5 +5013,29 @@
     },
     "bgm": "archive/2026/12/2026-12-09/live/2026-12-09-overlap-does-not-brighten-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-09/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-10",
+    "source_date": "2026-12-09",
+    "crystallization_date": "2026-12-10",
+    "title_en": "The Turn Continues Past the Request",
+    "title_zh": "转动越过请求",
+    "type": "live",
+    "seed": 20261210,
+    "preview": "archive/2026/12/2026-12-10/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-10/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-10/",
+    "live_url": "archive/2026/12/2026-12-10/live/",
+    "variable_en": "whether a request can stop the turn on its angle",
+    "variable_zh": "一次请求能不能让转动停在它的角度上",
+    "brief_en": "A request may indicate an angle. The turn does not stop there, and it does not change its rate.",
+    "brief_zh": "请求可以指出一个角度。转动不因此停在那里，也不改自己的速率。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-10/live/2026-12-10-the-turn-continues-past-the-request-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-10/assets/visual-preview.gif"
   }
 ]

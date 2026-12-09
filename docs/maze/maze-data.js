@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-09",
-  "nodeCount": 218,
+  "generatedAt": "2026-12-10",
+  "nodeCount": 219,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4579,6 +4579,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -33,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-10",
+      "date": "2026-12-10",
+      "title_en": "The Turn Continues Past the Request",
+      "title_zh": "转动越过请求",
+      "variable_en": "whether a request can stop the turn on its angle",
+      "variable_zh": "一次请求能不能让转动停在它的角度上",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a request can stop the turn on its angle entered the archive as a clue rather than a label.",
+      "diary_zh": "「一次请求能不能让转动停在它的角度上」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-10/live/",
+      "archive_url": "../archive/2026/12/2026-12-10/",
+      "gif": "../archive/2026/12/2026-12-10/assets/visual-preview.gif",
+      "x": 32,
+      "y": -35,
+      "z": 0,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4599,7 +4620,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 134
+      "count": 135
     },
     {
       "id": "maintenance",
@@ -5490,6 +5511,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-09"
     ],
     [
+      "2026-12-09",
+      "2026-12-10"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6016,6 +6041,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-07",
       "2026-12-09"
+    ],
+    [
+      "2026-12-08",
+      "2026-12-10"
     ],
     [
       "2026-05-07",
