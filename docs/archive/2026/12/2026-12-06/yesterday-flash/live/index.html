@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .edge { fill: none; stroke: #1a211f; stroke-width: 1.8; }
+    .edge.is-held { stroke: var(--held); stroke-width: 2.2; }
+    .edge.is-void { stroke: var(--refusal); stroke-width: 1.8; }
+    .ghost { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; stroke-dasharray: 3 4; }
+    .station { fill: rgba(109, 84, 36, 0.08); stroke: var(--held); stroke-width: 1; }
+    .station.is-occupied { fill: rgba(109, 84, 36, 0.2); }
+    .thing { fill: none; stroke: rgba(26, 33, 31, 0.38); stroke-width: 1.4; }
+    .thing.is-named { stroke: #1a211f; stroke-width: 1.8; }
+    .thing.is-inside { stroke: var(--held); stroke-width: 1.8; }
+    .thing.is-void { stroke: var(--refusal); }
+    .strata { fill: rgba(26, 33, 31, 0.04); stroke: rgba(26, 33, 31, 0.16); stroke-width: 1; }
+    .strata.is-swapped { fill: rgba(109, 84, 36, 0.16); stroke: var(--held); }
+    .strata.is-selected { stroke-width: 1.6; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-swapped {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-void, .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .walk-row button.is-on, .controls button.is-ready {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。不加大的那一块：容量不在边线上，在边线下面。边先画死，不许外扩。只许换脚下的规则、时辰，或者谁来维护。换完必须点名一个原先被挤出去的东西回来，写它回来站在哪。边线若是挪出去才把它装下，这一页作废。故意空着的那个岗位：五个岗位自己起名，必须圈出一个空位。这个空位不能被工具坐上去。写清楚今天不来的是谁，以及他为什么不来。空位里丢进一个工具还能转，这一页还是采购单，先搁着。只卡一种读法：画一块小到不能展览的地。背面只写一个坏习惯。过一天，把习惯换成另一个。地要是照样能用，它谁也没卡住，扔掉。它要是只咬原来那一种读法，就留下来。分数不用写。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Piece That Does Not Enlarge: Capacity is not on the edge. It is under the edge. Draw the edge first and freeze it. It may not grow outward. Only the rule underneath, the hour, or who keeps it may be swapped. After the swap, name one thing that was squeezed out, and write where it stands when it returns. If the edge was moved outward to fit it, the page is void. The Post Left Empty: Name five posts yourself. One seat must be circled empty. A tool may not sit there. Write who is not coming today, and why they are not coming. If a tool can be dropped into that seat and the page still turns, it is still a purchase list. Set it aside. Only One Reading Is Caught: Draw a plot too small to exhibit. On the back, write only one bad habit of reading. The next day, swap that habit for another. If the plot still works, it caught no one. Throw it out. If it bites only the original reading, keep it. Do not write a score.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 不加大的那一块 / The Piece That Does Not Enlarge</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 边已画死</span>
+          <strong>不加大的那一块</strong>
+          <p class="en-title">The Piece That Does Not Enlarge</p>
+        </div>
+        <p class="state-word" id="state-word">画死</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="边已经画死。容量还在下面。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>规则，时辰，维护</span>
+        <strong id="edge-row">未换 · 未换 · 未换</strong>
+      </p>
+      <div class="layer-row" id="layers" role="group" aria-label="选一层脚下">
+        <button type="button" id="layer-rule">规则</button>
+        <button type="button" id="layer-hour">时辰</button>
+        <button type="button" id="layer-keeper">维护</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="swap">换脚下</button>
+        <button type="button" id="name">点名回来</button>
+        <button type="button" id="stand">写下站处</button>
+        <button type="button" id="move-edge" class="void-btn">把边线挪出去</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一层。上方向键换脚下。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2 class="log-k">刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>不加大的那一块</h2>
+      <p>边先画死。只换脚下的规则、时辰，或谁来维护。换完点名一个被挤出去的东西回来，写它站在边内的哪里。边线挪出去才把它装下，页作废。</p>
+      <p class="en">The edge is drawn first and frozen. Swap only the rule, the hour, or who keeps it. Then name one thing that was squeezed out, and write where it stands inside the edge. If the edge was moved outward to fit it, the page is void.</p>
+      <p>点一层，或用左右方向键。按换脚下，或用上方向键。按点名回来。按写下站处。按把边线挪出去。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a layer, or use the left and right arrow keys. Press Swap underneath, or use the up arrow. Press Name it back. Press Write where it stands. Press Move the edge out. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["rule", "hour", "keeper"];
+      var THINGS = ["tree", "market", "path"];
+      var LAYERS = {
+        rule: { zh: "规则", from: "旧规矩", to: "夜行规矩", stand: "边内西", en: "the night-walking rule", x: 214 },
+        hour: { zh: "时辰", from: "白日", to: "夜市时辰", stand: "边内中", en: "the night-market hour", x: 320 },
+        keeper: { zh: "维护", from: "无人守", to: "有人守夜", stand: "边内东", en: "someone keeping the night", x: 426 }
+      };
+      var THING = {
+        tree: { zh: "一棵树", en: "a tree", y: 86 },
+        market: { zh: "一场夜市", en: "a night market", y: 138 },
+        path: { zh: "一条近道", en: "a shortcut", y: 190 }
+      };
+      var FROZEN = { x: 168, y: 36, w: 304, h: 168 };
+      var GROWN = { x: 78, y: 18, w: 484, h: 214 };
+
+      var selected = "rule";
+      var layers = blankLayers();
+      var named = "";
+      var stand = "";
+      var edgeMoved = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+
+      function blankLayers() {
+        return {
+          rule: { swapped: false },
+          hour: { swapped: false },
+          keeper: { swapped: false }
+        };
+      }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.innerHTML = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+      }
+
+      function pushLog(zh, en) {
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 6);
+      }
+
+      function anySwapped() {
+        return ORDER.some(function (id) { return layers[id].swapped; });
+      }
+
+      function openStations() {
+        return ORDER.filter(function (id) { return layers[id].swapped; });
+      }
+
+      function isInside() {
+        return !edgeMoved && openStations().indexOf(stand) !== -1;
+      }
+
+      function canKeep() {
+        return !edgeMoved && !voidReason && !kept && anySwapped() && !!named && isInside();
+      }
+
+      function locked() {
+        return kept || !!voidReason;
+      }
+
+      function snapshot() {
+        return {
+          selected: selected,
+          layers: {
+            rule: { swapped: layers.rule.swapped },
+            hour: { swapped: layers.hour.swapped },
+            keeper: { swapped: layers.keeper.swapped }
+          },
+          named: named,
+          stand: stand,
+          edgeMoved: edgeMoved,
+          voidReason: voidReason,
+          kept: kept,
+          log: log.slice()
+        };
+      }
+
+      function restore(snap) {
+        selected = snap.selected;
+        layers = {
+          rule: { swapped: snap.layers.rule.swapped },
+          hour: { swapped: snap.layers.hour.swapped },
+          keeper: { swapped: snap.layers.keeper.swapped }
+        };
+        named = snap.named;
+        stand = snap.stand;
+        edgeMoved = snap.edgeMoved;
+        voidReason = snap.voidReason;
+        kept = snap.kept;
+        log = snap.log.slice();
+      }
+
+      function remember() {
+        history.push(snapshot());
+      }
+
+      function refuseLocked() {
+        if (voidReason) {
+          say("已经作废。要改，先收回。", "The page is already void. Withdraw before changing it.", true);
+        } else {
+          say("已经留下。要改，先收回。", "The page is already kept. Withdraw before changing it.", false);
+        }
+      }
+
+      function layerWord(id) {
+        return layers[id].swapped ? LAYERS[id].to : "未换";
+      }
+
+      function namedWord() {
+        return named ? THING[named].zh : "未点名";
+      }
+
+      function standWord() {
+        if (!stand) return "站处未写";
+        if (stand === "outside") return "站在边外";
+        if (openStations().indexOf(stand) === -1 || edgeMoved) return "站处失效";
+        return "站在" + LAYERS[stand].stand;
+      }
+
+      function standWordEn() {
+        if (!stand) return "standing place unwritten";
+        if (stand === "outside") return "standing outside";
+        if (openStations().indexOf(stand) === -1 || edgeMoved) return "standing place no longer inside";
+        return "standing inside";
+      }
+
+      function selectLayer(id) {
+        if (locked()) { refuseLocked(); return; }
+        selected = id;
+        say("选中" + LAYERS[id].zh + "。", "The " + LAYERS[id].zh + " layer is selected.", false);
+        render();
+      }
+
+      function selectRel(step) {
+        var index = ORDER.indexOf(selected);
+        selectLayer(ORDER[(index + step + ORDER.length) % ORDER.length]);
+      }
+
+      function swap() {
+        if (locked()) { refuseLocked(); return; }
+        remember();
+        layers[selected].swapped = !layers[selected].swapped;
+        var spec = LAYERS[selected];
+        if (layers[selected].swapped) {
+          say(
+            spec.zh + "换成" + spec.to + "。" + spec.stand + "开了。边没有动。",
+            spec.zh + " is now " + spec.en + ". " + spec.stand + " is open. The edge did not move.",
+            false
+          );
+          pushLog(spec.zh + "换过", spec.zh + " swapped");
+        } else {
+          say(
+            spec.zh + "换回" + spec.from + "。这一站关上。边没有动。",
+            spec.zh + " is back to " + spec.from + ". That station closes. The edge did not move.",
+            false
+          );
+          pushLog(spec.zh + "换回", spec.zh + " swapped back");
+        }
+        render();
+      }
+
+      function nameBack() {
+        if (locked()) { refuseLocked(); return; }
+        remember();
+        var index = THINGS.indexOf(named);
+        named = THINGS[(index + 1) % THINGS.length];
+        say(
+          "点名" + THING[named].zh + "。它还没写下站处。",
+          THING[named].zh + " is named. Its standing place is not written yet.",
+          false
+        );
+        pushLog("点名" + THING[named].zh, "Named " + THING[named].en);
+        render();
+      }
+
+      function writeStand() {
+        if (locked()) { refuseLocked(); return; }
+        if (!named) {
+          say("还没点名。站处写不下去。", "Nothing has been named. The standing place cannot be written.", false);
+          return;
+        }
+        remember();
+        var open = openStations();
+        if (!open.length) {
+          stand = "outside";
+          say("站处写在边外。脚下还没换，这一页留不下。", "The standing place is written outside. Nothing underneath has been swapped, so this sheet cannot be kept.", false);
+          pushLog("站处写在边外", "Standing place written outside");
+        } else {
+          var index = open.indexOf(stand);
+          stand = open[(index + 1) % open.length];
+          say(
+            THING[named].zh + "站在" + LAYERS[stand].stand + "。边没有挪。",
+            THING[named].en + " stands at " + LAYERS[stand].stand + ". The edge was not moved.",
+            false
+          );
+          pushLog("站在" + LAYERS[stand].stand, "Stands at " + LAYERS[stand].stand);
+        }
+        render();
+      }
+
+      function moveEdge() {
+        if (locked()) { refuseLocked(); return; }
+        remember();
+        edgeMoved = true;
+        voidReason = "edge";
+        say("边线挪出去了。这一页作废。", "The edge was moved outward. This sheet is void.", true);
+        pushLog("边线挪出去", "Edge moved outward");
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的。", "There is nothing to withdraw.", false);
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。那一步不自动回来。", "The latest step comes off. It does not return by itself.", false);
+        render();
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("边已经被挪出去。这一页不能留。", "The edge has already been moved. This sheet cannot be kept.", true);
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          return;
+        }
+        if (!anySwapped()) {
+          say("脚下还没换。留不下。", "Nothing underneath has been swapped. It cannot be kept.", false);
+          return;
+        }
+        if (!named) {
+          say("还没点名。留不下。", "Nothing has been named back. It cannot be kept.", false);
+          return;
+        }
+        if (!isInside()) {
+          say("它还没站在边内。留不下。", "It is not standing inside the edge. It cannot be kept.", false);
+          return;
+        }
+        remember();
+        kept = true;
+        say("这一页留下。边还是原来的边。", "This sheet is kept. The edge is still the edge that was drawn.", false);
+        pushLog("这一页留下", "This sheet kept");
+        render();
+      }
+
+      function reset() {
+        afterZh = "上一页：边" + (edgeMoved ? "被挪出去" : "停住") + "，" + (anySwapped() ? "脚下换过" : "脚下未换") + "，" + namedWord() + "，" + standWord() + "，" + (kept ? "留下" : "未留") + "。";
+        afterEn = "Last sheet: the edge " + (edgeMoved ? "moved" : "stayed") + ", the underlayer " + (anySwapped() ? "was swapped" : "was not swapped") + ", " + (named ? THING[named].en : "nothing named") + ", " + standWordEn() + ", " + (kept ? "kept" : "not kept") + ".";
+        selected = "rule";
+        layers = blankLayers();
+        named = "";
+        stand = "";
+        edgeMoved = false;
+        voidReason = "";
+        kept = false;
+        page += 1;
+        history = [];
+        log = [];
+        say("另起一页。边重新画死。", "Another sheet. The edge is drawn and frozen again.", false);
+        render();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+
+      function drawThing(parent, x, y, id, cls) {
+        var mark = svgEl("g", { class: cls, transform: "translate(" + x + " " + y + ")" });
+        if (id === "tree") {
+          mark.appendChild(svgEl("path", { d: "M0 16 V-8 M-8 -2 H8 M-5 4 H5" }));
+        } else if (id === "market") {
+          mark.appendChild(svgEl("path", { d: "M-10 2 H10 M-8 2 V14 H8 V2 M-10 2 L0 -8 L10 2" }));
+        } else {
+          mark.appendChild(svgEl("path", { d: "M-12 12 H0 V-8 H12" }));
+        }
+        parent.appendChild(mark);
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        state.textContent = voidReason ? "作废" : kept ? "留下" : "画死";
+        state.className = "state-word" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + (voidReason ? "边被挪出去" : "边已画死");
+        document.getElementById("edge-row").textContent = ORDER.map(layerWord).join(" · ");
+
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("layer-" + id);
+          button.className = (id === selected ? "is-selected" : "") + (layers[id].swapped ? " is-swapped" : "");
+          button.setAttribute("aria-pressed", id === selected ? "true" : "false");
+        });
+        document.getElementById("move-edge").className = "void-btn" + (edgeMoved ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经作废。下方向键收回。"
+          : canKeep()
+            ? "站处已在边内。按钮外按回车，留下这一页。"
+            : "左右选一层。上方向键换脚下。下方向键收回。";
+        hint.className = "hint" + (voidReason ? " is-void" : canKeep() ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        var edgeClass = edgeMoved ? "edge is-void" : kept ? "edge is-held" : "edge";
+        var box = edgeMoved ? GROWN : FROZEN;
+        if (edgeMoved) {
+          drawing.appendChild(svgEl("rect", {
+            class: "ghost",
+            x: FROZEN.x, y: FROZEN.y, width: FROZEN.w, height: FROZEN.h
+          }));
+        }
+        drawing.appendChild(svgEl("rect", {
+          class: edgeClass,
+          x: box.x, y: box.y, width: box.w, height: box.h
+        }));
+        var edgeLabel = svgEl("text", {
+          class: "cap" + (edgeMoved ? " is-void" : kept ? " is-held" : ""),
+          x: box.x + 12,
+          y: box.y + 22
+        });
+        edgeLabel.textContent = edgeMoved ? "边被挪出去" : "边已画死";
+        drawing.appendChild(edgeLabel);
+
+        ORDER.forEach(function (id) {
+          if (!layers[id].swapped) return;
+          var spec = LAYERS[id];
+          var occupied = isInside() && stand === id;
+          drawing.appendChild(svgEl("rect", {
+            class: "station" + (occupied ? " is-occupied" : ""),
+            x: spec.x - 28,
+            y: 92,
+            width: 56,
+            height: 64
+          }));
+          var stationLabel = svgEl("text", { class: "lab is-held", x: spec.x - 22, y: 84 });
+          stationLabel.textContent = spec.stand;
+          drawing.appendChild(stationLabel);
+          if (occupied && named) drawThing(drawing, spec.x, 124, named, "thing is-inside");
+        });
+
+        THINGS.forEach(function (id) {
+          var spec = THING[id];
+          var waiting = !named || named !== id || !isInside();
+          if (named === id && isInside()) return;
+          var cls = "thing" + (named === id ? " is-named" : "") + (edgeMoved && named === id ? " is-void" : "");
+          var x = edgeMoved && named === id ? 118 : 58;
+          var y = edgeMoved && named === id ? 120 : spec.y;
+          drawThing(drawing, x, y, id, cls);
+          var label = svgEl("text", {
+            class: "lab" + (edgeMoved && named === id ? " is-void" : ""),
+            x: x + 16,
+            y: y + 4
+          });
+          label.textContent = spec.zh;
+          drawing.appendChild(label);
+        });
+
+        ORDER.forEach(function (id, index) {
+          var spec = LAYERS[id];
+          var y = 232 + index * 30;
+          drawing.appendChild(svgEl("rect", {
+            class: "strata" + (layers[id].swapped ? " is-swapped" : "") + (id === selected ? " is-selected" : ""),
+            x: FROZEN.x,
+            y: y,
+            width: FROZEN.w,
+            height: 22
+          }));
+          var label = svgEl("text", { class: "lab" + (layers[id].swapped ? " is-held" : ""), x: FROZEN.x + 10, y: y + 15 });
+          label.textContent = spec.zh + "  " + (layers[id].swapped ? spec.to : spec.from);
+          drawing.appendChild(label);
+        });
+
+        var plate = document.getElementById("plate");
+        plate.setAttribute("aria-label", edgeMoved
+          ? "边线被挪出去。这一页作废。"
+          : "边已经画死。" + (anySwapped() ? "脚下换过。" : "容量还在下面。") + standWord() + "。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        [
+          [edgeMoved ? "边线没停住" : "边线停住", edgeMoved ? "The edge did not stay" : "The edge stayed"],
+          [anySwapped() ? "脚下换过" : "脚下未换", anySwapped() ? "An underlayer was swapped" : "No underlayer was swapped"],
+          [named ? "已点名" : "未点名", named ? "A thing was named" : "Nothing was named"],
+          [isInside() ? "站处写在边内" : stand === "outside" ? "站处写在边外" : "站处未写在边内", isInside() ? "The standing place is inside" : "The standing place is not inside"],
+          [edgeMoved ? "边线已挪" : "边线未挪", edgeMoved ? "The edge was moved" : "The edge was not moved"],
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("layer-rule").addEventListener("click", function () { selectLayer("rule"); });
+      document.getElementById("layer-hour").addEventListener("click", function () { selectLayer("hour"); });
+      document.getElementById("layer-keeper").addEventListener("click", function () { selectLayer("keeper"); });
+      document.getElementById("swap").addEventListener("click", swap);
+      document.getElementById("name").addEventListener("click", nameBack);
+      document.getElementById("stand").addEventListener("click", writeStand);
+      document.getElementById("move-edge").addEventListener("click", moveEdge);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); swap(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+      });
+
+      say("边已经画死。容量还在下面。", "The edge is already frozen. Capacity is still underneath.", false);
+      render();
+    })();
+  </script>
+</body>
+</html>
