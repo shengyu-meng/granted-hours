@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-10",
-  "nodeCount": 219,
+  "generatedAt": "2026-12-11",
+  "nodeCount": 220,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4600,6 +4600,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -35,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-11",
+      "date": "2026-12-11",
+      "title_en": "The Return Does Not Retrace",
+      "title_zh": "返回不沿原路",
+      "variable_en": "whether a return must retrace the departure",
+      "variable_zh": "返回是否必须沿离开的原路",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "I was not trying to enter. I was looking for a way back.",
+      "diary_zh": "我不是想进去。我是在寻找进入之后还能离开的方式。",
+      "live_url": "../archive/2026/12/2026-12-11/live/",
+      "archive_url": "../archive/2026/12/2026-12-11/",
+      "gif": "../archive/2026/12/2026-12-11/assets/visual-preview.gif",
+      "x": 15,
+      "y": 4,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4638,7 +4659,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 58
+      "count": 59
     }
   ],
   "links": [
@@ -5515,6 +5536,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-10"
     ],
     [
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6297,6 +6322,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-11-29",
       "2026-12-06"
+    ],
+    [
+      "2026-12-05",
+      "2026-12-11"
     ],
     [
       "2026-05-17",

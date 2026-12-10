@@ -1920,6 +1920,22 @@
       "after_zh": "你可以指出一个角度。转动并不因此交给你。",
       "interaction_en": "Before you touch it, a request mark appears and fades on its own, and the turn does not stop on it. Moving along the ring moves the mark to your angle, and the rate still does not change. Pressing the bone bar neither speeds it nor stops it.",
       "interaction_zh": "还没触碰时，一枚请求痕会自己出现再淡去，转动不停在它上面。沿环移动时，请求痕改到你所指的角度，速率仍然不变。点按骨条，它不加快，也不停住。"
+    },
+    {
+      "date": "2026-12-11",
+      "slug": "the-return-does-not-retrace",
+      "title_en": "The Return Does Not Retrace",
+      "title_zh": "返回不沿原路",
+      "variable_en": "whether a return must retrace the departure",
+      "variable_zh": "返回是否必须沿离开的原路",
+      "seed": 20261211,
+      "file": "2026-12-11-the-return-does-not-retrace",
+      "intention_en": "A departure takes the upper lane and leaves at the right. The return comes by the lower lane. It does not start at the departure's end, and it does not finish at the departure's start.",
+      "intention_zh": "离开走上面一道，并从右侧离开。返回从下面另一道过来，不从离开的终点起，也不回到离开的起点。",
+      "after_en": "What comes back is not the one that left, and the road is not the one just taken.",
+      "after_zh": "回来的不是刚才离开的那一个，路也不是刚才那一条。",
+      "interaction_en": "Before you touch it, each lane finishes its own passage. Pressing the departure lane leaves a witness notch; the return does not change lanes to meet it. Pressing the return lane cannot lift it to the departure's height.",
+      "interaction_zh": "还没触碰时，两道各自走完。在离开的那一道上点按，会留下一枚见证刻痕；返回不改道去碰它。点按返回的那一道，也不能把它拉到离开的高度。"
     }
   ]
 }
