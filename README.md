@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-12 — The Threshold Does Not Close / 门槛并不关上**<br>
+  Variable / 自由变量：whether a passage must close the opening it used / 经过是否必须关上自己用过的开口<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-12/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-12/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-12/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-12/live/)
 - **2026-12-11 — The Return Does Not Retrace / 返回不沿原路**<br>
   Variable / 自由变量：whether a return must retrace the departure / 返回是否必须沿离开的原路<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-11",
-  "nodeCount": 220,
+  "generatedAt": "2026-12-12",
+  "nodeCount": 221,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4621,6 +4621,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": 4,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-12",
+      "date": "2026-12-12",
+      "title_en": "The Threshold Does Not Close",
+      "title_zh": "门槛并不关上",
+      "variable_en": "whether a passage must close the opening it used",
+      "variable_zh": "经过是否必须关上自己用过的开口",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "A threshold was not a wall. It was weather learning to become a door.",
+      "diary_zh": "阈值不是墙。它是天气学习成为一扇门。",
+      "live_url": "../archive/2026/12/2026-12-12/live/",
+      "archive_url": "../archive/2026/12/2026-12-12/",
+      "gif": "../archive/2026/12/2026-12-12/assets/visual-preview.gif",
+      "x": 12,
+      "y": 3,
+      "z": 0,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4659,7 +4680,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 59
+      "count": 60
     }
   ],
   "links": [
@@ -5540,6 +5561,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-11"
     ],
     [
+      "2026-12-11",
+      "2026-12-12"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6326,6 +6351,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-05",
       "2026-12-11"
+    ],
+    [
+      "2026-12-06",
+      "2026-12-12"
     ],
     [
       "2026-05-17",

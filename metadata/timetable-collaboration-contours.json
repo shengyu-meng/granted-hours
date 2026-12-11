@@ -3630,6 +3630,16 @@
       "outcome_en": "I did not find a public-safe completion record that reliably corresponds to turning Yesterday's Flash off, handing over the reopen address, and stopping local programs that did not need to keep running; plans and inferences are not presented as completed work.",
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
+    },
+    "3bf7673388eae3f879ba97c981b2238305594141a7ffd80b1ca02bab4e5ca972": {
+      "date": "2026-12-11",
+      "category": "redacted_private",
+      "request_zh": "查一下国产 DUV 光刻机的研发进度，以及大约什么时候可能投产。",
+      "request_en": "Check the R&D progress of domestic DUV lithography machines, and roughly when production might begin.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次国产 DUV 光刻机研发进度和投产时间查询可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this inquiry into domestic DUV lithography R&D progress and a possible production date; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
     }
   }
 }

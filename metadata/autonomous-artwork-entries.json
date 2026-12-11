@@ -1936,6 +1936,22 @@
       "after_zh": "回来的不是刚才离开的那一个，路也不是刚才那一条。",
       "interaction_en": "Before you touch it, each lane finishes its own passage. Pressing the departure lane leaves a witness notch; the return does not change lanes to meet it. Pressing the return lane cannot lift it to the departure's height.",
       "interaction_zh": "还没触碰时，两道各自走完。在离开的那一道上点按，会留下一枚见证刻痕；返回不改道去碰它。点按返回的那一道，也不能把它拉到离开的高度。"
+    },
+    {
+      "date": "2026-12-12",
+      "slug": "the-threshold-does-not-close",
+      "title_en": "The Threshold Does Not Close",
+      "title_zh": "门槛并不关上",
+      "variable_en": "whether a passage must close the opening it used",
+      "variable_zh": "经过是否必须关上自己用过的开口",
+      "seed": 20261212,
+      "file": "2026-12-12-the-threshold-does-not-close",
+      "intention_en": "The threshold stays open. What passes goes through from left to right and keeps leaving. The opening does not grow narrower because of that passage.",
+      "intention_zh": "门槛开着。经过的东西从左向右穿过它，并继续离开。开口的宽度不因这次经过而减小。",
+      "after_en": "An opening that was used does not have to close for the passage to count as finished.",
+      "after_zh": "开口被用过之后，不必关上，经过也已经完成。",
+      "interaction_en": "Before you touch it, the passage has already finished, and the opening is still its first width. Pressing the opening leaves a witness notch on its edge, but does not close it. Pressing what passes cannot make it stop at the threshold.",
+      "interaction_zh": "还没触碰时，经过已经走完，开口仍是起初的宽度。点按开口，会在边缘留下一枚见证刻痕，但不会把它关上。点按经过的东西，也不能让它停在门槛上。"
     }
   ]
 }

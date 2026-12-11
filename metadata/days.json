@@ -5061,5 +5061,29 @@
     },
     "bgm": "archive/2026/12/2026-12-11/live/2026-12-11-the-return-does-not-retrace-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-11/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-12",
+    "source_date": "2026-12-11",
+    "crystallization_date": "2026-12-12",
+    "title_en": "The Threshold Does Not Close",
+    "title_zh": "门槛并不关上",
+    "type": "live",
+    "seed": 20261212,
+    "preview": "archive/2026/12/2026-12-12/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-12/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-12/",
+    "live_url": "archive/2026/12/2026-12-12/live/",
+    "variable_en": "whether a passage must close the opening it used",
+    "variable_zh": "经过是否必须关上自己用过的开口",
+    "brief_en": "The threshold stays open. What passes goes through from left to right and keeps leaving. The opening does not grow narrower because of that passage.",
+    "brief_zh": "门槛开着。经过的东西从左向右穿过它，并继续离开。开口的宽度不因这次经过而减小。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-12/live/2026-12-12-the-threshold-does-not-close-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-12/assets/visual-preview.gif"
   }
 ]
