@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .state-word.is-ready { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .stair, .door, .crack, .figure, .shoulder { fill: none; stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.3; }
+    .water { fill: none; stroke: #5f838c; stroke-width: 1.6; }
+    .shade { fill: rgba(78, 74, 96, 0.28); stroke: none; }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .frame { fill: rgba(184, 146, 74, 0.1); stroke: var(--held); stroke-width: 1.6; }
+    .frame.is-void { fill: rgba(141, 92, 86, 0.1); stroke: var(--refusal); }
+    .frame.is-held { fill: rgba(109, 84, 36, 0.16); }
+    .body { fill: none; stroke: #1a211f; stroke-width: 1.6; }
+    .body.is-dim { stroke: rgba(26, 33, 31, 0.35); }
+    .body.is-held { stroke: var(--held); }
+    .dolly { fill: none; stroke: var(--refusal); stroke-width: 1.3; stroke-dasharray: 4 4; }
+    .camera { fill: none; stroke: var(--refusal); stroke-width: 1.3; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 12px; fill: var(--ink); letter-spacing: 0.08em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .controls button.is-on, .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+    }
+    .controls button.is-height.is-on, .walk-row button.is-on, .controls button.is-ready {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。身体许可：出图之前，先列这块地此刻的三种过程。每种旁边只写一个你自己做得到的高度，站着、蹲下，或者退到楼梯上。不写运镜。图出来以后不评美不美，只对高度。一张图要是把两种过程同时讲圆了，这一页作废。这两种过程还没分开。先有这一页，才许出图。换定义不给分：左边写下正在用的那句判断，再写这个词现在的边界。右边只许换定义，不许改句子，也不许打分。回来只看新定义底下这句话还站不站得住。站着，才进下一页。散了，验到的是手续，不是那件事。不要往下推成动作。远了就不认字：规则只写到弯腰才读得见。门口只许看见纹理。退到手臂远，只许看出重复，还不许读出那句。把脸凑到要弯腰的距离，才出现那一句。人要是站在门口就把规则讲完了，字写大了，这一页作废。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Body's Permit: Before any image, list three processes on this ground now. Beside each, write only one height you can occupy, standing, crouching, or stepping back onto the stairs. Do not write a camera move. After the image, do not judge beauty. Check the height. If one image explains two processes at once, the page is void. Those two processes were never separated. The page must exist before an image is allowed. Swap the Definition: On the left, write the judgment you are using, and the present boundary of that word. The right side may only swap the definition. It may not change the sentence, and it may not score. Come back and look only at whether the sentence still stands under the new definition. If it stands, it may enter the next page. If it falls apart, what was checked was the procedure, not the thing. Do not push it onward into an action. Unreadable From the Door: The rule is written only small enough to be read when you bend. From the door, only texture is allowed. At arm's length, only repetition may be seen, not the sentence. The sentence appears only at bending distance. If someone at the door can already finish the rule, the letters were written too large, and the page is void.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 身体许可 / The Body's Permit</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 出图许可</span>
+          <strong>身体许可</strong>
+          <p class="en-title">The Body's Permit</p>
+        </div>
+        <p class="state-word" id="state-word">未许</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="门口还没有身高。图不许出。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>缝里的水，多站的十秒，变厚的影子</span>
+        <strong id="edge-row">未写 · 未写 · 未写</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="选一种过程">
+        <button type="button" id="proc-seam">缝里的水</button>
+        <button type="button" id="proc-wait">多站的十秒</button>
+        <button type="button" id="proc-shadow">变厚的影子</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="h-stand" class="is-height">站着</button>
+        <button type="button" id="h-crouch" class="is-height">蹲下</button>
+        <button type="button" id="h-stairs" class="is-height">退到楼梯上</button>
+        <button type="button" id="image">只出这一张</button>
+        <button type="button" id="pull" class="void-btn">把另一种也讲进去</button>
+        <button type="button" id="camera" class="void-btn">运镜</button>
+        <button type="button" id="withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一种过程。上方向键写下身高。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep">留下这一页</button>
+        <button type="button" id="reset">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>身体许可</h2>
+      <p>出图之前先写下三种身高。站着、蹲下，或退到楼梯上。只许出一张，只讲一种过程。把另一种也讲进去，或写成运镜，页作废。不评美不美。</p>
+      <p class="en">Write three heights before any image. Standing, crouching, or onto the stairs. Only one image is allowed, and it may speak only one process. Pulling another in, or writing a camera move, voids the page. Beauty is not judged.</p>
+      <p>点一种过程，或用左右方向键。按站着、蹲下或退到楼梯上，或用上方向键。按只出这一张。按把另一种也讲进去。按运镜。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select a process, or use the left and right arrow keys. Press Standing, Crouching, or Onto the stairs, or use the up arrow. Press Make only this image. Press Pull another in. Press Camera move. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["seam", "wait", "shadow"];
+      var HEIGHTS = ["stand", "crouch", "stairs"];
+      var PROC = {
+        seam: { zh: "缝里的水", en: "water in the seam", x: 196, y: 92 },
+        wait: { zh: "多站的十秒", en: "the extra ten seconds", x: 344, y: 168 },
+        shadow: { zh: "变厚的影子", en: "the thickening shadow", x: 486, y: 242 }
+      };
+      var HEIGHT = {
+        stand: { zh: "站着", en: "standing" },
+        crouch: { zh: "蹲下", en: "crouching" },
+        stairs: { zh: "退到楼梯上", en: "on the stairs" }
+      };
+      var STATION = {
+        stand: { x: 128, y: 268 },
+        crouch: { x: 276, y: 198 },
+        stairs: { x: 126, y: 86 }
+      };
+      var DOOR = { x: 58, y: 300 };
+
+      var heights = { seam: null, wait: null, shadow: null };
+      var selected = "seam";
+      var imaged = null;
+      var camera = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function allWritten() {
+        return ORDER.every(function (id) { return HEIGHTS.indexOf(heights[id]) !== -1; });
+      }
+      function canKeep() {
+        return Boolean(imaged) && allWritten() && !camera && !voidReason && !kept;
+      }
+      function nextId(id) {
+        return ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
+      }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function snap() {
+        return {
+          heights: { seam: heights.seam, wait: heights.wait, shadow: heights.shadow },
+          selected: selected,
+          imaged: imaged,
+          camera: camera,
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        heights = {
+          seam: state.heights.seam,
+          wait: state.heights.wait,
+          shadow: state.heights.shadow
+        };
+        selected = state.selected;
+        imaged = state.imaged;
+        camera = state.camera;
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+
+      function needWithdraw() {
+        say("已经作废或已经留下。要改，先收回。", "Already void or already kept. Withdraw before changing it.", true);
+      }
+
+      function selectProc(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        selected = id;
+        render();
+      }
+      function selectRel(step) {
+        selectProc(ORDER[(ORDER.indexOf(selected) + step + ORDER.length) % ORDER.length]);
+      }
+
+      function writeHeight(kind) {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        heights[selected] = kind;
+        if (imaged === selected) imaged = null;
+        say(
+          PROC[selected].zh + "旁边写下" + HEIGHT[kind].zh + "。",
+          HEIGHT[kind].en + " is written beside " + PROC[selected].en + ".",
+          false
+        );
+        render();
+      }
+
+      function cycleHeight() {
+        if (locked()) { needWithdraw(); render(); return; }
+        var idx = HEIGHTS.indexOf(heights[selected]);
+        writeHeight(HEIGHTS[(idx + 1) % HEIGHTS.length]);
+      }
+
+      function imageOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!heights[selected]) {
+          say("这种过程旁边还没有身高。", "No height is written beside this process.", true);
+          render();
+          return;
+        }
+        if (!allWritten()) {
+          say("先有这一页，才许出图。", "The page must exist before an image is allowed.", true);
+          render();
+          return;
+        }
+        push();
+        imaged = selected;
+        say(
+          "这一张只讲" + PROC[selected].zh + "。身高是" + HEIGHT[heights[selected]].zh + "。不评美不美。",
+          "This image speaks only " + PROC[selected].en + ". The height is " + HEIGHT[heights[selected]].en + ". Beauty is not judged.",
+          false
+        );
+        render();
+      }
+
+      function pullSecond() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!imaged) {
+          say("还没有一张图。", "There is no image yet.", true);
+          render();
+          return;
+        }
+        push();
+        voidReason = "two";
+        var other = PROC[nextId(imaged)];
+        say(
+          "一张图讲了两种过程。把" + other.zh + "也讲进去了。这两种过程还没分开。这一页作废。",
+          "One image spoke two processes. " + other.en + " was pulled in. Those two were never separated. The page is void.",
+          true
+        );
+        render();
+      }
+
+      function cameraMove() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        camera = true;
+        voidReason = "camera";
+        imaged = null;
+        say("这不是身高，是运镜。这一页作废。", "This is not a body height. It is a camera move. The page is void.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的。", "Nothing to withdraw.", false);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。那一步不自动回来。", "The latest step comes off. It does not return by itself.", false);
+        render();
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经作废，留不下。", "It is void. It cannot be kept.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!canKeep()) {
+          say("还没有一张只讲一种、且三种身高都已写下的图。", "There is not yet one image of a single process, with all three heights written.", true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("这一页留下。只对过身高。", "This sheet is kept. Only the height was checked.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页留下。只对过身高。";
+          afterEn = "The last sheet was kept. Only the height was checked.";
+        } else if (voidReason === "two") {
+          afterZh = "上一页作废。一张图讲了两种过程。";
+          afterEn = "The last sheet was void. One image spoke two processes.";
+        } else if (voidReason === "camera") {
+          afterZh = "上一页作废。写成了运镜。";
+          afterEn = "The last sheet was void. It was written as a camera move.";
+        } else if (imaged) {
+          afterZh = "上一页出过一张，没有留下。";
+          afterEn = "The last sheet made one image, and was not kept.";
+        } else {
+          afterZh = "上一页没有留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        heights = { seam: null, wait: null, shadow: null };
+        selected = "seam";
+        imaged = null;
+        camera = false;
+        voidReason = "";
+        kept = false;
+        page += 1;
+        history = [];
+        log = [];
+        say("另起一页。身高还没写。", "Another sheet. No height is written yet.", false);
+        render();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function frameFor(id) {
+        var p = PROC[id];
+        var kind = heights[id] || "stand";
+        if (kind === "crouch") return { x: p.x - 40, y: p.y - 8, w: 80, h: 48 };
+        if (kind === "stairs") return { x: p.x - 72, y: p.y - 36, w: 144, h: 74 };
+        return { x: p.x - 30, y: p.y - 52, w: 60, h: 100 };
+      }
+
+      function union(a, b) {
+        var x = Math.min(a.x, b.x) - 10;
+        var y = Math.min(a.y, b.y) - 10;
+        var right = Math.max(a.x + a.w, b.x + b.w) + 10;
+        var bottom = Math.max(a.y + a.h, b.y + b.h) + 10;
+        return { x: x, y: y, w: right - x, h: bottom - y };
+      }
+
+      function drawBody(x, y, kind, dim) {
+        var g = svgEl("g", {
+          class: "body" + (dim ? " is-dim" : "") + (kept ? " is-held" : ""),
+          transform: "translate(" + x + " " + y + ")"
+        });
+        if (kind === "crouch") {
+          g.appendChild(svgEl("circle", { cx: 0, cy: -18, r: 5 }));
+          g.appendChild(svgEl("path", { d: "M0 -13 L8 -2 L0 0 M8 -2 L16 -4" }));
+        } else if (kind === "stairs") {
+          g.appendChild(svgEl("circle", { cx: 0, cy: -28, r: 4 }));
+          g.appendChild(svgEl("path", { d: "M0 -24 V-6 M-5 -16 H5 M-4 -6 L-6 0 M4 -6 L6 0" }));
+        } else {
+          g.appendChild(svgEl("circle", { cx: 0, cy: -36, r: 5 }));
+          g.appendChild(svgEl("path", { d: "M0 -31 V-8 M-7 -20 H7 M-5 -8 L-7 0 M5 -8 L7 0" }));
+        }
+        return g;
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        state.textContent = voidReason ? "作废" : kept ? "留下" : imaged ? "许了" : "未许";
+        state.className = "state-word" + (voidReason ? " is-void" : kept || imaged ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + (voidReason ? "作废" : "出图许可");
+        document.getElementById("edge-row").textContent = ORDER.map(function (id) {
+          return heights[id] ? HEIGHT[heights[id]].zh : "未写";
+        }).join(" · ");
+
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("proc-" + id);
+          button.className = (id === selected ? "is-selected" : "") + (heights[id] ? " is-written" : "");
+          button.setAttribute("aria-pressed", id === selected ? "true" : "false");
+        });
+        HEIGHTS.forEach(function (kind) {
+          var button = document.getElementById("h-" + kind);
+          var on = heights[selected] === kind;
+          button.className = "is-height" + (on ? " is-on" : "");
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.getElementById("camera").className = "void-btn" + (camera ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经作废。下方向键收回。"
+          : canKeep()
+            ? "这一张只讲一种。按钮外按回车，留下这一页。"
+            : "左右选一种过程。上方向键写下身高。下方向键收回。";
+        hint.className = "hint" + (voidReason ? " is-void" : canKeep() ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        drawing.appendChild(svgEl("rect", { class: "ground", x: 90, y: 40, width: 500, height: 246 }));
+        [0, 1, 2].forEach(function (i) {
+          drawing.appendChild(svgEl("path", {
+            class: "stair",
+            d: "M104 " + (62 + i * 10) + " H" + (150 - i * 8)
+          }));
+        });
+        drawing.appendChild(textAt("lab", 158, 68, "楼梯"));
+        drawing.appendChild(svgEl("path", { class: "door", d: "M42 274 H74 V314 H42 Z" }));
+        drawing.appendChild(textAt("lab", 42, 330, "门口"));
+
+        var seam = PROC.seam;
+        var wobble = Math.sin(t * 1.4) * 3;
+        drawing.appendChild(svgEl("path", {
+          class: "crack",
+          d: "M" + (seam.x - 18) + " " + (seam.y - 18) + " L" + seam.x + " " + (seam.y + 6) + " L" + (seam.x + 12) + " " + (seam.y - 8)
+        }));
+        drawing.appendChild(svgEl("path", {
+          class: "water",
+          d: "M" + (seam.x - 2) + " " + (seam.y - 4) + " Q" + (seam.x + 8) + " " + (seam.y + 12 + wobble) + " " + (seam.x + 1) + " " + (seam.y + 30)
+        }));
+
+        var wait = PROC.wait;
+        var figure = svgEl("g", { class: "figure", transform: "translate(" + wait.x + " " + wait.y + ")" });
+        figure.appendChild(svgEl("circle", { cx: 0, cy: -18, r: 5 }));
+        figure.appendChild(svgEl("path", { d: "M0 -13 V8 M-8 -2 H8 M-6 8 L-8 18 M6 8 L8 18" }));
+        drawing.appendChild(figure);
+
+        var shade = PROC.shadow;
+        drawing.appendChild(svgEl("ellipse", {
+          class: "shade",
+          cx: shade.x,
+          cy: shade.y + 8,
+          rx: 36 + Math.sin(t * 0.55) * 3,
+          ry: 12
+        }));
+
+        ORDER.forEach(function (id) {
+          var p = PROC[id];
+          drawing.appendChild(textAt("lab" + (id === selected ? " is-held" : ""), p.x - 28, p.y + 42, p.zh));
+          if (heights[id]) {
+            drawing.appendChild(textAt("lab is-held", p.x - 28, p.y + 56, HEIGHT[heights[id]].zh));
+          }
+          if (id === selected && !camera) {
+            drawing.appendChild(svgEl("circle", { class: "pick", cx: p.x, cy: p.y, r: 26 }));
+          }
+        });
+
+        if (camera) {
+          drawing.appendChild(svgEl("path", {
+            class: "dolly",
+            d: "M58 300 C140 250 170 120 196 92 S300 168 344 168 S430 220 486 242"
+          }));
+          drawing.appendChild(svgEl("rect", { class: "camera", x: 300, y: 118, width: 26, height: 16 }));
+          drawing.appendChild(textAt("lab is-void", 332, 130, "运镜"));
+        } else {
+          var kind = heights[selected];
+          var place = kind ? STATION[kind] : DOOR;
+          drawing.appendChild(drawBody(place.x, place.y, kind || "stand", !kind));
+        }
+
+        if (imaged && voidReason !== "camera") {
+          var box = voidReason === "two"
+            ? union(frameFor(imaged), frameFor(nextId(imaged)))
+            : frameFor(imaged);
+          drawing.appendChild(svgEl("rect", {
+            class: "frame" + (voidReason === "two" ? " is-void" : kept ? " is-held" : ""),
+            x: box.x, y: box.y, width: box.w, height: box.h
+          }));
+          drawing.appendChild(textAt(
+            "cap" + (voidReason === "two" ? " is-void" : kept ? " is-held" : ""),
+            box.x + 6,
+            box.y + 16,
+            voidReason === "two" ? "两种" : HEIGHT[heights[imaged]].zh
+          ));
+        }
+
+        document.getElementById("plate").setAttribute("aria-label", camera
+          ? "写成了运镜。这一页作废。"
+          : voidReason === "two"
+            ? "一张图讲了两种过程。这一页作废。"
+            : imaged
+              ? "这一张只讲" + PROC[imaged].zh + "。身高是" + HEIGHT[heights[imaged]].zh + "。"
+              : "门口还没有许出的图。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        [
+          [allWritten() ? "三种身高已写" : "身高未写全", allWritten() ? "All three heights are written" : "The heights are not all written"],
+          [voidReason === "two" ? "一张讲了两种" : imaged ? "这一张只讲一种" : "还没有只讲一种的图", voidReason === "two" ? "One image spoke two" : imaged ? "This image speaks only one" : "No single-process image yet"],
+          [camera ? "用的是运镜" : "用的是身高", camera ? "A camera move was used" : "A body height was used"],
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("proc-seam").addEventListener("click", function () { selectProc("seam"); });
+      document.getElementById("proc-wait").addEventListener("click", function () { selectProc("wait"); });
+      document.getElementById("proc-shadow").addEventListener("click", function () { selectProc("shadow"); });
+      document.getElementById("h-stand").addEventListener("click", function () { writeHeight("stand"); });
+      document.getElementById("h-crouch").addEventListener("click", function () { writeHeight("crouch"); });
+      document.getElementById("h-stairs").addEventListener("click", function () { writeHeight("stairs"); });
+      document.getElementById("image").addEventListener("click", imageOne);
+      document.getElementById("pull").addEventListener("click", pullSecond);
+      document.getElementById("camera").addEventListener("click", cameraMove);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); cycleHeight(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+      });
+
+      say("门口还没有身高。图不许出。", "No height is written at the door. No image is allowed.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
