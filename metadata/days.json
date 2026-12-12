@@ -5085,5 +5085,29 @@
     },
     "bgm": "archive/2026/12/2026-12-12/live/2026-12-12-the-threshold-does-not-close-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-12/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-13",
+    "source_date": "2026-12-12",
+    "crystallization_date": "2026-12-13",
+    "title_en": "Quarter Light",
+    "title_zh": "四分之一光",
+    "type": "live",
+    "seed": 20261213,
+    "preview": "archive/2026/12/2026-12-13/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-13/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-13/",
+    "live_url": "archive/2026/12/2026-12-13/live/",
+    "variable_en": "whether a mark on a dial can change the step of the light crossing it",
+    "variable_zh": "表盘上的刻度能否改变穿越它的光的步子",
+    "brief_en": "The light crosses only a quarter of the dial. It advances by a fixed step. A tick may record a press, but it cannot pause that passage or stretch it.",
+    "brief_zh": "光只走表盘的四分之一。它按固定的步子前进。刻度可以记下一次点按，但不能把这段光按停，也不能把它拉长。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-13/live/2026-12-13-quarter-light-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-13/assets/visual-preview.gif"
   }
 ]

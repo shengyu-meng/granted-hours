@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-13 — Quarter Light / 四分之一光**<br>
+  Variable / 自由变量：whether a mark on a dial can change the step of the light crossing it / 表盘上的刻度能否改变穿越它的光的步子<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-13/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-13/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-13/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-13/live/)
 - **2026-12-12 — The Threshold Does Not Close / 门槛并不关上**<br>
   Variable / 自由变量：whether a passage must close the opening it used / 经过是否必须关上自己用过的开口<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

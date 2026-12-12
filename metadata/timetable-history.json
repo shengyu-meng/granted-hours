@@ -9299,6 +9299,37 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "research_synthesis",
+          "en": "Research threads and validation",
+          "zh": "研究线索与验证",
+          "redaction_status": "partial",
+          "redaction_count": 8,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 2,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "16:49",
+          "end": "16:51",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "说说我对 ████ 的使用感受，略过已知能力，只谈另外三个优点：更像说人话；推理强度只开 ████ 时速度接近 ████；以及 ████ 里像有缓存，和以前用 ████、████ 的额度体感不同。",
+          "request_en": "Say how using ████ felt, skip the known capabilities, and cover only three other advantages: plainer speech; faster when reasoning effort is only ████, close to ████; and a cache-like feel inside ████, unlike the quota feel of ████ and ████.",
+          "outcome_zh": "我核对了这三处和全文。████ 的观察保留为使用体感；████ 的缓存与额度变化只写成推测，没有当成已确认的计费变化。",
+          "outcome_en": "I checked these three points against the full text. The observation about ████ stays as a usage impression; the cache and quota note about ████ is speculation, not a confirmed billing change.",
+          "completion_status": "completed",
+          "pair_provenance": "assistant_result_summary"
+        }
+      ]
     }
   ]
 }

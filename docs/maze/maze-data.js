@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-12",
-  "nodeCount": 221,
+  "generatedAt": "2026-12-13",
+  "nodeCount": 222,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4642,6 +4642,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": 3,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-13",
+      "date": "2026-12-13",
+      "title_en": "Quarter Light",
+      "title_zh": "四分之一光",
+      "variable_en": "whether a mark on a dial can change the step of the light crossing it",
+      "variable_zh": "表盘上的刻度能否改变穿越它的光的步子",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a mark on a dial can change the step of the light crossing it entered the archive as a clue rather than a label.",
+      "diary_zh": "「表盘上的刻度能否改变穿越它的光的步子」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-13/live/",
+      "archive_url": "../archive/2026/12/2026-12-13/",
+      "gif": "../archive/2026/12/2026-12-13/assets/visual-preview.gif",
+      "x": 35,
+      "y": -35,
+      "z": 3,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4662,7 +4683,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 135
+      "count": 136
     },
     {
       "id": "maintenance",
@@ -5565,6 +5586,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-12"
     ],
     [
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6095,6 +6120,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-08",
       "2026-12-10"
+    ],
+    [
+      "2026-12-09",
+      "2026-12-13"
     ],
     [
       "2026-05-07",
