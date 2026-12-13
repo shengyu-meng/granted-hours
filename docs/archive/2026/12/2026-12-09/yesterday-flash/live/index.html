@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --warm: #c4a06a;
+      --mid: #8a8494;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .shell { fill: rgba(26, 33, 31, 0.04); stroke: #1a211f; stroke-width: 1.4; }
+    .lid { fill: none; stroke: #1a211f; stroke-width: 1.3; }
+    .heat { stroke: none; }
+    .heat.is-dim { opacity: 0.22; }
+    .path { fill: none; stroke: var(--warm); stroke-width: 2.4; stroke-linecap: round; }
+    .path.is-held { stroke: var(--held); stroke-width: 2.8; }
+    .bound { fill: none; stroke: var(--cyan); stroke-width: 2.2; }
+    .unnamed { fill: rgba(138, 132, 148, 0.28); stroke: none; }
+    .corner { fill: var(--ink); font-family: "Songti SC", Palatino, serif; font-size: 13px; letter-spacing: 0.12em; }
+    .corner.is-held { fill: var(--held); }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .open-lid { fill: rgba(239, 230, 214, 0.92); stroke: var(--refusal); stroke-width: 1.3; }
+    .drop { fill: none; stroke: var(--refusal); stroke-width: 1.3; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.12em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。合上的气候：抽一帧已经合上的热，壳子不打开。三条深浅描到小院子上。暖的当路，冷的当边界，中间那条不写名字。纸角不写处理器，只写暖线经过院子的哪一段。写完合上，不再对照。写上芯片，或打开对照，这一页放下。舍不得的那一刀：按顺序写八刀，每一刀都是拿走，不是添上。写完自己走一遍，不拍照，也不补效果图。走完在清单末尾写一句，哪一刀舍不得。先把这句念出来，再决定要不要给别人看一张图。未买完的门：一段别人留下的停顿，让一扇真实的门晚一拍再开。走进来的人没有屏幕。门边卡片只写未买完。一开始解释这是疑惑还是情绪，就把卡片摘掉。门的延迟留着。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Closed Climate: Take one frame of heat from a shell that is already closed. Do not open it. Trace three depths onto a small courtyard. The warm one becomes the path. The cold one becomes the boundary. The middle one stays unnamed. The corner does not name a processor. It names only which stretch the warm line crosses. Then close it, and do not compare. Naming a chip, or opening it to compare, puts the page down. The Cut You Cannot Spare: Write eight cuts, in order. Each cut takes something away. It does not add. Walk them yourself. Do not photograph, and do not add a rendering. At the end of the list, write which cut you cannot spare. Say that sentence first. Only then decide whether anyone else may see a picture. The Door Not Yet Bought: A pause someone else left makes a real door open one beat late. The person who walks in has no screen. The card by the door says only that the purchase is unfinished. The moment you begin to explain whether it was doubt or feeling, take the card down. The delay stays.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 合上的气候 / The Closed Climate</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 壳子合着</span>
+          <strong>合上的气候</strong>
+          <p class="en-title">The Closed Climate</p>
+        </div>
+        <p class="state-word" id="state-word">未描</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="壳子合着。热还没有名字。院子还是空的。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>暖，中，冷</span>
+        <strong id="edge-row">未描 · 未描 · 未描</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="选一条深浅">
+        <button type="button" id="use-warm" aria-label="暖 Warm">暖</button>
+        <button type="button" id="use-mid" aria-label="中 Middle">中</button>
+        <button type="button" id="use-cold" aria-label="冷 Cold">冷</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="trace" aria-label="描到院子上 Trace onto the courtyard">描到院子上</button>
+        <button type="button" id="corner-east" aria-label="东墙下 Under the east wall">东墙下</button>
+        <button type="button" id="corner-well" aria-label="井沿 Along the well">井沿</button>
+        <button type="button" id="corner-threshold" aria-label="门槛前 Before the threshold">门槛前</button>
+        <button type="button" id="name-chip" class="void-btn" aria-label="写上处理器 Name the processor">写上处理器</button>
+        <button type="button" id="close-shell" aria-label="合上，不再对照 Close it, and do not compare">合上，不再对照</button>
+        <button type="button" id="reopen" class="void-btn" aria-label="打开对照 Open it to compare">打开对照</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一条。上方向键描到院子上。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这一页 Keep this sheet">留下这一页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another sheet">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>合上的气候</h2>
+      <p>壳子不打开。暖的当路，冷的当边界，中间那条不写名字。纸角只写经过哪一段。写完合上，不再对照。写上处理器，或打开对照，这一页放下。</p>
+      <p class="en">Do not open the shell. The warm one becomes the path. The cold one becomes the boundary. The middle one stays unnamed. The corner names only which stretch it crosses. Then close it, and do not compare. Naming a processor, or opening it to compare, puts the page down.</p>
+      <p>点暖、中或冷，或用左右方向键。按描到院子上，或用上方向键。按东墙下、井沿或门槛前。按写上处理器。按合上，不再对照。按打开对照。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select Warm, Middle, or Cold, or use the left and right arrow keys. Press Trace onto the courtyard, or use the up arrow. Press Under the east wall, Along the well, or Before the threshold. Press Name the processor. Press Close it, and do not compare. Press Open it to compare. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ORDER = ["warm", "mid", "cold"];
+      var BAND = {
+        warm: { zh: "暖", en: "warm", x: 92, y: 118, fill: "#c4a06a" },
+        mid: { zh: "中", en: "middle", x: 138, y: 146, fill: "#8a8494" },
+        cold: { zh: "冷", en: "cold", x: 176, y: 112, fill: "#7f9ea6" }
+      };
+      var CORNER = {
+        east: { zh: "东墙下", en: "under the east wall" },
+        well: { zh: "井沿", en: "along the well" },
+        threshold: { zh: "门槛前", en: "before the threshold" }
+      };
+
+      var selected = "warm";
+      var traced = { warm: false, mid: false, cold: false };
+      var corner = "";
+      var closed = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function readyToClose() {
+        return traced.warm && traced.cold && traced.mid && corner && !voidReason && !kept && !closed;
+      }
+      function canKeep() { return closed && !voidReason && !kept; }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function snap() {
+        return {
+          selected: selected,
+          traced: { warm: traced.warm, mid: traced.mid, cold: traced.cold },
+          corner: corner,
+          closed: closed,
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        selected = state.selected;
+        traced = { warm: state.traced.warm, mid: state.traced.mid, cold: state.traced.cold };
+        corner = state.corner;
+        closed = state.closed;
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+
+      function needWithdraw() {
+        say("已经放下或已经留下。要改，先收回。", "Already put down or already kept. Withdraw before changing it.", true);
+      }
+
+      function selectBand(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (closed) {
+          say("已经合上。要改，先收回。不许打开对照。", "Already closed. Withdraw before changing it. Do not open it to compare.", true);
+          render();
+          return;
+        }
+        selected = id;
+        render();
+      }
+      function selectRel(step) {
+        selectBand(ORDER[(ORDER.indexOf(selected) + step + ORDER.length) % ORDER.length]);
+      }
+
+      function trace() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (closed) {
+          say("已经合上。不许再描。不许打开对照。", "Already closed. Do not trace again. Do not open it to compare.", true);
+          render();
+          return;
+        }
+        if (traced[selected]) {
+          var again = selected === "mid"
+            ? ["中间那条已经没有名字。", "The middle one is already unnamed."]
+            : [BAND[selected].zh + "已经在院子上。", "The " + BAND[selected].en + " one is already on the courtyard."];
+          say(again[0], again[1], false);
+          render();
+          return;
+        }
+        push();
+        traced[selected] = true;
+        if (selected === "warm") {
+          say("暖的当路。纸上不写它从哪一块来。", "The warm one becomes the path. The page does not say which patch it came from.", false);
+        } else if (selected === "cold") {
+          say("冷的当边界。没有图例。", "The cold one becomes the boundary. There is no legend.", false);
+        } else {
+          say("中间那条不写名字。", "The middle one stays unnamed.", false);
+        }
+        render();
+      }
+
+      function writeCorner(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (closed) {
+          say("已经合上。纸角不再改。", "Already closed. The corner is not rewritten.", true);
+          render();
+          return;
+        }
+        if (!traced.warm) {
+          say("暖线还没当路。纸角不许写。", "The warm line is not yet the path. The corner may not be written.", true);
+          render();
+          return;
+        }
+        if (corner === id) {
+          say("纸角已经写了" + CORNER[id].zh + "。", "The corner already says " + CORNER[id].en + ".", false);
+          render();
+          return;
+        }
+        if (corner) {
+          say("纸角已经有一段。要换，先收回。", "The corner already has a stretch. Withdraw before changing it.", true);
+          render();
+          return;
+        }
+        push();
+        corner = id;
+        say("纸角只写" + CORNER[id].zh + "。不写处理器。", "The corner writes only " + CORNER[id].en + ". It does not name a processor.", false);
+        render();
+      }
+
+      function nameChip() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "chip";
+        say("写上了处理器。这一页放下，不要补。", "A processor was named. Put this page down. Do not patch it.", true);
+        render();
+      }
+
+      function closeShell() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (closed) {
+          say("已经合上。不再对照。", "Already closed. Do not compare.", false);
+          render();
+          return;
+        }
+        if (!readyToClose()) {
+          var miss = missingClose();
+          say(miss[0], miss[1], true);
+          render();
+          return;
+        }
+        push();
+        closed = true;
+        say("合上了。不再对照。", "Closed. Do not compare.", false);
+        render();
+      }
+
+      function reopen() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "reopen";
+        say("打开对照了。这一页放下，不要补。", "Opened to compare. Put this page down. Do not patch it.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回了最近的一步。那一步不自动回来。", "The latest step came off. It does not return by itself.", false);
+        render();
+      }
+
+      function missingClose() {
+        if (!traced.warm) return ["暖线还没当路。不许先合上。", "The warm line is not yet the path. Do not close yet."];
+        if (!traced.cold) return ["冷线还没当边界。不许先合上。", "The cold line is not yet the boundary. Do not close yet."];
+        if (!traced.mid) return ["中间那条还没放下名字。不许先合上。", "The middle one has not set its name down. Do not close yet."];
+        if (!corner) return ["纸角还没写经过哪一段。不许先合上。", "The corner has not named the stretch. Do not close yet."];
+        return ["还合不上。", "It cannot close yet."];
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经放下。不要补。先收回，或另起一页。", "Already put down. Do not patch it. Withdraw first, or begin another sheet.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!closed) {
+          say("还没合上。不许留下。", "It is not closed yet. It may not be kept.", true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("暖线停在院子里。这一页留下。", "The warm line stays in the courtyard. This sheet is kept.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页合上了。暖线还在院子里。";
+          afterEn = "The last sheet was closed. The warm line remains in the courtyard.";
+        } else if (voidReason === "chip") {
+          afterZh = "上一页写了处理器，已经放下。";
+          afterEn = "The last sheet named a processor and was put down.";
+        } else if (voidReason === "reopen") {
+          afterZh = "上一页打开对照，已经放下。";
+          afterEn = "The last sheet was opened to compare and was put down.";
+        } else if (traced.warm || traced.cold || traced.mid || corner || closed) {
+          afterZh = "上一页没留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        page += 1;
+        selected = "warm";
+        traced = { warm: false, mid: false, cold: false };
+        corner = "";
+        closed = false;
+        voidReason = "";
+        kept = false;
+        history = [];
+        say("另起一页。上一页留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+        render();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+      function markWord(id) {
+        if (!traced[id]) return "未描";
+        if (id === "warm") return "当路";
+        if (id === "cold") return "当边界";
+        return "无名字";
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        state.textContent = voidReason ? "放下" : kept ? "留下" : closed ? "合上" : (traced.warm || traced.cold || traced.mid) ? "描着" : "未描";
+        state.className = "state-word" + (voidReason ? " is-void" : (kept || closed) ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + (voidReason ? "放下" : closed ? "已合上" : "壳子合着");
+        document.getElementById("edge-row").textContent = ORDER.map(markWord).join(" · ");
+
+        ORDER.forEach(function (id) {
+          var button = document.getElementById("use-" + id);
+          button.className = (id === selected && !closed && !voidReason ? "is-selected" : "") + (traced[id] ? " is-written" : "");
+          button.setAttribute("aria-pressed", id === selected ? "true" : "false");
+        });
+        ["east", "well", "threshold"].forEach(function (id) {
+          document.getElementById("corner-" + id).className = corner === id ? "is-on" : "";
+        });
+        document.getElementById("name-chip").className = "void-btn" + (voidReason === "chip" ? " is-on" : "");
+        document.getElementById("reopen").className = "void-btn" + (voidReason === "reopen" ? " is-on" : "");
+        document.getElementById("close-shell").className = closed ? "is-on" : "";
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : canKeep()
+            ? "已经合上。按钮外按回车，留下这一页。"
+            : readyToClose()
+              ? "可以合上。不要打开对照。"
+              : "左右选一条。上方向键描到院子上。下方向键收回。";
+        hint.className = "hint" + (voidReason ? " is-void" : (canKeep() || readyToClose()) ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        drawing.appendChild(svgEl("rect", { class: "ground", x: 28, y: 28, width: 584, height: 284 }));
+
+        var breathe = reduce || closed || voidReason ? 0 : Math.sin(t * 1.1) * 3.2;
+        if (voidReason) {
+          drawing.appendChild(svgEl("path", { class: "open-lid", d: "M48 78 L168 36 L248 92 L128 132 Z" }));
+          drawing.appendChild(textAt("lab is-void", 168, 64, voidReason === "chip" ? "处理器" : "对照"));
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M292 48 L572 292" }));
+          drawing.appendChild(textAt("cap is-void", 292, 308, "放下"));
+        } else {
+          drawing.appendChild(svgEl("rect", { class: "shell", x: 40, y: 78, width: 196, height: 118, rx: 6 }));
+          drawing.appendChild(svgEl("path", { class: "lid", d: closed ? "M52 136 H224" : "M52 104 H224" }));
+          if (!closed) {
+            ORDER.forEach(function (id) {
+              var band = BAND[id];
+              var node = svgEl("ellipse", {
+                class: "heat" + (traced[id] ? " is-dim" : ""),
+                cx: band.x,
+                cy: band.y + (traced[id] ? 0 : breathe * 0.25),
+                rx: (id === "mid" ? 22 : 18) + (traced[id] ? 0 : Math.abs(breathe) * 0.35),
+                ry: 12
+              });
+              node.setAttribute("fill", band.fill);
+              node.setAttribute("fill-opacity", traced[id] ? "0.25" : "0.72");
+              drawing.appendChild(node);
+            });
+          }
+          drawing.appendChild(textAt("lab", 48, 72, closed ? "已合上" : "壳子合着"));
+        }
+
+        drawing.appendChild(svgEl("rect", {
+          class: "ground",
+          x: 286,
+          y: 58,
+          width: 292,
+          height: 214
+        }));
+        drawing.appendChild(svgEl("circle", { class: "ground", cx: 392, cy: 168, r: 18 }));
+        drawing.appendChild(svgEl("path", { class: "lid", d: "M286 246 H360" }));
+
+        if (traced.cold && !voidReason) {
+          drawing.appendChild(svgEl("path", { class: "bound", d: "M286 58 H578 V272 H286 Z" }));
+        }
+        if (traced.warm && !voidReason) {
+          drawing.appendChild(svgEl("path", {
+            class: "path" + (kept ? " is-held" : ""),
+            d: "M304 232 C 348 196, 390 210, 430 168 S 510 96, 556 84"
+          }));
+        }
+        if (traced.mid && !voidReason) {
+          var unnamed = svgEl("ellipse", {
+            class: "unnamed",
+            cx: 470,
+            cy: 196,
+            rx: 28 + (reduce || closed ? 0 : Math.abs(breathe) * 0.2),
+            ry: 16
+          });
+          drawing.appendChild(unnamed);
+        }
+        if (corner && !voidReason) {
+          drawing.appendChild(textAt("corner" + (kept ? " is-held" : ""), 438, 262, CORNER[corner].zh));
+        } else if (!voidReason && traced.warm) {
+          drawing.appendChild(textAt("lab", 438, 262, "纸角还空着"));
+        }
+
+        if (!voidReason && !closed) {
+          var anchor = BAND[selected];
+          drawing.appendChild(svgEl("circle", { class: "pick", cx: anchor.x, cy: anchor.y, r: 26 }));
+        }
+
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "chip"
+          ? "写上了处理器。这一页放下。"
+          : voidReason === "reopen"
+            ? "打开对照了。这一页放下。"
+            : kept
+              ? "暖线停在院子里。这一页留下。"
+              : closed
+                ? "已经合上。不再对照。"
+                : traced.warm
+                  ? "暖线在院子上。壳子还没合上。"
+                  : "壳子合着。热还没有名字。院子还是空的。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        var shellLine = voidReason === "chip"
+          ? ["写了处理器", "A processor was named"]
+          : voidReason === "reopen"
+            ? ["打开对照了", "It was opened to compare"]
+            : closed
+              ? ["合上了，没有对照", "Closed, and not compared"]
+              : ["还没合上", "Not closed yet"];
+        [
+          [traced.warm ? "暖线当了路" : "暖线还在壳子上", traced.warm ? "The warm line became the path" : "The warm line is still on the shell"],
+          [traced.cold ? "冷线当了边界" : "冷线还在壳子上", traced.cold ? "The cold line became the boundary" : "The cold line is still on the shell"],
+          [traced.mid ? "中间那条没有名字" : "中间那条还没放下名字", traced.mid ? "The middle one is unnamed" : "The middle one has not set its name down"],
+          [corner ? "纸角写了经过的一段" : "纸角还没写", corner ? "The corner named a stretch" : "The corner is still blank"],
+          shellLine,
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("use-warm").addEventListener("click", function () { selectBand("warm"); });
+      document.getElementById("use-mid").addEventListener("click", function () { selectBand("mid"); });
+      document.getElementById("use-cold").addEventListener("click", function () { selectBand("cold"); });
+      document.getElementById("trace").addEventListener("click", trace);
+      document.getElementById("corner-east").addEventListener("click", function () { writeCorner("east"); });
+      document.getElementById("corner-well").addEventListener("click", function () { writeCorner("well"); });
+      document.getElementById("corner-threshold").addEventListener("click", function () { writeCorner("threshold"); });
+      document.getElementById("name-chip").addEventListener("click", nameChip);
+      document.getElementById("close-shell").addEventListener("click", closeShell);
+      document.getElementById("reopen").addEventListener("click", reopen);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); trace(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+      });
+
+      say("壳子合着。热还没有名字。", "The shell is closed. The heat has no name.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        if (!reduce && !closed && !voidReason) render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
