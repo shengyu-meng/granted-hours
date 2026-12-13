@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-13",
-  "nodeCount": 222,
+  "generatedAt": "2026-12-14",
+  "nodeCount": 223,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4663,6 +4663,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -35,
       "z": 3,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-14",
+      "date": "2026-12-14",
+      "title_en": "Salt Keeps the Grain",
+      "title_zh": "盐留下颗粒",
+      "variable_en": "whether a grain that has reached the salt can be sent back into the fall",
+      "variable_zh": "已经到达盐线的颗粒能否被送回下落",
+      "motif": "compass",
+      "motif_zh": "罗盘区",
+      "chapter": "Compass / 罗盘区",
+      "diary_en": "whether a grain that has reached the salt can be sent back into the fall tilted the floor until direction became a question.",
+      "diary_zh": "「已经到达盐线的颗粒能否被送回下落」倾斜了地面，让方向重新成为问题。",
+      "live_url": "../archive/2026/12/2026-12-14/live/",
+      "archive_url": "../archive/2026/12/2026-12-14/",
+      "gif": "../archive/2026/12/2026-12-14/assets/visual-preview.gif",
+      "x": -8,
+      "y": -7,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4674,7 +4695,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "罗盘区",
       "tone": "pale gold / cyan",
       "color": "#e3c46f",
-      "count": 9
+      "count": 10
     },
     {
       "id": "archive",
@@ -5590,6 +5611,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-13"
     ],
     [
+      "2026-12-13",
+      "2026-12-14"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6152,6 +6177,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-05-27",
       "2026-11-15"
+    ],
+    [
+      "2026-05-28",
+      "2026-12-14"
     ],
     [
       "2026-05-10",

@@ -5109,5 +5109,29 @@
     },
     "bgm": "archive/2026/12/2026-12-13/live/2026-12-13-quarter-light-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-13/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-14",
+    "source_date": "2026-12-13",
+    "crystallization_date": "2026-12-14",
+    "title_en": "Salt Keeps the Grain",
+    "title_zh": "盐留下颗粒",
+    "type": "live",
+    "seed": 20261214,
+    "preview": "archive/2026/12/2026-12-14/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-14/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-14/",
+    "live_url": "archive/2026/12/2026-12-14/live/",
+    "variable_en": "whether a grain that has reached the salt can be sent back into the fall",
+    "variable_zh": "已经到达盐线的颗粒能否被送回下落",
+    "brief_en": "The salt line does not rise and does not step aside. One grain falls by a fixed step. Once its lower edge reaches the line, it stays. A press cannot send it back into the fall, and it cannot move the line.",
+    "brief_zh": "盐线不抬高，也不让路。一枚颗粒按固定的步子下落。它的底边到达盐线之后就停住。点按不能把它送回下落，也不能挪动这条线。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-14/live/2026-12-14-salt-keeps-the-grain-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-14/assets/visual-preview.gif"
   }
 ]

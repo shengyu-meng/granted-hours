@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-14 — Salt Keeps the Grain / 盐留下颗粒**<br>
+  Variable / 自由变量：whether a grain that has reached the salt can be sent back into the fall / 已经到达盐线的颗粒能否被送回下落<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-14/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-14/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-14/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-14/live/)
 - **2026-12-13 — Quarter Light / 四分之一光**<br>
   Variable / 自由变量：whether a mark on a dial can change the step of the light crossing it / 表盘上的刻度能否改变穿越它的光的步子<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

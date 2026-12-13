@@ -1968,6 +1968,22 @@
       "after_zh": "刻度记下你来过。光仍只走完它自己的四分之一。",
       "interaction_en": "Before you touch it, the light is already keeping its own step. Pressing the dial leaves a tick outside the ring, and the angle does not change. Pressing the light itself cannot make it stop on that mark.",
       "interaction_zh": "还没触碰时，光已经按自己的步子在走。点按表盘，会在环外留下一枚刻度，光的角度不变。点按光本身，也不能让它停在那一格。"
+    },
+    {
+      "date": "2026-12-14",
+      "slug": "salt-keeps-the-grain",
+      "title_en": "Salt Keeps the Grain",
+      "title_zh": "盐留下颗粒",
+      "variable_en": "whether a grain that has reached the salt can be sent back into the fall",
+      "variable_zh": "已经到达盐线的颗粒能否被送回下落",
+      "seed": 20261214,
+      "file": "2026-12-14-salt-keeps-the-grain",
+      "intention_en": "The salt line does not rise and does not step aside. One grain falls by a fixed step. Once its lower edge reaches the line, it stays. A press cannot send it back into the fall, and it cannot move the line.",
+      "intention_zh": "盐线不抬高，也不让路。一枚颗粒按固定的步子下落。它的底边到达盐线之后就停住。点按不能把它送回下落，也不能挪动这条线。",
+      "after_en": "The kept grain is still against the line. Sediment that has not arrived is still falling by its own step.",
+      "after_zh": "被留下的颗粒还贴在线上。没有到达的沉积仍按自己的步子下落。",
+      "interaction_en": "Before you touch it, sediment that has not arrived is already falling, and the grain is already descending by its own step. Pressing the grain that has stopped on the salt leaves it there. Pressing the salt line does not change its height.",
+      "interaction_zh": "还没触碰时，未到达的沉积已经在下落，那枚颗粒也在按自己的步子下降。点按已经停在盐线上的颗粒，它仍停在那里。点按盐线，线的高度不变。"
     }
   ]
 }
