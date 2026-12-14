@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --warm: #c4a06a;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .well { fill: none; stroke: #1a211f; stroke-width: 1.2; }
+    .wall { fill: none; stroke: #1a211f; stroke-width: 1.6; }
+    .threshold { fill: none; stroke: #1a211f; stroke-width: 1.4; }
+    .phrase { fill: none; stroke: var(--warm); stroke-width: 2.4; stroke-linecap: round; }
+    .phrase.is-held { stroke: var(--held); }
+    .follow { fill: none; stroke: var(--cyan); stroke-width: 2.1; stroke-linecap: round; }
+    .follow.is-held { stroke: var(--held); }
+    .mirror-line { fill: none; stroke: rgba(26, 33, 31, 0.35); stroke-width: 1; stroke-dasharray: 3 4; }
+    .tone { fill: none; stroke: var(--cyan); stroke-width: 1.3; }
+    .tone.is-named { stroke: var(--ink); stroke-width: 1.6; }
+    .tone.is-held { stroke: var(--held); }
+    .tone.is-faint { stroke: rgba(26, 33, 31, 0.22); }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .drop { fill: none; stroke: var(--refusal); stroke-width: 1.3; }
+    .slip { fill: rgba(239, 230, 214, 0.72); stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; }
+    .walker { fill: var(--ink); }
+    .walker.is-held { fill: var(--held); }
+    .lab, .cap, .slip-line {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.12em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .slip-line { font-size: 12px; fill: var(--ink); letter-spacing: 0.08em; }
+    .slip-line.is-empty { fill: rgba(26, 33, 31, 0.38); }
+    .slip-line.is-held { fill: var(--held); }
+    .slip-line.is-void { fill: var(--refusal); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。跟调许可：地只许跟你一句。先写下这一句有多长。跟完要换调，得先写下你没出过的那个音，名字要能指给别人听。换完不许回到你的调里救场。从头到尾只跟着，这间屋子是一面镜子。换了调，纸上没有那个没弹过的音，这一页不算数。一眼不许写：第一眼只许一句，而且这句要写明什么情况出现它就错了。解释留到第二天。第二天的长文要是跟这句打架，划掉长文，留那一眼。需要第二句才能认出第一句，这张卡作废。不打分，也不写成买卖。粗到不能零件：只许画到叫不出零件名。一转，一吸一吐，门口多站的那一下，都得还能用手比划。加了引出线，写了零件名，或者放大到能数齿，这页放下。陌生人能叫出零件，就不算留下。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. Permission to Follow: The site may follow only one phrase. First write how long it is. To change key after that, it must first write the tone you never played, named so someone else can be pointed toward it. After the change, it may not return to your key to rescue the room. If it only follows, the room is a mirror. If it changes key and the page has no unplayed tone, the sheet does not count. The Glance That May Not Be Written: The first glance may be one sentence, and that sentence must say what would make it wrong. Explanation waits until the next day. If the long text fights the sentence, strike the long text and keep the glance. If a second sentence is needed before the first can be recognized, the card is void. No score, and do not turn it into a trade. Too Coarse to Name a Part: Draw only coarsely enough that no part can be named. A turn, a breath in and out, and the extra moment in a doorway must still be imitable by hand. A leader line, a part name, or a close view that counts teeth puts the page down. If a stranger can name a part, it was not kept.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 跟调许可 / Permission to Follow</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 地还没跟</span>
+          <strong>跟调许可</strong>
+          <p class="en-title">Permission to Follow</p>
+        </div>
+        <p class="state-word" id="state-word">未跟</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="地还没跟。这一句还没写下。没弹过的音不响。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>长度，没弹过的音，不许回来</span>
+        <strong id="edge-row">未写 · 未写 · 未写</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="这一句有多长">
+        <button type="button" id="len-well" aria-label="到井边 As far as the well">到井边</button>
+        <button type="button" id="len-phrase" aria-label="一句 One phrase">一句</button>
+        <button type="button" id="len-threshold" aria-label="到门槛 To the threshold">到门槛</button>
+      </div>
+      <div class="layer-row" role="group" aria-label="没弹过的音">
+        <button type="button" id="tone-well" aria-label="井沿音 The tone along the well">井沿音</button>
+        <button type="button" id="tone-threshold" aria-label="门槛空音 The empty tone at the threshold">门槛空音</button>
+        <button type="button" id="tone-east" aria-label="东墙音 The tone under the east wall">东墙音</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="follow" aria-label="跟这一句 Follow this phrase">跟这一句</button>
+        <button type="button" id="write-tone" aria-label="写下没弹过的音 Write the unplayed tone">写下没弹过的音</button>
+        <button type="button" id="change-key" aria-label="换调 Change key">换调</button>
+        <button type="button" id="write-ban" aria-label="写下不许回来 Write that it may not return">写下不许回来</button>
+        <button type="button" id="only-follow" class="void-btn" aria-label="只跟着 Only follow">只跟着</button>
+        <button type="button" id="return-key" class="void-btn" aria-label="回到你的调 Return to your key">回到你的调</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选这一句有多长。上方向键跟这一句。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这一页 Keep this sheet">留下这一页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another sheet">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>跟调许可</h2>
+      <p>地只许跟你一句。跟完要换调，得先写下你没出过的那个音。换完不许回来。只跟着，这间屋子是一面镜子。没写下那个音就换了调，这一页不算数。那个音不响。</p>
+      <p class="en">The site may follow only one phrase. To change key, it must first write the tone you never played. After the change, it may not return. If it only follows, the room is a mirror. A change with no unplayed tone does not count. The tone is not sounded.</p>
+      <p>点到井边、一句或到门槛，或用左右方向键。按跟这一句，或用上方向键。跟完以后，左右改选井沿音、门槛空音或东墙音。按写下没弹过的音。按换调。按写下不许回来。按只跟着。按回到你的调。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。故意不发声。</p>
+      <p class="en">Select As far as the well, One phrase, or To the threshold, or use the left and right arrow keys. Press Follow this phrase, or use the up arrow. After the follow, left and right choose the unplayed tone. Press Write the unplayed tone. Press Change key. Press Write that it may not return. Press Only follow. Press Return to your key. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown. Deliberate silence.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var LENGTHS = ["well", "phrase", "threshold"];
+      var TONES = ["well", "threshold", "east"];
+      var LENGTH = {
+        well: { zh: "到井边", en: "as far as the well", d: "M78 240 C 100 210, 124 188, 150 184", end: [150, 184] },
+        phrase: { zh: "一句", en: "one phrase", d: "M78 240 C 140 220, 200 170, 286 148", end: [286, 148] },
+        threshold: { zh: "到门槛", en: "to the threshold", d: "M78 240 C 130 255, 190 272, 250 278", end: [250, 278] }
+      };
+      var TONE = {
+        well: { zh: "井沿音", en: "the tone along the well", x: 198, y: 122 },
+        threshold: { zh: "门槛空音", en: "the empty tone at the threshold", x: 372, y: 246 },
+        east: { zh: "东墙音", en: "the tone under the east wall", x: 548, y: 78 }
+      };
+
+      var lengthSelected = "phrase";
+      var toneSelected = "east";
+      var followed = false;
+      var named = false;
+      var changed = false;
+      var prohibition = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function canKeep() { return followed && named && changed && prohibition && !voidReason && !kept; }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function snap() {
+        return {
+          lengthSelected: lengthSelected,
+          toneSelected: toneSelected,
+          followed: followed,
+          named: named,
+          changed: changed,
+          prohibition: prohibition,
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        lengthSelected = state.lengthSelected;
+        toneSelected = state.toneSelected;
+        followed = state.followed;
+        named = state.named;
+        changed = state.changed;
+        prohibition = state.prohibition;
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+
+      function needWithdraw() {
+        say("已经放下或已经留下。要改，先收回。", "Already put down or already kept. Withdraw before changing it.", true);
+      }
+
+      function selectLength(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (followed) {
+          say("这一句已经写下。要换长度，先收回。", "The phrase is already written. Withdraw before changing its length.", true);
+          render();
+          return;
+        }
+        lengthSelected = id;
+        render();
+      }
+      function selectTone(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (named || changed) {
+          say("音已经写下。要换，先收回。", "The tone is already written. Withdraw before changing it.", true);
+          render();
+          return;
+        }
+        toneSelected = id;
+        if (!followed) {
+          say("可以先看着。这一句还没跟完，不许先写。", "You may look first. The phrase has not been followed. It may not be written yet.", false);
+        } else {
+          say("选了" + TONE[id].zh + "。还没写下。", "Selected " + TONE[id].en + ". It is not written yet.", false);
+        }
+        render();
+      }
+      function selectRel(step) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!followed) {
+          selectLength(LENGTHS[(LENGTHS.indexOf(lengthSelected) + step + LENGTHS.length) % LENGTHS.length]);
+          return;
+        }
+        if (!named) {
+          var next = TONES[(TONES.indexOf(toneSelected) + step + TONES.length) % TONES.length];
+          toneSelected = next;
+          say("选了" + TONE[next].zh + "。还没写下。", "Selected " + TONE[next].en + ". It is not written yet.", false);
+          render();
+          return;
+        }
+        say("音已经写下。要换，先收回。", "The tone is already written. Withdraw before changing it.", true);
+        render();
+      }
+
+      function follow() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (followed) {
+          say("只许跟一句。再按一次，不算第二句。", "It may follow only one phrase. Pressing again does not make a second phrase.", true);
+          render();
+          return;
+        }
+        push();
+        followed = true;
+        say("地跟了这一句。纸上写下" + LENGTH[lengthSelected].zh + "。只许这一句。", "The site followed this phrase. The page writes " + LENGTH[lengthSelected].en + ". Only this phrase.", false);
+        render();
+      }
+
+      function writeTone() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!followed) {
+          say("这一句还没跟完。不许先写那个音。", "The phrase has not been followed. The tone may not be written yet.", true);
+          render();
+          return;
+        }
+        if (named) {
+          say("已经写下了" + TONE[toneSelected].zh + "。", "Already wrote " + TONE[toneSelected].en + ".", false);
+          render();
+          return;
+        }
+        if (changed) {
+          say("已经换了调。不许再改那个音。", "The key has already changed. The tone may not be rewritten.", true);
+          render();
+          return;
+        }
+        push();
+        named = true;
+        say("写下了" + TONE[toneSelected].zh + "。名字能指给别人听。还没换调。", "Wrote " + TONE[toneSelected].en + ". The name can be pointed out. The key has not changed.", false);
+        render();
+      }
+
+      function changeKey() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!followed) {
+          say("还没跟这一句。不许先换调。", "The phrase has not been followed. Do not change key yet.", true);
+          render();
+          return;
+        }
+        if (changed) {
+          say("已经换了调。不许回来。", "The key has already changed. It may not return.", false);
+          render();
+          return;
+        }
+        if (!named) {
+          push();
+          voidReason = "unnamed";
+          say("换了调，纸上没有那个没弹过的音。这一页不算数。不要补。", "The key changed, and the page has no unplayed tone. This sheet does not count. Do not patch it.", true);
+          render();
+          return;
+        }
+        push();
+        changed = true;
+        say("换到" + TONE[toneSelected].zh + "上。不许回到你的调里救场。", "Changed onto " + TONE[toneSelected].en + ". It may not return to your key to rescue the room.", false);
+        render();
+      }
+
+      function writeBan() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!changed) {
+          say("还没换调。不许先写不许回来。", "The key has not changed. The refusal to return may not be written yet.", true);
+          render();
+          return;
+        }
+        if (prohibition) {
+          say("已经写下不许回来。", "The refusal to return is already written.", false);
+          render();
+          return;
+        }
+        push();
+        prohibition = true;
+        say("写下了不许回来。这一页可以留。", "Wrote that it may not return. This sheet may be kept.", false);
+        render();
+      }
+
+      function onlyFollow() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!followed) {
+          say("还没跟。镜子要等这一句跟完。", "It has not followed yet. The mirror waits until the phrase is followed.", true);
+          render();
+          return;
+        }
+        if (changed) {
+          say("已经换了调。不是镜子。不许回来救场。", "The key has already changed. It is not a mirror. Do not return to rescue the room.", true);
+          render();
+          return;
+        }
+        push();
+        voidReason = "mirror";
+        say("从头到尾只跟着。这间屋子是一面镜子。这一页放下。", "It only followed. The room is a mirror. Put this page down.", true);
+        render();
+      }
+
+      function returnKey() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!changed) {
+          say("还没换调。没有可回的救场。", "The key has not changed. There is no rescue to return to.", true);
+          render();
+          return;
+        }
+        push();
+        voidReason = "return";
+        say("回到你的调里救场了。这一页放下，不要补。", "It returned to your key to rescue the room. Put this page down. Do not patch it.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回了最近的一步。那一步不自动回来。", "The latest step came off. It does not return by itself.", false);
+        render();
+      }
+
+      function missingKeep() {
+        if (!followed) return ["还没跟这一句。不许留下。", "The phrase has not been followed. It may not be kept."];
+        if (!named) return ["没弹过的音还没写下。不许留下。", "The unplayed tone has not been written. It may not be kept."];
+        if (!changed) return ["还没换调。不许留下。", "The key has not changed. It may not be kept."];
+        if (!prohibition) return ["还没写下不许回来。不许留下。", "The refusal to return has not been written. It may not be kept."];
+        return ["还留不下。", "It cannot be kept yet."];
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经放下。不要补。先收回，或另起一页。", "Already put down. Do not patch it. Withdraw first, or begin another sheet.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!canKeep()) {
+          var miss = missingKeep();
+          say(miss[0], miss[1], true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("地停在没弹过的音上，没有回来。这一页留下。", "The site stays on the unplayed tone and does not return. This sheet is kept.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页停在没弹过的音上，没有回来。";
+          afterEn = "The last sheet stayed on the unplayed tone and did not return.";
+        } else if (voidReason === "mirror") {
+          afterZh = "上一页只跟着，已经放下。";
+          afterEn = "The last sheet only followed and was put down.";
+        } else if (voidReason === "unnamed") {
+          afterZh = "上一页没写下那个音就换了调，已经放下。";
+          afterEn = "The last sheet changed key without the tone and was put down.";
+        } else if (voidReason === "return") {
+          afterZh = "上一页回来救场，已经放下。";
+          afterEn = "The last sheet returned to rescue the room and was put down.";
+        } else if (followed || named || changed || prohibition) {
+          afterZh = "上一页没留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        page += 1;
+        lengthSelected = "phrase";
+        toneSelected = "east";
+        followed = false;
+        named = false;
+        changed = false;
+        prohibition = false;
+        voidReason = "";
+        kept = false;
+        history = [];
+        say("另起一页。上一页留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+        render();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        var stateWord = voidReason ? "放下" : kept ? "留下" : prohibition ? "不许回" : changed ? "换了" : named ? "写下" : followed ? "跟着" : "未跟";
+        state.textContent = stateWord;
+        state.className = "state-word" + (voidReason ? " is-void" : (kept || prohibition) ? " is-held" : "");
+        var pageWord = voidReason ? "放下" : kept ? "留下" : changed ? "已换调" : followed ? "跟着" : "地还没跟";
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + pageWord;
+        document.getElementById("edge-row").textContent = [
+          followed ? LENGTH[lengthSelected].zh : "未写",
+          named ? TONE[toneSelected].zh : "未写",
+          prohibition ? "不许回来" : "未写"
+        ].join(" · ");
+
+        LENGTHS.forEach(function (id) {
+          var button = document.getElementById("len-" + id);
+          var selected = id === lengthSelected && !followed && !locked();
+          var written = followed && id === lengthSelected;
+          button.className = (selected ? "is-selected" : "") + (written ? " is-written" : "");
+          button.setAttribute("aria-pressed", id === lengthSelected ? "true" : "false");
+        });
+        TONES.forEach(function (id) {
+          var button = document.getElementById("tone-" + id);
+          var selected = id === toneSelected && followed && !named && !locked();
+          var written = named && id === toneSelected;
+          button.className = (selected ? "is-selected" : "") + (written ? " is-written" : "");
+          button.setAttribute("aria-pressed", id === toneSelected ? "true" : "false");
+        });
+        document.getElementById("follow").className = followed && !changed && !voidReason ? "is-on" : "";
+        document.getElementById("write-tone").className = named && !voidReason ? "is-on" : "";
+        document.getElementById("change-key").className = changed && !voidReason ? "is-on" : "";
+        document.getElementById("write-ban").className = prohibition ? "is-on" : "";
+        document.getElementById("only-follow").className = "void-btn" + (voidReason === "mirror" ? " is-on" : "");
+        document.getElementById("return-key").className = "void-btn" + (voidReason === "return" ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : canKeep()
+            ? "已经写下不许回来。按钮外按回车，留下这一页。"
+            : changed
+              ? "已经换了调。写下不许回来。不许回到你的调。"
+              : named
+                ? "音已经写下。可以换调。不许没写就换。"
+                : followed
+                  ? "左右选那个没弹过的音。先写下，再换调。"
+                  : "左右选这一句有多长。上方向键跟这一句。下方向键收回。";
+        hint.className = "hint" + (voidReason ? " is-void" : (canKeep() || (changed && !prohibition)) ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        drawing.appendChild(svgEl("rect", { class: "ground", x: 36, y: 28, width: 568, height: 268, rx: 2 }));
+        drawing.appendChild(svgEl("circle", { class: "well", cx: 150, cy: 168, r: 16 }));
+        drawing.appendChild(svgEl("path", { class: "threshold", d: "M236 278 H318" }));
+        drawing.appendChild(svgEl("path", { class: "wall", d: "M588 40 V284" }));
+        drawing.appendChild(textAt("lab", 132, 154, "井"));
+        drawing.appendChild(textAt("lab", 248, 270, "门槛"));
+        drawing.appendChild(textAt("lab", 548, 58, "东墙"));
+
+        var breathe = reduce || voidReason || kept ? 0 : Math.sin(t * 1.2) * 4;
+        var phrase = LENGTH[lengthSelected];
+        var tone = TONE[toneSelected];
+        var held = kept ? " is-held" : "";
+
+        if (followed || voidReason) {
+          drawing.appendChild(svgEl("path", { class: "phrase" + held, d: phrase.d }));
+          drawing.appendChild(svgEl("circle", { class: "walker" + held, cx: 78, cy: 240, r: 3.2 }));
+        } else {
+          drawing.appendChild(svgEl("circle", {
+            class: "pick",
+            cx: 78,
+            cy: 240 + breathe * 0.15,
+            r: 7
+          }));
+        }
+
+        if (voidReason === "mirror") {
+          drawing.appendChild(svgEl("path", { class: "follow", d: phrase.d, transform: "translate(16 -14)" }));
+          drawing.appendChild(svgEl("path", { class: "mirror-line", d: "M320 48 V276" }));
+          drawing.appendChild(textAt("cap is-void", 336, 86, "镜子"));
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M420 48 L592 292" }));
+          drawing.appendChild(textAt("cap is-void", 430, 312, "放下"));
+        } else if (voidReason === "unnamed") {
+          drawing.appendChild(svgEl("path", {
+            class: "follow",
+            d: "M" + phrase.end[0] + " " + phrase.end[1] + " Q 430 70, 548 64"
+          }));
+          drawing.appendChild(textAt("cap is-void", 430, 86, "没写下"));
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M420 48 L592 292" }));
+          drawing.appendChild(textAt("cap is-void", 430, 312, "不算数"));
+        } else if (voidReason === "return") {
+          var back = "M" + tone.x + " " + tone.y + " Q 420 90, " + phrase.end[0] + " " + phrase.end[1];
+          drawing.appendChild(svgEl("path", { class: "follow", d: back }));
+          drawing.appendChild(textAt("cap is-void", 400, 86, "救场"));
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M420 48 L592 292" }));
+          drawing.appendChild(textAt("cap is-void", 430, 312, "放下"));
+        } else {
+          TONES.forEach(function (id) {
+            var mark = TONE[id];
+            var show = !named || id === toneSelected;
+            if (!show) return;
+            var ring = svgEl("circle", {
+              class: "tone" + (named && id === toneSelected ? " is-named" + held : followed ? "" : " is-faint"),
+              cx: mark.x,
+              cy: mark.y,
+              r: named && id === toneSelected ? 13 + Math.abs(breathe) * 0.35 : 10
+            });
+            drawing.appendChild(ring);
+            if (!named && followed && id === toneSelected) {
+              drawing.appendChild(svgEl("circle", { class: "pick", cx: mark.x, cy: mark.y, r: 18 }));
+            }
+          });
+          if (followed && !changed) {
+            drawing.appendChild(svgEl("path", {
+              class: "follow",
+              d: phrase.d,
+              transform: "translate(" + (8 + breathe * 0.35) + " " + (-10 + breathe * 0.2) + ")"
+            }));
+          }
+          if (changed) {
+            drawing.appendChild(svgEl("path", {
+              class: "follow" + held,
+              d: "M" + phrase.end[0] + " " + phrase.end[1] + " Q " + ((phrase.end[0] + tone.x) / 2) + " " + (Math.min(phrase.end[1], tone.y) - 36) + ", " + tone.x + " " + tone.y
+            }));
+          }
+        }
+
+        if (!voidReason) {
+          drawing.appendChild(svgEl("rect", { class: "slip", x: 392, y: 214, width: 188, height: 68 }));
+          var slipClass = "slip-line" + (kept ? " is-held" : "");
+          drawing.appendChild(textAt(followed ? slipClass : "slip-line is-empty", 404, 234, followed ? phrase.zh : "长度还空着"));
+          drawing.appendChild(textAt(named ? slipClass : "slip-line is-empty", 404, 252, named ? tone.zh : "音还没写下"));
+          drawing.appendChild(textAt(prohibition ? slipClass : "slip-line is-empty", 404, 270, prohibition ? "不许回来" : "还没写不许回来"));
+        }
+
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "mirror"
+          ? "从头到尾只跟着。这间屋子是一面镜子。这一页放下。"
+          : voidReason === "unnamed"
+            ? "换了调，纸上没有那个没弹过的音。这一页不算数。"
+            : voidReason === "return"
+              ? "回到你的调里救场了。这一页放下。"
+              : kept
+                ? "地停在没弹过的音上，没有回来。这一页留下。"
+                : changed
+                  ? "已经换调。那个音还是不响。"
+                  : followed
+                    ? "地跟了这一句。没弹过的音还没写下。"
+                    : "地还没跟。这一句还没写下。没弹过的音不响。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        var returnLine = voidReason === "return"
+          ? ["回来救场了", "It came back to rescue the room"]
+          : changed
+            ? ["没有回来", "It did not return"]
+            : ["还没到换调之后", "Not yet past the change"];
+        var mirrorLine = voidReason === "mirror"
+          ? ["这间屋子是镜子", "The room is a mirror"]
+          : ["不是镜子", "It is not a mirror"];
+        [
+          [followed ? "这一句写下了" + LENGTH[lengthSelected].zh : "这一句还没写长度", followed ? "The phrase length is " + LENGTH[lengthSelected].en : "The phrase length is not written"],
+          [followed ? "地跟了这一句" : "地还没跟", followed ? "The site followed this one phrase" : "The site has not followed"],
+          [named ? "没弹过的音写下了" : "没弹过的音还没写下", named ? "The unplayed tone was written" : "The unplayed tone is not written"],
+          [changed ? "换了调" : "还在你的调上", changed ? "The key changed" : "It is still on your key"],
+          [prohibition ? "不许回来写下了" : "还没写不许回来", prohibition ? "The refusal to return was written" : "The refusal to return is not written"],
+          returnLine,
+          mirrorLine,
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("len-well").addEventListener("click", function () { selectLength("well"); });
+      document.getElementById("len-phrase").addEventListener("click", function () { selectLength("phrase"); });
+      document.getElementById("len-threshold").addEventListener("click", function () { selectLength("threshold"); });
+      document.getElementById("tone-well").addEventListener("click", function () { selectTone("well"); });
+      document.getElementById("tone-threshold").addEventListener("click", function () { selectTone("threshold"); });
+      document.getElementById("tone-east").addEventListener("click", function () { selectTone("east"); });
+      document.getElementById("follow").addEventListener("click", follow);
+      document.getElementById("write-tone").addEventListener("click", writeTone);
+      document.getElementById("change-key").addEventListener("click", changeKey);
+      document.getElementById("write-ban").addEventListener("click", writeBan);
+      document.getElementById("only-follow").addEventListener("click", onlyFollow);
+      document.getElementById("return-key").addEventListener("click", returnKey);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); follow(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+      });
+
+      say("地还没跟。这一句还没写下。", "The site has not followed. The phrase is not written yet.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        if (!reduce && !voidReason && !kept) render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
