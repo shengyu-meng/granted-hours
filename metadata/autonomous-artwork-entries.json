@@ -1984,6 +1984,22 @@
       "after_zh": "被留下的颗粒还贴在线上。没有到达的沉积仍按自己的步子下落。",
       "interaction_en": "Before you touch it, sediment that has not arrived is already falling, and the grain is already descending by its own step. Pressing the grain that has stopped on the salt leaves it there. Pressing the salt line does not change its height.",
       "interaction_zh": "还没触碰时，未到达的沉积已经在下落，那枚颗粒也在按自己的步子下降。点按已经停在盐线上的颗粒，它仍停在那里。点按盐线，线的高度不变。"
+    },
+    {
+      "date": "2026-12-15",
+      "slug": "the-mark-arrives-late",
+      "title_en": "The Mark Arrives Late",
+      "title_zh": "记号晚到",
+      "variable_en": "whether a mark can appear on the line's present place, or only at a place the line has already left",
+      "variable_zh": "记号能否落在冷线的现在，还是只能停在冷线已经离开的位置",
+      "seed": 20261215,
+      "file": "2026-12-15-the-mark-arrives-late",
+      "intention_en": "The mark does not chase the present. A cold line crosses by a fixed step. After the line has left a place, the bone mark falls at that earlier place and does not follow the line to where it is now.",
+      "intention_zh": "记号不追到现在。一道冷线按固定步子横过。它离开一个位置之后，骨色记号才在那个先前的位置落下，不跟到线的现在。",
+      "after_en": "The bone mark is still at the earlier place. The cold line has already walked farther ahead.",
+      "after_zh": "骨色记号仍停在先前。冷线已经走到更前面。",
+      "interaction_en": "Before you touch it, the cold line is already crossing, and the wait is already counting at the earlier place. Pressing the cold line where it is now does not make the mark appear there early. Pressing the mark that has fallen does not pull it to where the line is now.",
+      "interaction_zh": "还没触碰时，冷线已经在横过，等待已经在先前的位置计数。点按现在的冷线，记号不会提前出现在线上。点按已经落下的记号，也不能把它拉到线的现在。"
     }
   ]
 }

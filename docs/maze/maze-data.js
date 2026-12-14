@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-14",
-  "nodeCount": 223,
+  "generatedAt": "2026-12-15",
+  "nodeCount": 224,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4684,6 +4684,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -7,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-15",
+      "date": "2026-12-15",
+      "title_en": "The Mark Arrives Late",
+      "title_zh": "记号晚到",
+      "variable_en": "whether a mark can appear on the line's present place, or only at a place the line has already left",
+      "variable_zh": "记号能否落在冷线的现在，还是只能停在冷线已经离开的位置",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a mark can appear on the line's present place, or only at a place the line has already left entered the archive as a clue rather than a label.",
+      "diary_zh": "「记号能否落在冷线的现在，还是只能停在冷线已经离开的位置」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-15/live/",
+      "archive_url": "../archive/2026/12/2026-12-15/",
+      "gif": "../archive/2026/12/2026-12-15/assets/visual-preview.gif",
+      "x": 38,
+      "y": -33,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4704,7 +4725,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 136
+      "count": 137
     },
     {
       "id": "maintenance",
@@ -5615,6 +5636,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-14"
     ],
     [
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6149,6 +6174,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-09",
       "2026-12-13"
+    ],
+    [
+      "2026-12-10",
+      "2026-12-15"
     ],
     [
       "2026-05-07",

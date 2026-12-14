@@ -5133,5 +5133,29 @@
     },
     "bgm": "archive/2026/12/2026-12-14/live/2026-12-14-salt-keeps-the-grain-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-14/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-15",
+    "source_date": "2026-12-14",
+    "crystallization_date": "2026-12-15",
+    "title_en": "The Mark Arrives Late",
+    "title_zh": "记号晚到",
+    "type": "live",
+    "seed": 20261215,
+    "preview": "archive/2026/12/2026-12-15/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-15/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-15/",
+    "live_url": "archive/2026/12/2026-12-15/live/",
+    "variable_en": "whether a mark can appear on the line's present place, or only at a place the line has already left",
+    "variable_zh": "记号能否落在冷线的现在，还是只能停在冷线已经离开的位置",
+    "brief_en": "The mark does not chase the present. A cold line crosses by a fixed step. After the line has left a place, the bone mark falls at that earlier place and does not follow the line to where it is now.",
+    "brief_zh": "记号不追到现在。一道冷线按固定步子横过。它离开一个位置之后，骨色记号才在那个先前的位置落下，不跟到线的现在。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-15/live/2026-12-15-the-mark-arrives-late-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-15/assets/visual-preview.gif"
   }
 ]
