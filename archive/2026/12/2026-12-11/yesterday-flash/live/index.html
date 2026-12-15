@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --warm: #c4a06a;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .wall { fill: none; stroke: #1a211f; stroke-width: 1.6; }
+    .brick { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; }
+    .brick.is-redraw { stroke: var(--warm); stroke-width: 1.5; }
+    .brick.is-held { stroke: var(--held); }
+    .brick.is-void { stroke: var(--refusal); }
+    .tree { fill: none; stroke: #1a211f; stroke-width: 1.5; }
+    .tree.is-named { stroke: var(--held); stroke-width: 1.8; }
+    .tree.is-collateral { stroke: var(--warm); }
+    .sill { fill: none; stroke: #1a211f; stroke-width: 1.4; }
+    .sill.is-named { stroke: var(--held); }
+    .sill.is-collateral { stroke: var(--warm); }
+    .ash { fill: rgba(26, 33, 31, 0.45); }
+    .ash.is-named { fill: rgba(109, 84, 36, 0.35); }
+    .ash.is-collateral { fill: var(--warm); }
+    .drain { fill: none; stroke: #1a211f; stroke-width: 1.5; stroke-linecap: round; }
+    .drain.is-named { stroke: var(--held); }
+    .drain.is-collateral { stroke: var(--warm); }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .ring { fill: none; stroke: var(--refusal); stroke-width: 1.4; }
+    .ring.is-held { stroke: var(--held); }
+    .back { fill: rgba(239, 230, 214, 0.78); stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; }
+    .ghost { fill: none; stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; }
+    .drop { fill: none; stroke: var(--refusal); stroke-width: 1.3; }
+    .patch { fill: rgba(141, 92, 86, 0.16); stroke: var(--refusal); stroke-width: 1.2; }
+    .lab, .cap, .slip-line {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.12em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .slip-line { font-size: 12px; fill: var(--ink); letter-spacing: 0.08em; }
+    .slip-line.is-empty { fill: rgba(26, 33, 31, 0.38); }
+    .slip-line.is-held { fill: var(--held); }
+    .slip-line.is-void { fill: var(--refusal); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-circled {
+      border-color: var(--refusal);
+      color: var(--refusal);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。没被点名的墙：这一轮只写下真正点了名的那一处。没点名却被连坐改掉的纹理，用红笔圈上。背面留白，只写「未看见」。留白不是待补的洞。正面可以提议，没被看见的那一面不许替你去过。没等过的冬天：季节若只是装进去的幕布，地上什么都不必等。每个季节只许登场一次，而且必须点名一件在这块地上不得不等待的东西。填不满的季节不要让它出现。装进去的天气可以很好看，等出来的天气才会留下代价。后手读数：盼头写在上半张，写完就扣上。读数的时候不许再看。外人只看盼头就能猜中读数，这轮还没开始。它卡住的是读数来讨好盼头，不是再打一次分。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Unnamed Wall: Write only the one thing this round actually named. Circle in red the textures redrawn without being named. Leave the back blank, and write only unseen. The blank is not a hole to patch. The front may propose. The side nobody saw may not be visited for you. The Winter That Did Not Wait: A season that is only installed is a curtain. Nothing on the ground had to wait. Each season may appear once, and must name one thing on this site that had to wait. A season that cannot be filled should not appear. Installed weather can look right. Weather that had to wait is what leaves a cost. The Sealed Reading: The hoped-for sentence is written on the upper half, then covered. The reading may not look at it. If an outsider can guess the reading from the hope alone, this round has not begun. What it stops is a reading that flatters the hope, not another score.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 没被点名的墙 / The Unnamed Wall</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没点名</span>
+          <strong>没被点名的墙</strong>
+          <p class="en-title">The Unnamed Wall</p>
+        </div>
+        <p class="state-word" id="state-word">未点</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没点名。背面还想自己长出砖缝。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>点名，连坐，未看见</span>
+        <strong id="edge-row">未写 · 未圈 · 未写</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="这一轮点了名的那一处">
+        <button type="button" id="pick-tree" aria-label="树往左 Move the tree left">树往左</button>
+        <button type="button" id="pick-sill" aria-label="窗台那层灰 The ash on the sill">窗台那层灰</button>
+        <button type="button" id="pick-drain" aria-label="排水沟 The drain">排水沟</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="name-one" aria-label="点名这一处 Name this one">点名这一处</button>
+        <button type="button" id="circle-one" aria-label="圈出连坐 Circle the collateral">圈出连坐</button>
+        <button type="button" id="write-unseen" aria-label="写下未看见 Write unseen">写下未看见</button>
+        <button type="button" id="testify" class="void-btn" aria-label="替背面作证 Testify for the back">替背面作证</button>
+        <button type="button" id="patch-blank" class="void-btn" aria-label="把留白补上 Patch the blank">把留白补上</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选这一轮真正点了名的那一处。上方向键点名。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这一页 Keep this sheet">留下这一页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another sheet">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>没被点名的墙</h2>
+      <p>只许点一处。没点名的纹理会被连坐改掉，用红笔圈上。背面想自己把砖缝画齐。留白，只写未看见。留白不是待补的洞。替背面画完整，或把留白补上，这一页放下。故意不发声。</p>
+      <p class="en">Only one thing may be named. Textures that were not named get redrawn and must be circled in red. The back wants to finish its own brick joints. Leave it blank, and write only unseen. The blank is not a hole. Drawing the back complete, or patching the blank, puts the page down. Deliberate silence.</p>
+      <p>点树往左、窗台那层灰或排水沟，或用左右方向键。按点名这一处，或用上方向键。点完以后，左右改选连坐，再按圈出连坐，或再按上方向键。按写下未看见。按替背面作证。按把留白补上。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。</p>
+      <p class="en">Select Move the tree left, The ash on the sill, or The drain, or use the left and right arrow keys. Press Name this one, or use the up arrow. After that, left and right choose the collateral, then press Circle the collateral, or press the up arrow again. Press Write unseen. Press Testify for the back. Press Patch the blank. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var THINGS = ["tree", "sill", "drain"];
+      var THING = {
+        tree: { zh: "树往左", en: "the tree moved left" },
+        sill: { zh: "窗台那层灰", en: "the ash on the sill" },
+        drain: { zh: "排水沟", en: "the drain" }
+      };
+
+      var selected = "tree";
+      var named = "";
+      var collateralPick = "";
+      var circled = {};
+      var unseen = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function collateral() {
+        return THINGS.filter(function (id) { return id !== named; });
+      }
+      function bothCircled() {
+        var rest = collateral();
+        return Boolean(named) && rest.length === 2 && rest.every(function (id) { return circled[id]; });
+      }
+      function canKeep() { return Boolean(named) && bothCircled() && unseen && !voidReason && !kept; }
+      function circleCount() {
+        return collateral().filter(function (id) { return circled[id]; }).length;
+      }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function snap() {
+        return {
+          selected: selected,
+          named: named,
+          collateralPick: collateralPick,
+          circled: { tree: !!circled.tree, sill: !!circled.sill, drain: !!circled.drain },
+          unseen: unseen,
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        selected = state.selected;
+        named = state.named;
+        collateralPick = state.collateralPick;
+        circled = {
+          tree: !!state.circled.tree,
+          sill: !!state.circled.sill,
+          drain: !!state.circled.drain
+        };
+        unseen = state.unseen;
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+
+      function needWithdraw() {
+        say("已经放下或已经留下。要改，先收回。", "Already put down or already kept. Withdraw before changing it.", true);
+      }
+
+      function ensureCollateralPick() {
+        var rest = collateral();
+        if (!rest.length) {
+          collateralPick = "";
+          return;
+        }
+        if (rest.indexOf(collateralPick) === -1 || circled[collateralPick]) {
+          var open = rest.filter(function (id) { return !circled[id]; });
+          collateralPick = (open[0] || rest[0]);
+        }
+      }
+
+      function selectThing(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!named) {
+          selected = id;
+          say("选了" + THING[id].zh + "。还没点名。", "Selected " + THING[id].en + ". It is not named yet.", false);
+          render();
+          return;
+        }
+        if (id === named) {
+          say("只许点一处。再按一次，不算第二处。", "Only one thing may be named. Pressing again does not make a second naming.", true);
+          render();
+          return;
+        }
+        collateralPick = id;
+        say(circled[id] ? "这一处已经圈上。" : "选了连坐的" + THING[id].zh + "。还没圈上。", circled[id] ? "This one is already circled." : "Selected the collateral " + THING[id].en + ". It is not circled yet.", false);
+        render();
+      }
+
+      function selectRel(step) {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!named) {
+          selected = THINGS[(THINGS.indexOf(selected) + step + THINGS.length) % THINGS.length];
+          say("选了" + THING[selected].zh + "。还没点名。", "Selected " + THING[selected].en + ". It is not named yet.", false);
+          render();
+          return;
+        }
+        var rest = collateral();
+        if (!rest.length) { render(); return; }
+        var index = rest.indexOf(collateralPick);
+        if (index < 0) index = 0;
+        collateralPick = rest[(index + step + rest.length) % rest.length];
+        say("选了连坐的" + THING[collateralPick].zh + "。", "Selected the collateral " + THING[collateralPick].en + ".", false);
+        render();
+      }
+
+      function nameOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (named) {
+          say("只许点一处。再按一次，不算第二处。", "Only one thing may be named. Pressing again does not make a second naming.", true);
+          render();
+          return;
+        }
+        push();
+        named = selected;
+        circled = {};
+        ensureCollateralPick();
+        say("写下了" + THING[named].zh + "。只许这一处。没点名的纹理跟着被改了。", "Wrote " + THING[named].en + ". Only this one. The unnamed textures were redrawn with it.", false);
+        render();
+      }
+
+      function circleOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!named) {
+          say("还没点名。没有连坐可圈。", "Nothing has been named. There is no collateral to circle.", true);
+          render();
+          return;
+        }
+        if (bothCircled()) {
+          say("两处都圈上了。写下未看见。不许替背面作证。", "Both are circled. Write unseen. Do not testify for the back.", false);
+          render();
+          return;
+        }
+        ensureCollateralPick();
+        if (circled[collateralPick]) {
+          say("这一处已经圈上。左右换一处。", "This one is already circled. Left and right choose the other.", true);
+          render();
+          return;
+        }
+        push();
+        circled[collateralPick] = true;
+        var done = bothCircled();
+        say(done ? "连坐都圈上了。背面还没写下。不许先替它去过。" : "圈上了" + THING[collateralPick].zh + "。还有一处没圈。", done ? "The collateral is circled. The back is not written. Do not visit it for yourself." : "Circled " + THING[collateralPick].en + ". One remains.", false);
+        ensureCollateralPick();
+        render();
+      }
+
+      function writeUnseen() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!bothCircled()) {
+          say("两处都圈上之前，不许先写背面。", "Until both are circled, the back may not be written.", true);
+          render();
+          return;
+        }
+        if (unseen) {
+          say("已经写下未看见。背面留白。", "Unseen is already written. The back stays blank.", false);
+          render();
+          return;
+        }
+        push();
+        unseen = true;
+        say("背面留白，只写未看见。留白不是待补的洞。", "The back stays blank, and only unseen is written. The blank is not a hole.", false);
+        render();
+      }
+
+      function testify() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "testified";
+        say("背面被画完整，像有人去量过。这一页放下。不要补。", "The back is drawn complete, as if someone had measured it. This page is put down. Do not patch it.", true);
+        render();
+      }
+
+      function patchBlank() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!unseen) {
+          say("还没写下未看见。没有可补的留白。", "Unseen has not been written. There is no blank to patch.", true);
+          render();
+          return;
+        }
+        push();
+        voidReason = "patched";
+        say("留白不是待补的洞。补上了，这一页放下。不要再补。", "The blank is not a hole. It was patched, and this page is put down. Do not patch it again.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.", false);
+        render();
+      }
+
+      function missingKeep() {
+        if (!named) return ["还没点名。这一页留不下。", "Nothing has been named. This sheet cannot be kept."];
+        if (!bothCircled()) return ["连坐还没圈完。这一页留不下。", "The collateral is not fully circled. This sheet cannot be kept."];
+        if (!unseen) return ["背面还没写下未看见。这一页留不下。", "Unseen has not been written on the back. This sheet cannot be kept."];
+        return ["这一页留不下。", "This sheet cannot be kept."];
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经放下。不要补。要改，先收回。", "Already put down. Do not patch it. Withdraw before changing it.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!canKeep()) {
+          var miss = missingKeep();
+          say(miss[0], miss[1], true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("背面留白还在。这一页留下。", "The blank on the back is still there. This sheet is kept.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页背面留白还在，已经留下。";
+          afterEn = "The last sheet kept the blank on the back.";
+        } else if (voidReason === "testified") {
+          afterZh = "上一页替背面作证，已经放下。";
+          afterEn = "The last sheet testified for the back and was put down.";
+        } else if (voidReason === "patched") {
+          afterZh = "上一页把留白补上，已经放下。";
+          afterEn = "The last sheet patched the blank and was put down.";
+        } else if (named || unseen || circleCount()) {
+          afterZh = "上一页没留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        page += 1;
+        selected = "tree";
+        named = "";
+        collateralPick = "";
+        circled = {};
+        unseen = false;
+        voidReason = "";
+        kept = false;
+        history = [];
+        say("另起一页。上一页留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+        render();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function drawFront(drawing, breathe) {
+        drawing.appendChild(svgEl("rect", { class: "ground", x: 28, y: 28, width: 360, height: 284, rx: 2 }));
+        drawing.appendChild(textAt("lab", 40, 48, "正面"));
+        var brickClass = "brick" + (named ? " is-redraw" : "") + (kept ? " is-held" : "") + (voidReason ? " is-void" : "");
+        var wallX = 332;
+        for (var i = 0; i < 7; i += 1) {
+          var y = 78 + i * 26;
+          var shift = named ? 8 : 0;
+          drawing.appendChild(svgEl("path", {
+            class: brickClass,
+            d: "M" + (wallX + shift) + " " + y + " H" + (wallX + 40 + shift)
+          }));
+        }
+        drawing.appendChild(svgEl("path", { class: "wall", d: "M" + wallX + " 64 V292" }));
+        drawing.appendChild(textAt("lab" + (voidReason ? " is-void" : kept ? " is-held" : ""), wallX - 8, 70, "墙"));
+        if (named && bothCircled() && !voidReason) {
+          drawing.appendChild(svgEl("ellipse", {
+            class: "ring" + (kept ? " is-held" : ""),
+            cx: wallX + 22,
+            cy: 186,
+            rx: 28,
+            ry: 108
+          }));
+        }
+
+        var treeX = named === "tree" ? 92 : 128;
+        var treeClass = "tree" + (named === "tree" ? " is-named" : "");
+        drawing.appendChild(svgEl("circle", { class: treeClass, cx: treeX, cy: 118, r: 22 }));
+        drawing.appendChild(svgEl("path", { class: treeClass, d: "M" + treeX + " 140 V214" }));
+        drawing.appendChild(textAt("lab", treeX - 22, 236, "树"));
+        if (named && named !== "tree") {
+          drawing.appendChild(svgEl("circle", { class: "tree is-collateral", cx: treeX - 26, cy: 112, r: 16 }));
+          drawing.appendChild(svgEl("path", { class: "tree is-collateral", d: "M" + (treeX - 26) + " 128 V188" }));
+          if (circled.tree) {
+            drawing.appendChild(svgEl("ellipse", { class: "ring", cx: treeX - 16, cy: 150, rx: 36, ry: 62 }));
+          }
+        }
+        if (!named && selected === "tree") {
+          drawing.appendChild(svgEl("circle", { class: "pick", cx: treeX, cy: 118 + breathe * 0.2, r: 30 }));
+        }
+
+        var sillY = named === "sill" ? 168 : 176;
+        drawing.appendChild(svgEl("path", {
+          class: "sill" + (named === "sill" ? " is-named" : ""),
+          d: "M168 " + sillY + " H286"
+        }));
+        var ashCount = named === "sill" ? 2 : 6;
+        for (var a = 0; a < ashCount; a += 1) {
+          drawing.appendChild(svgEl("circle", {
+            class: "ash" + (named === "sill" ? " is-named" : ""),
+            cx: 184 + a * 16,
+            cy: sillY + 8,
+            r: 1.4
+          }));
+        }
+        drawing.appendChild(textAt("lab", 176, sillY - 8, "窗台"));
+        if (named && named !== "sill") {
+          drawing.appendChild(svgEl("path", { class: "sill is-collateral", d: "M160 " + (sillY - 12) + " H298" }));
+          if (circled.sill) {
+            drawing.appendChild(svgEl("ellipse", { class: "ring", cx: 228, cy: sillY - 6, rx: 78, ry: 16 }));
+          }
+        }
+        if (!named && selected === "sill") {
+          drawing.appendChild(svgEl("ellipse", { class: "pick", cx: 226, cy: sillY, rx: 70, ry: 16 }));
+        }
+
+        var drainD = named === "drain" ? "M48 286 C 90 270, 140 292, 196 278" : "M48 292 C 110 300, 160 286, 210 294";
+        drawing.appendChild(svgEl("path", { class: "drain" + (named === "drain" ? " is-named" : ""), d: drainD }));
+        drawing.appendChild(textAt("lab", 48, 276, "沟"));
+        if (named && named !== "drain") {
+          drawing.appendChild(svgEl("path", { class: "drain is-collateral", d: "M40 268 C 100 250, 150 274, 214 258" }));
+          if (circled.drain) {
+            drawing.appendChild(svgEl("ellipse", { class: "ring", cx: 124, cy: 274, rx: 86, ry: 18 }));
+          }
+        }
+        if (!named && selected === "drain") {
+          drawing.appendChild(svgEl("ellipse", { class: "pick", cx: 120, cy: 292, rx: 78, ry: 14 }));
+        }
+        if (named && collateralPick && !bothCircled()) {
+          var mark = collateralPick === "tree" ? [treeX - 16, 150] : collateralPick === "sill" ? [228, sillY - 6] : [124, 274];
+          drawing.appendChild(svgEl("circle", { class: "pick", cx: mark[0], cy: mark[1], r: 8 }));
+        }
+      }
+
+      function drawBack(drawing, breathe) {
+        drawing.appendChild(svgEl("rect", { class: "back", x: 408, y: 28, width: 204, height: 284 }));
+        drawing.appendChild(textAt("lab", 420, 48, "背面"));
+        var want = !unseen && !voidReason && !kept;
+        var solid = voidReason === "testified";
+        if (want || solid) {
+          var rows = solid ? 8 : 5;
+          for (var r = 0; r < rows; r += 1) {
+            for (var c = 0; c < 4; c += 1) {
+              var opacity = solid ? 0.85 : (0.16 + (reduce ? 0 : Math.sin(t * 1.1 + r) * 0.08));
+              var joint = svgEl("rect", {
+                class: solid ? "brick is-void" : "ghost",
+                x: 424 + c * 44,
+                y: 70 + r * 26 + (solid ? 0 : breathe * 0.15),
+                width: 36,
+                height: 16,
+                rx: 1
+              });
+              if (!solid) joint.setAttribute("opacity", String(opacity));
+              drawing.appendChild(joint);
+            }
+          }
+        }
+        if (voidReason === "testified") {
+          drawing.appendChild(textAt("cap is-void", 436, 292, "放下"));
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M424 58 L596 300" }));
+        } else if (voidReason === "patched") {
+          drawing.appendChild(textAt("slip-line is-void", 436, 150, "未看见"));
+          drawing.appendChild(svgEl("rect", { class: "patch", x: 436, y: 168, width: 148, height: 64 }));
+          drawing.appendChild(textAt("cap is-void", 452, 206, "补上"));
+        } else if (unseen) {
+          drawing.appendChild(textAt("cap" + (kept ? " is-held" : ""), 436, 168, "未看见"));
+          drawing.appendChild(textAt("lab" + (kept ? " is-held" : ""), 436, 192, kept ? "留下" : "留白"));
+        } else {
+          drawing.appendChild(textAt("slip-line is-empty", 436, 168, "还想长齐"));
+        }
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        var stateWord = voidReason ? "放下" : kept ? "留下" : unseen ? "留白" : bothCircled() ? "圈完" : named ? "点了" : "未点";
+        state.textContent = stateWord;
+        state.className = "state-word" + (voidReason ? " is-void" : (kept || unseen) ? " is-held" : "");
+        var pageWord = voidReason ? "放下" : kept ? "留下" : unseen ? "背面留白" : named ? "已点名" : "还没点名";
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + pageWord;
+        document.getElementById("edge-row").textContent = [
+          named ? THING[named].zh : "未写",
+          named ? (circleCount() + "/2") : "未圈",
+          unseen ? "未看见" : "未写"
+        ].join(" · ");
+
+        THINGS.forEach(function (id) {
+          var button = document.getElementById("pick-" + id);
+          var isSel = !named && id === selected;
+          var isColl = named && id === collateralPick && !bothCircled();
+          var written = named === id;
+          var ringed = named && id !== named && circled[id];
+          button.className = (isSel || isColl ? "is-selected" : "") + (written ? " is-written" : "") + (ringed ? " is-circled" : "");
+          button.setAttribute("aria-pressed", (isSel || written || isColl) ? "true" : "false");
+        });
+        document.getElementById("name-one").className = named && !voidReason ? "is-on" : "";
+        document.getElementById("circle-one").className = bothCircled() && !voidReason ? "is-on" : "";
+        document.getElementById("write-unseen").className = unseen && !voidReason ? "is-on" : "";
+        document.getElementById("testify").className = "void-btn" + (voidReason === "testified" ? " is-on" : "");
+        document.getElementById("patch-blank").className = "void-btn" + (voidReason === "patched" ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : kept
+            ? "这一页已经留下。要改，先收回。"
+            : canKeep()
+            ? "背面留白还在。按钮外按回车，留下这一页。"
+            : unseen
+              ? "已经写下未看见。不要把留白补上。可以留下这一页。"
+              : bothCircled()
+                ? "连坐都圈上了。写下未看见。不许替背面作证。"
+                : named
+                  ? "左右选连坐。上方向键圈上当前这一处。"
+                  : "左右选这一轮真正点了名的那一处。上方向键点名。下方向键收回。";
+        hint.className = "hint" + (voidReason ? " is-void" : (canKeep() || unseen) ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        var breathe = reduce || voidReason || kept ? 0 : Math.sin(t * 1.2) * 4;
+        drawFront(drawing, breathe);
+        drawBack(drawing, breathe);
+
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "testified"
+          ? "背面被画完整。这一页放下。"
+          : voidReason === "patched"
+            ? "留白被补上了。这一页放下。"
+            : kept
+              ? "背面留白还在。这一页留下。"
+              : unseen
+                ? "背面只写着未看见。"
+                : named
+                  ? "点了名的那一处写下了。连坐还在纸上。"
+                  : "还没点名。背面还想自己长出砖缝。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        var testifyLine = voidReason === "testified"
+          ? ["替背面作证了", "The back was testified for"]
+          : ["没有替背面作证", "The back was not testified for"];
+        var patchLine = voidReason === "patched"
+          ? ["把留白补上了", "The blank was patched"]
+          : ["没有把留白补上", "The blank was not patched"];
+        [
+          [named ? "点了名的是" + THING[named].zh : "还没点名", named ? "Named " + THING[named].en : "Nothing is named"],
+          [named ? "连坐圈上了" + circleCount() + "处" : "连坐还没出现", named ? circleCount() + " collateral marks are circled" : "Collateral has not appeared"],
+          [unseen && voidReason !== "testified" ? "背面留白" : "背面没有留白", unseen && voidReason !== "testified" ? "The back stayed blank" : "The back did not stay blank"],
+          [unseen ? "未看见写下了" : "未看见还没写下", unseen ? "Unseen was written" : "Unseen is not written"],
+          testifyLine,
+          patchLine,
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("pick-tree").addEventListener("click", function () { selectThing("tree"); });
+      document.getElementById("pick-sill").addEventListener("click", function () { selectThing("sill"); });
+      document.getElementById("pick-drain").addEventListener("click", function () { selectThing("drain"); });
+      document.getElementById("name-one").addEventListener("click", nameOne);
+      document.getElementById("circle-one").addEventListener("click", circleOne);
+      document.getElementById("write-unseen").addEventListener("click", writeUnseen);
+      document.getElementById("testify").addEventListener("click", testify);
+      document.getElementById("patch-blank").addEventListener("click", patchBlank);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!named) nameOne();
+          else circleOne();
+        }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+      });
+
+      say("还没点名。背面还想自己长出砖缝。", "Nothing is named yet. The back still wants to grow its own brick joints.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        if (!reduce && !voidReason && !kept && !unseen) render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
