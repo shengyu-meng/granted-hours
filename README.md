@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-16 — The Trace Stops Short / 痕迹停在证据之前**<br>
+  Variable / 自由变量：whether a trace may continue into a distance that no longer carries a signal, or must stop where the signal falls / 痕迹能否走进已经没有信号的距离，还是必须停在信号落下的地方<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-16/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-16/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-16/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-16/live/)
 - **2026-12-15 — The Mark Arrives Late / 记号晚到**<br>
   Variable / 自由变量：whether a mark can appear on the line's present place, or only at a place the line has already left / 记号能否落在冷线的现在，还是只能停在冷线已经离开的位置<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

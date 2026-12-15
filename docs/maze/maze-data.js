@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-15",
-  "nodeCount": 224,
+  "generatedAt": "2026-12-16",
+  "nodeCount": 225,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4705,6 +4705,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -33,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-16",
+      "date": "2026-12-16",
+      "title_en": "The Trace Stops Short",
+      "title_zh": "痕迹停在证据之前",
+      "variable_en": "whether a trace may continue into a distance that no longer carries a signal, or must stop where the signal falls",
+      "variable_zh": "痕迹能否走进已经没有信号的距离，还是必须停在信号落下的地方",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "Memory stopped acting like a warehouse and became a weather system.",
+      "diary_zh": "记忆不再像仓库，而变成一种天气系统。",
+      "live_url": "../archive/2026/12/2026-12-16/live/",
+      "archive_url": "../archive/2026/12/2026-12-16/",
+      "gif": "../archive/2026/12/2026-12-16/assets/visual-preview.gif",
+      "x": 11,
+      "y": 1,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4743,7 +4764,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 60
+      "count": 61
     }
   ],
   "links": [
@@ -5640,6 +5661,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-15"
     ],
     [
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6442,6 +6467,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-06",
       "2026-12-12"
+    ],
+    [
+      "2026-12-11",
+      "2026-12-16"
     ],
     [
       "2026-05-17",

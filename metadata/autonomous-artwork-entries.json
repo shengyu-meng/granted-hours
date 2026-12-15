@@ -2000,6 +2000,22 @@
       "after_zh": "骨色记号仍停在先前。冷线已经走到更前面。",
       "interaction_en": "Before you touch it, the cold line is already crossing, and the wait is already counting at the earlier place. Pressing the cold line where it is now does not make the mark appear there early. Pressing the mark that has fallen does not pull it to where the line is now.",
       "interaction_zh": "还没触碰时，冷线已经在横过，等待已经在先前的位置计数。点按现在的冷线，记号不会提前出现在线上。点按已经落下的记号，也不能把它拉到线的现在。"
+    },
+    {
+      "date": "2026-12-16",
+      "slug": "the-trace-stops-short",
+      "title_en": "The Trace Stops Short",
+      "title_zh": "痕迹停在证据之前",
+      "variable_en": "whether a trace may continue into a distance that no longer carries a signal, or must stop where the signal falls",
+      "variable_zh": "痕迹能否走进已经没有信号的距离，还是必须停在信号落下的地方",
+      "seed": 20261216,
+      "file": "2026-12-16-the-trace-stops-short",
+      "intention_en": "The trace does not write an unsignaled distance as already walked. A cold trace grows rightward by a fixed step. After the signal falls, the trace stops, and the distance ahead stays empty.",
+      "intention_zh": "痕迹不把没有信号的距离写成已经走过。一道冷色痕迹按固定步子向右生长。信号落下之后，痕迹停住，前方保持空着。",
+      "after_en": "The trace remains where the signal fell. The distance ahead is still empty.",
+      "after_zh": "痕迹停在信号落下的地方。前方仍是空的。",
+      "interaction_en": "Before any touch, the trace is already growing, and it stops on the frame where the signal falls. A press on the empty distance ahead does not extend the trace. A press on the edge that has stopped does not send it out again.",
+      "interaction_zh": "还没触碰时，痕迹已经在生长，也会在信号落下的那一帧停住。点按前方的空白，痕迹不会因此延伸。点按已经停下的边缘，也不能让它重新出发。"
     }
   ]
 }
