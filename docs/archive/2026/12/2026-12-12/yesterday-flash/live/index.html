@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --warm: #c4a06a;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .ground { fill: rgba(26, 33, 31, 0.035); stroke: rgba(26, 33, 31, 0.45); stroke-width: 1.4; }
+    .ground.is-pushed { fill: rgba(141, 92, 86, 0.08); stroke: var(--refusal); }
+    .middle { fill: rgba(239, 230, 214, 0.2); stroke: rgba(26, 33, 31, 0.28); stroke-width: 1.2; }
+    .middle.is-live { fill: rgba(255, 255, 255, 0.42); stroke: #1a211f; stroke-width: 1.5; }
+    .middle.is-held { stroke: var(--held); fill: rgba(109, 84, 36, 0.08); }
+    .middle.is-void { stroke: var(--refusal); }
+    .middle.is-ghost { fill: none; stroke: rgba(26, 33, 31, 0.22); stroke-dasharray: 3 4; }
+    .bite { fill: rgba(196, 160, 106, 0.55); stroke: var(--warm); stroke-width: 1; }
+    .bite.is-held { fill: rgba(109, 84, 36, 0.22); stroke: var(--held); }
+    .bite.is-prepared { fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .mark { fill: none; stroke: #1a211f; stroke-width: 1.4; }
+    .mark.is-selected { stroke: var(--gold); }
+    .mark.is-entered { stroke: var(--held); }
+    .mark.is-void { stroke: var(--refusal); }
+    .figure { fill: none; stroke: #1a211f; stroke-width: 1.5; stroke-linecap: round; }
+    .figure.is-held { stroke: var(--held); }
+    .figure.is-void { stroke: var(--refusal); }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .drop { fill: none; stroke: var(--refusal); stroke-width: 1.3; }
+    .lab, .cap, .slip-line {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.12em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .slip-line { font-size: 12px; fill: var(--ink); letter-spacing: 0.08em; }
+    .slip-line.is-empty { fill: rgba(26, 33, 31, 0.38); }
+    .slip-line.is-held { fill: var(--held); }
+    .slip-line.is-void { fill: var(--refusal); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-prepared {
+      border-color: var(--gold);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。瘦掉的中间：你站在已经画过的地上，又想加一个数。地没有变胖，还能站进去的那一块反而更窄。多出来的读数吃掉中间，不是把边界撑开。先描出还能站人的范围。每准备加一个数，就涂掉它吃掉的那一小块。涂完中间若还跟刚才一样大，这个数就别进画面。要的是一块会变瘦的地。保住的那一汪：雨停以后，院子角落那一汪还在轻轻晃。它只肯被两下拉动，水量也不能变。你一旦能指出一个泵，或者一颗粒子，它就不再是院子里的水。小卡上只留两个拉动它的名字，必须保住的水量，还有一句不许去算的东西。水面跟着这两下走。算水的那套留在门外。边注上的响度：院门的图画完，门轴那边还缺一个声音。不贴录音，只在边注上写三个数，什么在响，有多响，哪一个只许再小。图合上以后，只许把已有的响度拧小。门还在，只是轻了。拖进一段更干净的现场，这张图就不再认这个声音。声音写成数，不写成文件。不许换源，也不许再加一个原来边上没有的声音。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Thinned Middle: You stand on ground that is already drawn, and you want to add a reading. The ground does not grow fatter. The patch you can still stand in gets narrower. An extra reading eats the middle. It does not push the edge out. Trace the range where a person can still stand. Each time you prepare to add a reading, paint out the bite it takes. If the middle is still the same size, that reading stays out of the picture. What is wanted is a ground that can get thinner. The Pool That Stayed: After the rain, a pool in the courtyard corner is still moving. It will be pulled by only two named things, and its volume may not change. The moment you can point to a pump, or to one particle, it is no longer courtyard water. The card keeps only two names that pull it, the volume that must stay, and one thing you are not allowed to calculate. The surface follows those two pulls. The calculation stays outside the gate. Loudness in the Margin: The courtyard gate is drawn, and the hinge still lacks a sound. Do not paste a recording. Write three numbers in the margin for what is sounding, how loud, and which one may only get quieter. After the drawing is closed, the loudness already there may only be turned down. The gate remains. It is only quieter. Dragging in a cleaner field recording makes the drawing refuse that sound. Sound is written as numbers, not as a file. Do not swap the source, and do not add a sound that was not already in the margin.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 瘦掉的中间 / The Thinned Middle</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没描出</span>
+          <strong>瘦掉的中间</strong>
+          <p class="en-title">The Thinned Middle</p>
+        </div>
+        <p class="state-word" id="state-word">未描</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="还没描出还能站的范围。数先别进。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>描出，进来的数，中间</span>
+        <strong id="edge-row">未描 · 没有数 · 原样</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="准备加的数">
+        <button type="button" id="pick-step" aria-label="脚步 Footsteps">脚步</button>
+        <button type="button" id="pick-warmth" aria-label="墙温 Wall warmth">墙温</button>
+        <button type="button" id="pick-shadow" aria-label="影子 Shadow length">影子</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="trace-middle" aria-label="描出还能站的范围 Trace the standable range">描出还能站的范围</button>
+        <button type="button" id="prepare-one" aria-label="准备加这个数 Prepare this reading">准备加这个数</button>
+        <button type="button" id="paint-bite" aria-label="涂掉吃掉的一块 Paint out the bite">涂掉吃掉的一块</button>
+        <button type="button" id="let-in" class="void-btn" aria-label="让它原样进来 Let it in unchanged">让它原样进来</button>
+        <button type="button" id="push-edge" class="void-btn" aria-label="把边界撑开 Push the boundary out">把边界撑开</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一个数。上方向键先描出还能站的范围。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这一页 Keep this sheet">留下这一页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another sheet">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">中间不响。<span class="quiet">The middle is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>瘦掉的中间</h2>
+      <p>先描出还能站人的范围。准备加一个数，就看见它要吃掉的那一块。涂掉那一块，中间才瘦，这个数才进得来。让它原样进来，或把边界撑开，这一页放下。故意不发声。</p>
+      <p class="en">First trace the range where a person can still stand. Prepare a reading, and you see the bite it would take. Paint that bite out. Only then does the middle thin, and only then may the reading enter. Letting it in unchanged, or pushing the boundary out, puts the page down. Deliberate silence.</p>
+      <p>点脚步、墙温或影子，或用左右方向键。按描出还能站的范围，或用上方向键。按准备加这个数。按涂掉吃掉的一块。已经准备时，上方向键涂掉。按让它原样进来。按把边界撑开。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。</p>
+      <p class="en">Select Footsteps, Wall warmth, or Shadow length, or use the left and right arrow keys. Press Trace the standable range, or use the up arrow. Press Prepare this reading. Press Paint out the bite. When a reading is prepared, the up arrow paints it out. Press Let it in unchanged. Press Push the boundary out. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var READINGS = ["step", "warmth", "shadow"];
+      var READING = {
+        step: { zh: "脚步", en: "Footsteps", bite: 46, side: "left" },
+        warmth: { zh: "墙温", en: "Wall warmth", bite: 46, side: "right" },
+        shadow: { zh: "影子", en: "Shadow length", bite: 32, side: "left" }
+      };
+      var BASE = { left: 214, right: 426, top: 118, bottom: 246 };
+
+      var selected = "step";
+      var traced = false;
+      var prepared = "";
+      var entered = {};
+      var bites = {};
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function enteredIds() { return READINGS.filter(function (id) { return entered[id]; }); }
+      function enteredCount() { return enteredIds().length; }
+      function thinned() { return enteredCount() > 0 && voidReason !== "pushed"; }
+      function canKeep() { return traced && !prepared && enteredCount() > 0 && !voidReason && !kept; }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function copyEntered() {
+        return { step: !!entered.step, warmth: !!entered.warmth, shadow: !!entered.shadow };
+      }
+      function copyBites() {
+        var next = {};
+        READINGS.forEach(function (id) {
+          if (bites[id]) next[id] = { x: bites[id].x, y: bites[id].y, w: bites[id].w, h: bites[id].h };
+        });
+        return next;
+      }
+      function snap() {
+        return {
+          selected: selected,
+          traced: traced,
+          prepared: prepared,
+          entered: copyEntered(),
+          bites: copyBites(),
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        selected = state.selected;
+        traced = state.traced;
+        prepared = state.prepared;
+        entered = {
+          step: !!state.entered.step,
+          warmth: !!state.entered.warmth,
+          shadow: !!state.entered.shadow
+        };
+        bites = {};
+        READINGS.forEach(function (id) {
+          if (state.bites[id]) bites[id] = { x: state.bites[id].x, y: state.bites[id].y, w: state.bites[id].w, h: state.bites[id].h };
+        });
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+      function needWithdraw() {
+        say("已经放下或已经留下。要改，先收回。", "Already put down or already kept. Withdraw before changing it.", true);
+      }
+
+      function span() {
+        var left = BASE.left;
+        var right = BASE.right;
+        if (entered.step) left += READING.step.bite;
+        if (entered.shadow) left += READING.shadow.bite;
+        if (entered.warmth) right -= READING.warmth.bite;
+        return { left: left, right: right, top: BASE.top, bottom: BASE.bottom, width: right - left };
+      }
+      function nextBite(id) {
+        var box = span();
+        var eat = READING[id].bite;
+        if (READING[id].side === "right") {
+          return { x: box.right - eat, y: box.top, w: eat, h: box.bottom - box.top };
+        }
+        return { x: box.left, y: box.top, w: eat, h: box.bottom - box.top };
+      }
+
+      function selectReading(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        selected = id;
+        if (entered[id]) {
+          say("选了" + READING[id].zh + "。这个数已经进来了。", "Selected " + READING[id].en + ". This reading has already entered.", false);
+        } else if (!traced) {
+          say("选了" + READING[id].zh + "。还没描出。数先别进。", "Selected " + READING[id].en + ". The range is not traced. The reading stays out.", false);
+        } else if (prepared === id) {
+          say("选了" + READING[id].zh + "。这一块还没涂掉。", "Selected " + READING[id].en + ". This bite is not painted out yet.", false);
+        } else {
+          say("选了" + READING[id].zh + "。还没准备。", "Selected " + READING[id].en + ". It is not prepared.", false);
+        }
+        render();
+      }
+      function selectRel(step) {
+        var index = READINGS.indexOf(selected);
+        selectReading(READINGS[(index + step + READINGS.length) % READINGS.length]);
+      }
+
+      function traceMiddle() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (traced) {
+          say("范围已经描出。不要再描一遍来把它描胖。", "The range is already traced. Do not trace it again to make it fatter.", true);
+          render();
+          return;
+        }
+        push();
+        traced = true;
+        say("还能站的范围描出来了。数还没进。", "The standable range is traced. No reading has entered.", false);
+        render();
+      }
+
+      function prepareOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!traced) {
+          say("还没描出还能站的范围。数先别进。", "The standable range is not traced. The reading stays out.", true);
+          render();
+          return;
+        }
+        if (entered[selected]) {
+          say("这个数已经进来了。再准备一次不算第二个。", "This reading has already entered. Preparing it again does not make a second reading.", true);
+          render();
+          return;
+        }
+        if (prepared && prepared !== selected) {
+          say("上一个数还没涂掉。先涂掉，或收回。", "The previous reading is not painted out. Paint it first, or withdraw.", true);
+          render();
+          return;
+        }
+        if (prepared === selected) {
+          say("这个数已经准备好。涂掉它吃掉的那一块。", "This reading is already prepared. Paint out the bite it eats.", false);
+          render();
+          return;
+        }
+        push();
+        prepared = selected;
+        say("准备加" + READING[selected].zh + "。中间还没瘦。", "Prepared " + READING[selected].en + ". The middle has not thinned.", false);
+        render();
+      }
+
+      function paintBite() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!traced) {
+          say("还没描出还能站的范围。数先别进。", "The standable range is not traced. The reading stays out.", true);
+          render();
+          return;
+        }
+        if (!prepared) {
+          say("还没准备。先准备加这个数，再涂掉它吃掉的一块。", "Nothing is prepared. Prepare this reading, then paint out the bite it eats.", true);
+          render();
+          return;
+        }
+        if (prepared !== selected) {
+          say("准备的是" + READING[prepared].zh + "。左右选回它，再涂。", "The prepared reading is " + READING[prepared].en + ". Select it again, then paint.", true);
+          render();
+          return;
+        }
+        if (entered[selected]) {
+          say("这个数已经进来了。再涂一次不算第二个。", "This reading has already entered. Painting it again does not make a second reading.", true);
+          render();
+          return;
+        }
+        push();
+        bites[selected] = nextBite(selected);
+        entered[selected] = true;
+        prepared = "";
+        say(READING[selected].zh + "吃掉了一块。中间瘦了。", READING[selected].en + " ate a bite. The middle thinned.", false);
+        render();
+      }
+
+      function letIn() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "unchanged";
+        prepared = "";
+        if (!traced) {
+          say("还没描出，数就进来了。中间没有瘦。这一页放下。", "A reading entered before the range was traced. The middle did not thin. This page is put down.", true);
+        } else {
+          say("中间还跟刚才一样大。这个数不该进。这一页放下。", "The middle is still the same size. This reading should not enter. This page is put down.", true);
+        }
+        render();
+      }
+
+      function pushEdge() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "pushed";
+        prepared = "";
+        say("边界被撑开了。读数不是来把地变胖的。这一页放下。", "The boundary was pushed out. A reading is not here to fatten the ground. This page is put down.", true);
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.", false);
+        render();
+      }
+
+      function missingKeep() {
+        if (!traced) return ["还没描出还能站的范围。这一页留不下。", "The standable range has not been traced. This sheet cannot be kept."];
+        if (prepared) return ["还有一个数没涂掉。涂掉，或收回。这一页留不下。", "A reading is still prepared. Paint it out, or withdraw. This sheet cannot be kept."];
+        if (!enteredCount()) return ["中间还跟刚才一样大。这一页留不下。", "The middle is still the same size. This sheet cannot be kept."];
+        return ["这一页留不下。", "This sheet cannot be kept."];
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经放下。不要补。要改，先收回。", "Already put down. Do not patch it. Withdraw before changing it.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!canKeep()) {
+          var miss = missingKeep();
+          say(miss[0], miss[1], true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("中间瘦了，人还站得进去。这一页留下。", "The middle thinned, and a person can still stand. This sheet is kept.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页中间瘦了，已经留下。";
+          afterEn = "The last sheet thinned the middle and was kept.";
+        } else if (voidReason === "unchanged") {
+          afterZh = "上一页让数原样进来，已经放下。";
+          afterEn = "The last sheet let a reading in unchanged and was put down.";
+        } else if (voidReason === "pushed") {
+          afterZh = "上一页把边界撑开，已经放下。";
+          afterEn = "The last sheet pushed the boundary out and was put down.";
+        } else if (traced || prepared || enteredCount()) {
+          afterZh = "上一页没留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        page += 1;
+        selected = "step";
+        traced = false;
+        prepared = "";
+        entered = {};
+        bites = {};
+        voidReason = "";
+        kept = false;
+        history = [];
+        say("另起一页。上一页留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+        render();
+      }
+
+      function advance() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!traced) { traceMiddle(); return; }
+        if (prepared && prepared !== selected) {
+          say("准备的是" + READING[prepared].zh + "。先涂掉，或收回。", "The prepared reading is " + READING[prepared].en + ". Paint it first, or withdraw.", true);
+          render();
+          return;
+        }
+        if (prepared === selected) { paintBite(); return; }
+        if (entered[selected]) {
+          say("这个数已经进来了。左右另选一个。", "This reading has already entered. Choose another with left or right.", true);
+          render();
+          return;
+        }
+        prepareOne();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function drawMark(drawing, id, x, y, enteredMark) {
+        var cls = "mark" + (enteredMark ? " is-entered" : "") + (!enteredMark && selected === id ? " is-selected" : "") + (voidReason && !enteredMark ? " is-void" : "");
+        if (id === "step") {
+          drawing.appendChild(svgEl("ellipse", { class: cls, cx: x, cy: y, rx: 7, ry: 3 }));
+          drawing.appendChild(svgEl("ellipse", { class: cls, cx: x + 16, cy: y + 8, rx: 7, ry: 3 }));
+        } else if (id === "warmth") {
+          drawing.appendChild(svgEl("path", { class: cls, d: "M" + x + " " + y + " H" + (x + 22) }));
+          drawing.appendChild(svgEl("path", { class: cls, d: "M" + x + " " + (y + 8) + " H" + (x + 16) }));
+          drawing.appendChild(svgEl("path", { class: cls, d: "M" + x + " " + (y + 16) + " H" + (x + 22) }));
+        } else {
+          drawing.appendChild(svgEl("path", { class: cls, d: "M" + x + " " + y + " L" + (x + 36) + " " + (y + 18) }));
+        }
+      }
+
+      function drawFigure(drawing, box) {
+        var cx = (box.left + box.right) / 2;
+        var stance = Math.max(8, Math.min(16, box.width * 0.16));
+        var cls = "figure" + (kept ? " is-held" : "") + (voidReason ? " is-void" : "");
+        var foot = box.bottom - 14;
+        drawing.appendChild(svgEl("circle", { class: cls, cx: cx, cy: foot - 46, r: 5 }));
+        drawing.appendChild(svgEl("path", { class: cls, d: "M" + cx + " " + (foot - 40) + " V" + (foot - 16) }));
+        drawing.appendChild(svgEl("path", { class: cls, d: "M" + (cx - stance) + " " + foot + " L" + cx + " " + (foot - 16) + " L" + (cx + stance) + " " + foot }));
+      }
+
+      function drawSheet(drawing, breathe) {
+        var pushed = voidReason === "pushed";
+        var groundX = pushed ? 16 : 40;
+        var groundW = pushed ? 608 : 560;
+        drawing.appendChild(svgEl("rect", {
+          class: "ground" + (pushed ? " is-pushed" : ""),
+          x: groundX, y: 28, width: groundW, height: 284, rx: 2
+        }));
+        drawing.appendChild(textAt("lab" + (pushed ? " is-void" : ""), groundX + 12, 48, pushed ? "边界撑开" : "已画的地"));
+
+        var box = span();
+        if (traced || enteredCount()) {
+          drawing.appendChild(svgEl("rect", {
+            class: "middle is-ghost",
+            x: BASE.left, y: BASE.top,
+            width: BASE.right - BASE.left,
+            height: BASE.bottom - BASE.top
+          }));
+        }
+        var liveClass = "middle" + (traced ? " is-live" : "") + (kept ? " is-held" : "") + (voidReason ? " is-void" : "");
+        var live = svgEl("rect", {
+          class: liveClass,
+          x: box.left,
+          y: box.top + (traced ? 0 : breathe * 0.3),
+          width: box.width,
+          height: box.bottom - box.top
+        });
+        if (!traced) live.setAttribute("stroke-dasharray", "5 4");
+        drawing.appendChild(live);
+
+        READINGS.forEach(function (id) {
+          if (!bites[id]) return;
+          var bite = bites[id];
+          drawing.appendChild(svgEl("rect", {
+            class: "bite" + (kept ? " is-held" : ""),
+            x: bite.x, y: bite.y, width: bite.w, height: bite.h
+          }));
+          drawMark(drawing, id, bite.x + 8, bite.y + 28, true);
+        });
+
+        if (prepared && !voidReason && !kept) {
+          var pending = nextBite(prepared);
+          var dash = svgEl("rect", {
+            class: "bite is-prepared",
+            x: pending.x,
+            y: pending.y,
+            width: pending.w,
+            height: pending.h
+          });
+          if (!reduce) dash.setAttribute("stroke-dashoffset", String(Math.round(breathe)));
+          drawing.appendChild(dash);
+        }
+
+        if (!entered.step) drawMark(drawing, "step", 72, 268, false);
+        if (!entered.warmth) drawMark(drawing, "warmth", 548, 78, false);
+        if (!entered.shadow) drawMark(drawing, "shadow", 78, 64, false);
+        if (!entered.step) drawing.appendChild(textAt("lab", 64, 292, "脚步"));
+        if (!entered.warmth) drawing.appendChild(textAt("lab", 540, 112, "墙温"));
+        if (!entered.shadow) drawing.appendChild(textAt("lab", 78, 96, "影子"));
+
+        if (selected && !entered[selected] && !voidReason && !kept) {
+          var ring = selected === "step" ? [86, 272, 28, 16] : selected === "warmth" ? [560, 88, 24, 22] : [96, 74, 28, 16];
+          drawing.appendChild(svgEl("ellipse", { class: "pick", cx: ring[0], cy: ring[1], rx: ring[2], ry: ring[3] }));
+        }
+
+        if (traced && voidReason !== "unchanged") drawFigure(drawing, box);
+
+        if (voidReason === "unchanged") {
+          drawing.appendChild(svgEl("path", { class: "drop", d: "M" + box.left + " " + box.top + " L" + box.right + " " + box.bottom }));
+          drawing.appendChild(textAt("cap is-void", box.left + 8, box.top + 28, "原样"));
+          drawing.appendChild(textAt("lab is-void", box.left + 8, box.top + 48, READING[selected].zh));
+        } else if (pushed) {
+          drawing.appendChild(textAt("cap is-void", 48, 292, "放下"));
+        } else if (kept) {
+          drawing.appendChild(textAt("cap is-held", box.left + 6, box.top - 8, "还能站"));
+        } else if (traced) {
+          drawing.appendChild(textAt("lab" + (thinned() ? " is-held" : ""), box.left + 6, box.top - 8, thinned() ? "瘦了" : "中间"));
+        } else {
+          drawing.appendChild(textAt("slip-line is-empty", 250, 188, "还没描"));
+        }
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        var stateWord = voidReason ? "放下" : kept ? "留下" : thinned() ? "瘦了" : prepared ? "准备" : traced ? "描出" : "未描";
+        state.textContent = stateWord;
+        state.className = "state-word" + (voidReason ? " is-void" : (kept || thinned()) ? " is-held" : "");
+        var pageWord = voidReason ? "放下" : kept ? "留下" : thinned() ? "中间瘦了" : traced ? "已描出" : "还没描出";
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + pageWord;
+        var names = enteredIds().map(function (id) { return READING[id].zh; });
+        document.getElementById("edge-row").textContent = [
+          traced ? "已描" : "未描",
+          names.length ? names.join("、") : "没有数",
+          voidReason === "unchanged" ? "原样" : thinned() ? "瘦了" : "原样"
+        ].join(" · ");
+
+        READINGS.forEach(function (id) {
+          var button = document.getElementById("pick-" + id);
+          var isSel = id === selected && !entered[id];
+          button.className = (isSel ? "is-selected" : "") + (entered[id] ? " is-written" : "") + (prepared === id ? " is-prepared" : "");
+          button.setAttribute("aria-pressed", (isSel || entered[id] || prepared === id) ? "true" : "false");
+        });
+        document.getElementById("trace-middle").className = traced && !voidReason ? "is-on" : "";
+        document.getElementById("prepare-one").className = prepared && !voidReason ? "is-on" : "";
+        document.getElementById("paint-bite").className = thinned() && !voidReason ? "is-on" : "";
+        document.getElementById("let-in").className = "void-btn" + (voidReason === "unchanged" ? " is-on" : "");
+        document.getElementById("push-edge").className = "void-btn" + (voidReason === "pushed" ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : kept
+            ? "这一页已经留下。要改，先收回。"
+            : canKeep()
+              ? "中间瘦了。按钮外按回车，留下这一页。"
+              : prepared
+                ? "这一块还没涂掉。上方向键涂掉吃掉的一块。"
+                : traced
+                  ? "左右选一个还没进来的数。上方向键准备加它。"
+                  : "左右选一个数。上方向键先描出还能站的范围。";
+        hint.className = "hint" + (voidReason ? " is-void" : (canKeep() || thinned()) ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        var breathe = reduce || voidReason || kept ? 0 : Math.sin(t * 1.2) * 4;
+        drawSheet(drawing, breathe);
+
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "unchanged"
+          ? "数原样进来了。中间没有瘦。这一页放下。"
+          : voidReason === "pushed"
+            ? "边界被撑开了。这一页放下。"
+            : kept
+              ? "中间瘦了，人还站得进去。这一页留下。"
+              : thinned()
+                ? "中间瘦了。人还站在剩下的那一块里。"
+                : traced
+                  ? "还能站的范围描出来了。数还没进。"
+                  : "还没描出还能站的范围。数先别进。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        var nameLine = enteredIds().map(function (id) { return READING[id].zh; }).join("、");
+        var nameEn = enteredIds().map(function (id) { return READING[id].en; }).join(", ");
+        var unchangedLine = voidReason === "unchanged"
+          ? ["让它原样进来了", "A reading was let in unchanged"]
+          : ["没有让它原样进来", "No reading was let in unchanged"];
+        var pushedLine = voidReason === "pushed"
+          ? ["把边界撑开了", "The boundary was pushed out"]
+          : ["没有把边界撑开", "The boundary was not pushed out"];
+        [
+          [traced ? "中间描出来了" : "中间还没描出", traced ? "The middle was traced" : "The middle is not traced"],
+          [nameLine ? "涂掉以后进来的是" + nameLine : "还没有数进来", nameLine ? "Entered after a bite: " + nameEn : "No reading has entered"],
+          [thinned() && voidReason !== "unchanged" ? "中间瘦了" : "中间没有瘦", thinned() && voidReason !== "unchanged" ? "The middle thinned" : "The middle did not thin"],
+          unchangedLine,
+          pushedLine,
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("pick-step").addEventListener("click", function () { selectReading("step"); });
+      document.getElementById("pick-warmth").addEventListener("click", function () { selectReading("warmth"); });
+      document.getElementById("pick-shadow").addEventListener("click", function () { selectReading("shadow"); });
+      document.getElementById("trace-middle").addEventListener("click", traceMiddle);
+      document.getElementById("prepare-one").addEventListener("click", prepareOne);
+      document.getElementById("paint-bite").addEventListener("click", paintBite);
+      document.getElementById("let-in").addEventListener("click", letIn);
+      document.getElementById("push-edge").addEventListener("click", pushEdge);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); advance(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+        else if (event.key === "Escape" && tag === "BUTTON") { event.target.blur(); }
+      });
+
+      say("还没描出还能站的范围。数先别进。", "The standable range is not traced yet. Readings stay out.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        if (!reduce && !voidReason && !kept && (!traced || prepared)) render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
