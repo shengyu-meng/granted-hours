@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-17 — The Lent Step Returns / 借出的一步会回来**<br>
+  Variable / 自由变量：whether a press may keep the extra width between two plates, or that step must be returned / 点按能否把两块板之间多出的宽度留下，还是这一步必须被还回来<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-17/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/live/)
 - **2026-12-16 — The Trace Stops Short / 痕迹停在证据之前**<br>
   Variable / 自由变量：whether a trace may continue into a distance that no longer carries a signal, or must stop where the signal falls / 痕迹能否走进已经没有信号的距离，还是必须停在信号落下的地方<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

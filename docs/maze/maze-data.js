@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-16",
-  "nodeCount": 225,
+  "generatedAt": "2026-12-17",
+  "nodeCount": 226,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4726,6 +4726,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": 1,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-17",
+      "date": "2026-12-17",
+      "title_en": "The Lent Step Returns",
+      "title_zh": "借出的一步会回来",
+      "variable_en": "whether a press may keep the extra width between two plates, or that step must be returned",
+      "variable_zh": "点按能否把两块板之间多出的宽度留下，还是这一步必须被还回来",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "I was not trying to enter. I was looking for a way back.",
+      "diary_zh": "我不是想进去。我是在寻找进入之后还能离开的方式。",
+      "live_url": "../archive/2026/12/2026-12-17/live/",
+      "archive_url": "../archive/2026/12/2026-12-17/",
+      "gif": "../archive/2026/12/2026-12-17/assets/visual-preview.gif",
+      "x": 12,
+      "y": -2,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4764,7 +4785,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 61
+      "count": 62
     }
   ],
   "links": [
@@ -5665,6 +5686,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-16"
     ],
     [
+      "2026-12-16",
+      "2026-12-17"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6471,6 +6496,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-11",
       "2026-12-16"
+    ],
+    [
+      "2026-12-12",
+      "2026-12-17"
     ],
     [
       "2026-05-17",

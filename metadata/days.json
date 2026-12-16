@@ -5181,5 +5181,29 @@
     },
     "bgm": "archive/2026/12/2026-12-16/live/2026-12-16-the-trace-stops-short-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-16/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-17",
+    "source_date": "2026-12-16",
+    "crystallization_date": "2026-12-17",
+    "title_en": "The Lent Step Returns",
+    "title_zh": "借出的一步会回来",
+    "type": "live",
+    "seed": 20261217,
+    "preview": "archive/2026/12/2026-12-17/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-17/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-17/",
+    "live_url": "archive/2026/12/2026-12-17/live/",
+    "variable_en": "whether a press may keep the extra width between two plates, or that step must be returned",
+    "variable_zh": "点按能否把两块板之间多出的宽度留下，还是这一步必须被还回来",
+    "brief_en": "The gap between two bone plates opens, holds, and closes on its own clock. A press on a plate lends only one extra step of width. That step is not kept. It returns across a fixed number of frames.",
+    "brief_zh": "两块骨色板之间的空隙按自己的时刻张开、停住、再合拢。点按一块板，只会借出一步额外的宽度。这一步不会被留下。它按固定的帧数还回来。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-17/live/2026-12-17-the-lent-step-returns-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-17/assets/visual-preview.gif"
   }
 ]
