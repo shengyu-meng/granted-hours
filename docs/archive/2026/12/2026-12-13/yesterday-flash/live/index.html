@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --warm: #c4a06a;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #e7decd;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .rule { fill: rgba(184, 146, 74, 0.16); stroke: var(--gold); stroke-width: 1.4; }
+    .rule.is-held { fill: rgba(109, 84, 36, 0.14); stroke: var(--held); }
+    .rule.is-void { fill: rgba(141, 92, 86, 0.12); stroke: var(--refusal); }
+    .rule.is-ghost { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .overhang { fill: rgba(184, 146, 74, 0.5); stroke: none; }
+    .overhang.is-held { fill: rgba(109, 84, 36, 0.28); }
+    .copy { fill: rgba(255, 255, 255, 0.42); stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.3; }
+    .copy.is-counted { stroke: var(--held); fill: rgba(109, 84, 36, 0.1); }
+    .copy.is-void { stroke: var(--refusal); }
+    .prep { fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+    .gap { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1.1; stroke-dasharray: 3 4; }
+    .gap.is-void { fill: rgba(141, 92, 86, 0.14); stroke: var(--refusal); stroke-dasharray: none; }
+    .things { stroke: rgba(26, 33, 31, 0.38); stroke-width: 1.2; }
+    .tally { fill: none; stroke: var(--held); stroke-width: 1.5; stroke-linecap: round; }
+    .point { fill: none; stroke: var(--refusal); stroke-width: 1.4; stroke-linecap: round; }
+    .lab, .cap, .slip-line {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 13px; fill: var(--ink); letter-spacing: 0.12em; }
+    .cap.is-void { fill: var(--refusal); }
+    .cap.is-held { fill: var(--held); }
+    .slip-line { font-size: 12px; fill: var(--ink); letter-spacing: 0.08em; }
+    .slip-line.is-empty { fill: rgba(26, 33, 31, 0.38); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-prepared {
+      border-color: var(--gold);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。规则比东西大：桌上有三份抄本，中间空着。规则是一条比这些东西更长的纸条。先把规则铺开，让它从两边都伸出去。要数一份，就数那一份本身，不许回头指空位来凑数。把规则收短到刚好盖住抄本，它就不再比东西大。要的是一条仍然更长的规则。手不认路：手不会自己发明要去的地方。被碰到的那一步是在做事，不是在读一条路。你不能让手先想好终点。每一下只记成一次操作。一旦从这些步骤里读出一条路，手就不认了。第一笔写入：有一层纸只能看，不能写。第一笔落下去，必须改掉一个已经被叫出名字的谎。若只为了好看把这一笔合上，它就不算写进去。</p>
+    <p class="en">Three glints are still lit. Only one can be entered. The Rule Larger Than the Things: Three copies sit on the desk, and the places between them are empty. The rule is a strip longer than these things. Lay the rule first, so it sticks out past both ends. To count a copy, count the copy itself. Do not point back at an empty place to make up the number. Shrink the rule until it only covers the copies, and it is no longer larger than the things. What is wanted is a rule that is still longer. The Hand That Does Not Know the Way: A hand cannot invent the place it is going. The step that gets struck is an operation, not a reading of a path. Do not let the hand decide the destination first. Each strike is kept only as one operation. Once a path is read out of those steps, the hand no longer claims them. The First Mark Written: One sheet can be looked at and cannot be written on. The first mark that lands must correct a lie that already has a name. If the mark is closed only to look right, it does not count as written.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 规则比东西大 / The Rule Larger Than the Things</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 还没铺开</span>
+          <strong>规则比东西大</strong>
+          <p class="en-title">The Rule Larger Than the Things</p>
+        </div>
+        <p class="state-word" id="state-word">未铺</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="规则还没铺开。先别数。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>规则，数过的份，长短</span>
+        <strong id="edge-row">未铺 · 没有份 · 未比</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="要数的份">
+        <button type="button" id="pick-one" aria-label="一份 First copy">一份</button>
+        <button type="button" id="pick-two" aria-label="二份 Second copy">二份</button>
+        <button type="button" id="pick-three" aria-label="三份 Third copy">三份</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="lay-rule" aria-label="铺开规则 Lay the rule">铺开规则</button>
+        <button type="button" id="prepare-one" aria-label="准备数这一份 Prepare to count this copy">准备数这一份</button>
+        <button type="button" id="count-one" aria-label="数它，不指空处 Count it, do not point at the empty place">数它，不指空处</button>
+        <button type="button" id="point-void" class="void-btn" aria-label="指回空位 Point back at the empty place">指回空位</button>
+        <button type="button" id="shrink-rule" class="void-btn" aria-label="把规则收短 Shrink the rule">把规则收短</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一份。上方向键先铺开规则。下方向键收回。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这一页 Keep this sheet">留下这一页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another sheet">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">规则不响。<span class="quiet">The rule is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>规则比东西大</h2>
+      <p>先把规则铺得比抄本更长。准备一份，再数那一份本身，不指空位。指回空位，或把规则收短，这一页放下。故意不发声。</p>
+      <p class="en">Lay the rule so it is longer than the copies. Prepare one copy, then count that copy itself, without pointing at an empty place. Pointing back, or shrinking the rule, puts the page down. Deliberate silence.</p>
+      <p>点一份、二份或三份，或用左右方向键。按铺开规则，或用上方向键。按准备数这一份。按数它，不指空处。已经准备时，上方向键数它。按指回空位。按把规则收短。按收回，或用下方向键。按留下这一页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。</p>
+      <p class="en">Select First copy, Second copy, or Third copy, or use the left and right arrow keys. Press Lay the rule, or use the up arrow. Press Prepare to count this copy. Press Count it, do not point at the empty place. When a copy is prepared, the up arrow counts it. Press Point back at the empty place. Press Shrink the rule. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var COPIES = ["one", "two", "three"];
+      var COPY = {
+        one: { zh: "一份", en: "First copy", x: 156 },
+        two: { zh: "二份", en: "Second copy", x: 278 },
+        three: { zh: "三份", en: "Third copy", x: 400 }
+      };
+      var CW = 84;
+      var CY = 188;
+      var CH = 72;
+      var ROW_L = 156;
+      var ROW_R = 484;
+      var RULE_Y = 108;
+      var RULE_H = 20;
+      var LAID_X = 88;
+      var LAID_W = 468;
+
+      var selected = "one";
+      var laid = false;
+      var prepared = "";
+      var counted = {};
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function countedIds() { return COPIES.filter(function (id) { return counted[id]; }); }
+      function countedCount() { return countedIds().length; }
+      function longer() { return laid && voidReason !== "shrunk"; }
+      function canKeep() { return laid && !prepared && countedCount() > 0 && !voidReason && !kept; }
+
+      function say(zh, en, refusal) {
+        var node = document.getElementById("readout");
+        node.className = "readout" + (refusal ? " is-refusal" : "");
+        node.textContent = "";
+        var zhNode = document.createElement("span");
+        zhNode.textContent = zh;
+        var enNode = document.createElement("span");
+        enNode.className = "en";
+        enNode.textContent = en;
+        node.appendChild(zhNode);
+        node.appendChild(enNode);
+        log.unshift({ zh: zh, en: en });
+        log = log.slice(0, 4);
+      }
+
+      function copyCounted() {
+        return { one: !!counted.one, two: !!counted.two, three: !!counted.three };
+      }
+      function snap() {
+        return {
+          selected: selected,
+          laid: laid,
+          prepared: prepared,
+          counted: copyCounted(),
+          voidReason: voidReason,
+          kept: kept
+        };
+      }
+      function restore(state) {
+        selected = state.selected;
+        laid = state.laid;
+        prepared = state.prepared;
+        counted = {
+          one: !!state.counted.one,
+          two: !!state.counted.two,
+          three: !!state.counted.three
+        };
+        voidReason = state.voidReason;
+        kept = state.kept;
+      }
+      function push() { history.push(snap()); }
+      function needWithdraw() {
+        say("已经放下或已经留下。要改，先收回。", "Already put down or already kept. Withdraw before changing it.", true);
+      }
+
+      function gapBox(id) {
+        if (id === "one") return { x: 244, y: 206, w: 30, h: 36 };
+        return { x: 366, y: 206, w: 30, h: 36 };
+      }
+
+      function selectCopy(id) {
+        if (locked()) { needWithdraw(); render(); return; }
+        selected = id;
+        if (counted[id]) {
+          say("选了" + COPY[id].zh + "。这一份已经数过了。", "Selected " + COPY[id].en + ". This copy has already been counted.", false);
+        } else if (!laid) {
+          say("选了" + COPY[id].zh + "。规则还没铺开。先别数。", "Selected " + COPY[id].en + ". The rule is not laid. Do not count yet.", false);
+        } else if (prepared === id) {
+          say("选了" + COPY[id].zh + "。这一份还没数。", "Selected " + COPY[id].en + ". This copy is not counted yet.", false);
+        } else {
+          say("选了" + COPY[id].zh + "。还没准备。", "Selected " + COPY[id].en + ". It is not prepared.", false);
+        }
+        render();
+      }
+      function selectRel(step) {
+        var index = COPIES.indexOf(selected);
+        selectCopy(COPIES[(index + step + COPIES.length) % COPIES.length]);
+      }
+
+      function layRule() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (laid) {
+          say("规则已经铺开。不要再铺一次来把它铺得跟东西一样齐。", "The rule is already laid. Do not lay it again to bring it flush with the things.", true);
+          render();
+          return;
+        }
+        push();
+        laid = true;
+        say("规则铺开了，两边都比东西长。份还没数。", "The rule is laid, and both ends are longer than the things. No copy has been counted.", false);
+        render();
+      }
+
+      function prepareOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!laid) {
+          say("规则还没铺开。份先别数。", "The rule is not laid. The copy stays uncounted.", true);
+          render();
+          return;
+        }
+        if (counted[selected]) {
+          say("这一份已经数过。再准备一次不算第二份。", "This copy has already been counted. Preparing it again does not make a second copy.", true);
+          render();
+          return;
+        }
+        if (prepared === selected) {
+          say("这一份已经准备好了。数它，不指空处。", "This copy is already prepared. Count it, and do not point at the empty place.", true);
+          render();
+          return;
+        }
+        if (prepared && prepared !== selected) {
+          say("准备的是" + COPY[prepared].zh + "。先数它，或收回。", "The prepared copy is " + COPY[prepared].en + ". Count it first, or withdraw.", true);
+          render();
+          return;
+        }
+        push();
+        prepared = selected;
+        say("准备数" + COPY[selected].zh + "。还没数。空位不算。", "Prepared to count " + COPY[selected].en + ". It is not counted yet. The empty place does not count.", false);
+        render();
+      }
+
+      function countOne() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!laid) {
+          say("规则还没铺开。先别数。", "The rule is not laid. Do not count yet.", true);
+          render();
+          return;
+        }
+        if (!prepared) {
+          say("还没准备。先准备数这一份，再数它，不指空处。", "Nothing is prepared. Prepare to count this copy, then count it without pointing at the empty place.", true);
+          render();
+          return;
+        }
+        if (prepared !== selected) {
+          say("准备的是" + COPY[prepared].zh + "。左右选回它，再数。", "The prepared copy is " + COPY[prepared].en + ". Select it again, then count.", true);
+          render();
+          return;
+        }
+        if (counted[selected]) {
+          say("这一份已经数过。再数一次不算第二份。", "This copy has already been counted. Counting it again does not make a second copy.", true);
+          render();
+          return;
+        }
+        push();
+        counted[selected] = true;
+        prepared = "";
+        say(COPY[selected].zh + "数过了。没有指空位。规则仍然更长。", COPY[selected].en + " is counted. No empty place was pointed at. The rule is still longer.", false);
+        render();
+      }
+
+      function pointVoid() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "pointed";
+        prepared = "";
+        if (!laid) {
+          say("还没铺开，就去指空位。空位不是东西。这一页放下。", "An empty place was pointed at before the rule was laid. An empty place is not a thing. This page is put down.", true);
+        } else {
+          say("指回空位了。空位不是东西。这一页放下。", "The count pointed back at an empty place. An empty place is not a thing. This page is put down.", true);
+        }
+        render();
+      }
+
+      function shrinkRule() {
+        if (locked()) { needWithdraw(); render(); return; }
+        push();
+        voidReason = "shrunk";
+        prepared = "";
+        if (!laid) {
+          say("规则还没铺开，就被收成跟东西一样齐。这一页放下。", "The rule was shrunk flush with the things before it was laid. This page is put down.", true);
+        } else {
+          say("规则被收短了。它不再比东西大。这一页放下。", "The rule was shrunk. It is no longer larger than the things. This page is put down.", true);
+        }
+        render();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true);
+          render();
+          return;
+        }
+        restore(history.pop());
+        say("收回了。那一步不自动回来。", "Withdrawn. That step does not return by itself.", false);
+        render();
+      }
+
+      function missingKeep() {
+        if (!laid) return ["规则还没铺开。这一页留不下。", "The rule has not been laid. This sheet cannot be kept."];
+        if (prepared) return ["还有一份没数。数它，或收回。这一页留不下。", "A copy is still prepared. Count it, or withdraw. This sheet cannot be kept."];
+        if (!countedCount()) return ["还没有一份是不指空处数过的。这一页留不下。", "No copy has been counted without pointing at an empty place. This sheet cannot be kept."];
+        return ["这一页留不下。", "This sheet cannot be kept."];
+      }
+
+      function keep() {
+        if (voidReason) {
+          say("已经放下。不要补。要改，先收回。", "Already put down. Do not patch it. Withdraw before changing it.", true);
+          render();
+          return;
+        }
+        if (kept) {
+          say("这一页已经留下。", "This sheet is already kept.", false);
+          render();
+          return;
+        }
+        if (!canKeep()) {
+          var miss = missingKeep();
+          say(miss[0], miss[1], true);
+          render();
+          return;
+        }
+        push();
+        kept = true;
+        say("规则仍然比东西长。这一页留下。", "The rule is still longer than the things. This sheet is kept.", false);
+        render();
+      }
+
+      function reset() {
+        if (kept) {
+          afterZh = "上一页规则仍然比东西长，已经留下。";
+          afterEn = "The last sheet kept a rule still longer than the things.";
+        } else if (voidReason === "pointed") {
+          afterZh = "上一页指回空位，已经放下。";
+          afterEn = "The last sheet pointed back at an empty place and was put down.";
+        } else if (voidReason === "shrunk") {
+          afterZh = "上一页把规则收短，已经放下。";
+          afterEn = "The last sheet shrunk the rule and was put down.";
+        } else if (laid || prepared || countedCount()) {
+          afterZh = "上一页没留下。";
+          afterEn = "The last sheet was not kept.";
+        }
+        page += 1;
+        selected = "one";
+        laid = false;
+        prepared = "";
+        counted = {};
+        voidReason = "";
+        kept = false;
+        history = [];
+        say("另起一页。上一页留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+        render();
+      }
+
+      function advance() {
+        if (locked()) { needWithdraw(); render(); return; }
+        if (!laid) { layRule(); return; }
+        if (prepared && prepared !== selected) {
+          say("准备的是" + COPY[prepared].zh + "。先数它，或收回。", "The prepared copy is " + COPY[prepared].en + ". Count it first, or withdraw.", true);
+          render();
+          return;
+        }
+        if (prepared === selected) { countOne(); return; }
+        if (counted[selected]) {
+          say("这一份已经数过。左右另选一份。", "This copy has already been counted. Choose another with left or right.", true);
+          render();
+          return;
+        }
+        prepareOne();
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function drawRule(drawing, breathe) {
+        if (voidReason === "shrunk") {
+          drawing.appendChild(svgEl("rect", {
+            class: "rule is-void",
+            x: ROW_L,
+            y: RULE_Y,
+            width: ROW_R - ROW_L,
+            height: RULE_H
+          }));
+          drawing.appendChild(textAt("cap is-void", ROW_L, RULE_Y - 10, "收短"));
+          return;
+        }
+        if (!laid) {
+          drawing.appendChild(svgEl("rect", {
+            class: "rule is-ghost",
+            x: ROW_L,
+            y: RULE_Y,
+            width: ROW_R - ROW_L,
+            height: RULE_H
+          }));
+          drawing.appendChild(textAt("slip-line is-empty", 292, RULE_Y + 15, "未铺"));
+          return;
+        }
+        var extra = breathe;
+        var x = LAID_X - extra;
+        var w = LAID_W + extra * 2;
+        var held = kept ? " is-held" : "";
+        drawing.appendChild(svgEl("rect", {
+          class: "rule" + held,
+          x: x,
+          y: RULE_Y,
+          width: w,
+          height: RULE_H
+        }));
+        drawing.appendChild(svgEl("rect", {
+          class: "overhang" + held,
+          x: x,
+          y: RULE_Y,
+          width: Math.max(0, ROW_L - x),
+          height: RULE_H
+        }));
+        drawing.appendChild(svgEl("rect", {
+          class: "overhang" + held,
+          x: ROW_R,
+          y: RULE_Y,
+          width: Math.max(0, (x + w) - ROW_R),
+          height: RULE_H
+        }));
+        drawing.appendChild(textAt(kept ? "cap is-held" : "cap", x, RULE_Y - 10, "比东西长"));
+      }
+
+      function drawSheet(drawing, breathe) {
+        drawRule(drawing, breathe);
+        drawing.appendChild(svgEl("line", { class: "things", x1: ROW_L, y1: 276, x2: ROW_R, y2: 276 }));
+        drawing.appendChild(textAt("lab", ROW_L, 296, "东西"));
+        var gaps = [
+          { x: 244, y: 206, w: 30, h: 36, id: "one" },
+          { x: 366, y: 206, w: 30, h: 36, id: "two" }
+        ];
+        var pointed = voidReason === "pointed" ? gapBox(selected) : null;
+        gaps.forEach(function (gap) {
+          var hit = pointed && pointed.x === gap.x;
+          drawing.appendChild(svgEl("rect", {
+            class: "gap" + (hit ? " is-void" : ""),
+            x: gap.x,
+            y: gap.y,
+            width: gap.w,
+            height: gap.h
+          }));
+          if (!hit) drawing.appendChild(textAt("lab", gap.x + 4, gap.y + 22, "空"));
+        });
+        if (pointed) {
+          drawing.appendChild(svgEl("path", {
+            class: "point",
+            d: "M" + (pointed.x + 6) + " " + (pointed.y + 8) + " L" + (pointed.x + pointed.w - 6) + " " + (pointed.y + pointed.h - 8)
+          }));
+          drawing.appendChild(svgEl("path", {
+            class: "point",
+            d: "M" + (pointed.x + pointed.w - 6) + " " + (pointed.y + 8) + " L" + (pointed.x + 6) + " " + (pointed.y + pointed.h - 8)
+          }));
+          drawing.appendChild(textAt("lab is-void", pointed.x - 2, pointed.y - 6, "指空"));
+        }
+        COPIES.forEach(function (id) {
+          var spec = COPY[id];
+          var cls = "copy";
+          if (counted[id]) cls += " is-counted";
+          else if (voidReason) cls += " is-void";
+          drawing.appendChild(svgEl("rect", {
+            class: cls,
+            x: spec.x,
+            y: CY,
+            width: CW,
+            height: CH
+          }));
+          drawing.appendChild(textAt(counted[id] ? "lab is-held" : "lab", spec.x + 22, CY + 28, spec.zh));
+          if (counted[id]) {
+            drawing.appendChild(svgEl("path", {
+              class: "tally",
+              d: "M" + (spec.x + 28) + " " + (CY + 48) + " V" + (CY + 62)
+            }));
+          }
+          if (prepared === id && !voidReason && !kept) {
+            drawing.appendChild(svgEl("rect", {
+              class: "prep",
+              x: spec.x + 6,
+              y: CY + 6,
+              width: CW - 12,
+              height: CH - 12
+            }));
+          } else if (selected === id && !counted[id] && !voidReason && !kept) {
+            drawing.appendChild(svgEl("rect", {
+              class: "pick",
+              x: spec.x - 5,
+              y: CY - 5,
+              width: CW + 10,
+              height: CH + 10
+            }));
+          }
+        });
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        var state = document.getElementById("state-word");
+        var stateWord = voidReason ? "放下" : kept ? "留下" : (laid && countedCount() > 0) ? "更长" : prepared ? "准备" : laid ? "已铺" : "未铺";
+        state.textContent = stateWord;
+        state.className = "state-word" + (voidReason ? " is-void" : (kept || (laid && countedCount() > 0)) ? " is-held" : "");
+        var pageWord = voidReason ? "放下" : kept ? "留下" : (laid && countedCount() > 0) ? "规则更长" : laid ? "已铺开" : "还没铺开";
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + pageWord;
+        var names = countedIds().map(function (id) { return COPY[id].zh; });
+        var lengthWord = voidReason === "shrunk" ? "收短" : voidReason === "pointed" ? "指空" : longer() && countedCount() > 0 ? "更长" : laid ? "已铺" : "未比";
+        document.getElementById("edge-row").textContent = [
+          laid ? "已铺" : "未铺",
+          names.length ? names.join("、") : "没有份",
+          lengthWord
+        ].join(" · ");
+
+        COPIES.forEach(function (id) {
+          var button = document.getElementById("pick-" + id);
+          var isSel = id === selected && !counted[id];
+          button.className = (isSel ? "is-selected" : "") + (counted[id] ? " is-written" : "") + (prepared === id ? " is-prepared" : "");
+          button.setAttribute("aria-pressed", (isSel || counted[id] || prepared === id) ? "true" : "false");
+        });
+        document.getElementById("lay-rule").className = laid && !voidReason ? "is-on" : "";
+        document.getElementById("prepare-one").className = prepared && !voidReason ? "is-on" : "";
+        document.getElementById("count-one").className = countedCount() > 0 && !voidReason ? "is-on" : "";
+        document.getElementById("point-void").className = "void-btn" + (voidReason === "pointed" ? " is-on" : "");
+        document.getElementById("shrink-rule").className = "void-btn" + (voidReason === "shrunk" ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+
+        var hint = document.getElementById("hint");
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : kept
+            ? "这一页已经留下。要改，先收回。"
+            : canKeep()
+              ? "规则仍然更长。按钮外按回车，留下这一页。"
+              : prepared
+                ? "这一份还没数。上方向键数它，不指空处。"
+                : laid
+                  ? "左右选一份还没数过的。上方向键准备数它。"
+                  : "左右选一份。上方向键先铺开规则。";
+        hint.className = "hint" + (voidReason ? " is-void" : (canKeep() || (laid && countedCount() > 0)) ? " is-ready" : "");
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        var breathe = reduce || voidReason || kept ? 0 : Math.sin(t * 1.2) * 3;
+        drawSheet(drawing, breathe);
+
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "pointed"
+          ? "指回空位了。空位不是东西。这一页放下。"
+          : voidReason === "shrunk"
+            ? "规则被收短了。它不再比东西大。这一页放下。"
+            : kept
+              ? "规则仍然比东西长。这一页留下。"
+              : countedCount() > 0
+                ? "有一份数过了。规则仍然比东西长。"
+                : laid
+                  ? "规则铺开了。份还没数。"
+                  : "规则还没铺开。先别数。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        var nameLine = countedIds().map(function (id) { return COPY[id].zh; }).join("、");
+        var nameEn = countedIds().map(function (id) { return COPY[id].en; }).join(", ");
+        var pointLine = voidReason === "pointed"
+          ? ["指回空位了", "A count pointed back at an empty place"]
+          : ["没有指回空位", "No count pointed back at an empty place"];
+        var shrinkLine = voidReason === "shrunk"
+          ? ["把规则收短了", "The rule was shrunk"]
+          : ["没有把规则收短", "The rule was not shrunk"];
+        [
+          [laid ? "规则铺开了" : "规则还没铺开", laid ? "The rule was laid" : "The rule is not laid"],
+          [nameLine ? "不指空处数过的是" + nameLine : "还没有一份被数过", nameLine ? "Counted without pointing: " + nameEn : "No copy has been counted"],
+          [longer() ? "规则仍然比东西长" : "规则没有比东西长", longer() ? "The rule is still longer than the things" : "The rule is not longer than the things"],
+          pointLine,
+          shrinkLine,
+          [kept ? "这一页留下" : "这一页未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          item.textContent = row[0];
+          var quiet = document.createElement("span");
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有步";
+          var quietEmpty = document.createElement("span");
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            item.textContent = entry.zh;
+            var quiet = document.createElement("span");
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          zh.textContent = afterZh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+      }
+
+      document.getElementById("pick-one").addEventListener("click", function () { selectCopy("one"); });
+      document.getElementById("pick-two").addEventListener("click", function () { selectCopy("two"); });
+      document.getElementById("pick-three").addEventListener("click", function () { selectCopy("three"); });
+      document.getElementById("lay-rule").addEventListener("click", layRule);
+      document.getElementById("prepare-one").addEventListener("click", prepareOne);
+      document.getElementById("count-one").addEventListener("click", countOne);
+      document.getElementById("point-void").addEventListener("click", pointVoid);
+      document.getElementById("shrink-rule").addEventListener("click", shrinkRule);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!note.hidden) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeNote();
+          }
+          return;
+        }
+        var tag = event.target && event.target.tagName;
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); advance(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && tag !== "BUTTON") { event.preventDefault(); keep(); }
+        else if (event.key === "Escape" && tag === "BUTTON") { event.target.blur(); }
+      });
+
+      say("规则还没铺开。先别数。", "The rule is not laid yet. Do not count yet.", false);
+      render();
+
+      function tick(now) {
+        t = reduce ? 0 : now / 1000;
+        if (!reduce && !voidReason && !kept) render();
+        if (!reduce) requestAnimationFrame(tick);
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
