@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-17",
-  "nodeCount": 226,
+  "generatedAt": "2026-12-18",
+  "nodeCount": 227,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4747,6 +4747,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -2,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-18",
+      "date": "2026-12-18",
+      "title_en": "The Still Drawer Keeps the Notch",
+      "title_zh": "静止的抽屉留下那一格",
+      "variable_en": "whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still",
+      "variable_zh": "点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still entered the archive as a clue rather than a label.",
+      "diary_zh": "「点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-18/live/",
+      "archive_url": "../archive/2026/12/2026-12-18/",
+      "gif": "../archive/2026/12/2026-12-18/assets/visual-preview.gif",
+      "x": 39,
+      "y": -30,
+      "z": 0,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4767,7 +4788,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 137
+      "count": 138
     },
     {
       "id": "maintenance",
@@ -5690,6 +5711,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-17"
     ],
     [
+      "2026-12-17",
+      "2026-12-18"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6228,6 +6253,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-10",
       "2026-12-15"
+    ],
+    [
+      "2026-12-13",
+      "2026-12-18"
     ],
     [
       "2026-05-07",

@@ -5205,5 +5205,29 @@
     },
     "bgm": "archive/2026/12/2026-12-17/live/2026-12-17-the-lent-step-returns-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-17/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-18",
+    "source_date": "2026-12-17",
+    "crystallization_date": "2026-12-18",
+    "title_en": "The Still Drawer Keeps the Notch",
+    "title_zh": "静止的抽屉留下那一格",
+    "type": "live",
+    "seed": 20261218,
+    "preview": "archive/2026/12/2026-12-18/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-18/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-18/",
+    "live_url": "archive/2026/12/2026-12-18/live/",
+    "variable_en": "whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still",
+    "variable_zh": "点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉",
+    "brief_en": "The drawer that is already breathing does not take an extra notch. A drawer that is still accepts one notch, and keeps it. The breath continues to open and close by its own step.",
+    "brief_zh": "正在呼吸的那一层不接受额外的一格。静止的抽屉接受一格，并且留下。呼吸继续按自己的步子开合。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-18/live/2026-12-18-the-still-drawer-keeps-the-notch-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-18/assets/visual-preview.gif"
   }
 ]

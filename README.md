@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-18 — The Still Drawer Keeps the Notch / 静止的抽屉留下那一格**<br>
+  Variable / 自由变量：whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still / 点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-18/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-18/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-18/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-18/live/)
 - **2026-12-17 — The Lent Step Returns / 借出的一步会回来**<br>
   Variable / 自由变量：whether a press may keep the extra width between two plates, or that step must be returned / 点按能否把两块板之间多出的宽度留下，还是这一步必须被还回来<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

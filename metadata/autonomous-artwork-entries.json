@@ -2032,6 +2032,22 @@
       "after_zh": "借出的宽度已经回来。两块板仍在，空隙仍按自己的时刻呼吸。",
       "interaction_en": "Before any touch, the gap is already breathing. A press on the left plate or the right plate adds one step at once and records the debt. The debt caps at three steps. One step is returned every eight frames until the debt is clear. A press inside the gap lends no width.",
       "interaction_zh": "还没触碰时，空隙已经在呼吸。点按左板或右板，空隙立刻多出一步，并记下这笔债。债最多三步。之后每八帧还一步，直到债清。点按空隙本身不会借出宽度。"
+    },
+    {
+      "date": "2026-12-18",
+      "slug": "the-still-drawer-keeps-the-notch",
+      "title_en": "The Still Drawer Keeps the Notch",
+      "title_zh": "静止的抽屉留下那一格",
+      "variable_en": "whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still",
+      "variable_zh": "点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉",
+      "seed": 20261218,
+      "file": "2026-12-18-the-still-drawer-keeps-the-notch",
+      "intention_en": "The drawer that is already breathing does not take an extra notch. A drawer that is still accepts one notch, and keeps it. The breath continues to open and close by its own step.",
+      "intention_zh": "正在呼吸的那一层不接受额外的一格。静止的抽屉接受一格，并且留下。呼吸继续按自己的步子开合。",
+      "after_en": "The still drawer still keeps that notch. The middle one is still moving in and out on its own.",
+      "after_zh": "静止的抽屉仍留着那一格。中间一层还在自己进出。",
+      "interaction_en": "Before any touch, the middle drawer is already moving in and out. A press on the upper or lower drawer, while it is still, pulls out one notch and leaves it there. A second press does not add another notch. A press on the moving middle drawer does not rewrite its opening and closing.",
+      "interaction_zh": "还没触碰时，中间一层已经在进出。点按上面或下面静止的抽屉，它拉出一格并停在那里。再点一次，不会再多出一格。点按正在动的中间一层，它的开合不被改写。"
     }
   ]
 }
