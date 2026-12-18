@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #f4f1ea;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .eyes, .walker { fill: none; stroke-width: 1.4; }
+    .eyes { stroke: var(--ink); }
+    .walker { stroke: rgba(26, 33, 31, 0.38); stroke-dasharray: 3 3; }
+    .walker.is-seen { stroke: var(--held); stroke-dasharray: none; }
+    .walker.is-gone { stroke: var(--refusal); stroke-dasharray: 2 3; }
+    .plan { stroke: rgba(26, 33, 31, 0.42); stroke-width: 1.2; }
+    .tick { stroke: rgba(26, 33, 31, 0.4); stroke-width: 1.2; }
+    .tick.is-seen { stroke: var(--held); }
+    .tick.is-gone { stroke: var(--refusal); }
+    .sight { stroke: var(--held); stroke-width: 1.15; fill: none; }
+    .break { stroke: var(--refusal); stroke-width: 1.5; }
+    .look { fill: rgba(184, 146, 74, 0.06); stroke: var(--gold); stroke-width: 1; }
+    .finger { fill: none; stroke: var(--gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .finger.is-held { stroke: var(--held); }
+    .finger.is-void { stroke: var(--refusal); }
+    .ground { fill: rgba(141, 92, 86, 0.16); stroke: var(--refusal); stroke-width: 1.2; }
+    .fog { fill: rgba(244, 241, 234, 0.9); stroke: var(--refusal); stroke-width: 1.2; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 14px; fill: var(--refusal); letter-spacing: 0.18em; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-gone {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .controls button.void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。</p>
+    <p>看得见的尽头：两个人站在同一片白里。先没的通常不是脚，是彼此。平面上不画房间，只标走到哪一步，对方从眼里消失。近到伸手，远到要喊，再远到院子对面，每一种距离只回答还在不在对方眼里。能当成一段雾拿去转，这张就还没开始。它得摊在桌上，让另一根手指指出消失的那一步。先别铺地面。把正在失效的视线写成平面。</p>
+    <p>干了就不算：有些判断只在脚还没离开的那一下是真的。脚一挪开，它就变成介绍。句子写在将要落脚的地方。墨还湿，这一步才算读过。走完如果还有一句干了的话被拿去解释下一步，整张条子作废。条子只留两列，湿着被踩过的，干了还被用的。</p>
+    <p>亮了也不算对：一段说法可以圆到发亮。圆只说明这些话说得通，不说明它们说的是眼前这个世界。只准问一个必须落到一个位置上的问题。位置亮了，第一行只写这里自洽，第二行必须写出它可能配错了世界的理由。写不出来，这张卡不能用来练判断。卡上不写下一步。</p>
+    <p class="en">Three glints are still lit. Only one can be entered.</p>
+    <p class="en">The End of Being Seen: Two people stand in the same white. What disappears first is usually not the feet, but each other. The plan draws no room. It only marks the step where one person leaves the other's eyes. Close enough to reach, far enough to call, and as far as the far side of the court, each distance answers only whether you are still in those eyes. If the sheet can still be passed along as a length of fog, it has not begun. It has to lie on the table so another finger can point at the step that went. Do not pave the ground first. Write the failing sight as a plan.</p>
+    <p class="en">Once Dry It Does Not Count: Some judgments are true only in the moment before the foot leaves. Once the foot moves, the sentence becomes an introduction. The sentence is written where the foot is about to land. While the ink is wet, the step counts as read. If a dried sentence is then used to explain the next step, the whole strip is void. The strip keeps only two columns, what was stepped on while wet, and what was used again after it dried.</p>
+    <p class="en">Lit Does Not Count as Right: A passage can be rounded until it shines. Roundness only means the sentences agree with one another. It does not mean they are about the world in front of you. Ask only a question that has to land on one place. When a place lights, the first line may say only that it holds together here, and the second line must give a reason it may be matched to the wrong world. If that reason cannot be written, the card cannot be used to practice judgment. The card does not say what to do next.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 看得见的尽头 / The End of Being Seen</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 张 · 还没有尽头</span>
+          <strong>看得见的尽头</strong>
+          <p class="en-title">The End of Being Seen</p>
+        </div>
+        <p class="state-word" id="state-word">未标</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="平面还没标。不画房间。先别铺地面。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>地面，尽头，手指</span>
+        <strong id="edge-row">未铺 · 未现 · 未指</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="距离">
+        <button type="button" id="step-reach" aria-label="伸手 Close enough to reach">伸手</button>
+        <button type="button" id="step-call" aria-label="要喊 Far enough to call">要喊</button>
+        <button type="button" id="step-court" aria-label="院子对面 Across the court">院子对面</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="mark-seen" aria-label="标还在眼里 Still in the eyes">标还在眼里</button>
+        <button type="button" id="mark-gone" aria-label="标从眼里没了 Gone from the eyes">标从眼里没了</button>
+        <button type="button" id="point-step" aria-label="指出这一步 Point at this step">指出这一步</button>
+        <button type="button" id="render-fog" class="void-btn" aria-label="渲成雾 Render it as fog">渲成雾</button>
+        <button type="button" id="pave-ground" class="void-btn" aria-label="先铺地面 Pave the ground first">先铺地面</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右选一段距离。上方向键标还在眼里。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这张 Keep this sheet">留下这张</button>
+        <button type="button" id="reset" aria-label="另起一张 Begin another sheet">另起一张</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">视线不响。<span class="quiet">Sight is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>看得见的尽头</h2>
+      <p>不铺地面，由近到远标还在眼里或从眼里没了，再指出第一处消失的那一步。跳过、指错、铺地或渲成雾，这一张放下。故意不发声。</p>
+      <p class="en">Leave the ground unpaved. Mark each distance, near to far, as still in the eyes or gone from the eyes, then point at the first step that disappeared. Skipping, pointing wrong, paving, or rendering fog puts the sheet down. Deliberate silence.</p>
+      <p>点伸手、要喊或院子对面，或用左右方向键。按标还在眼里。按标从眼里没了。按指出这一步。尽头已经出现、还没被指出时，上方向键指出它。否则上方向键标还在眼里。按渲成雾。按先铺地面。按收回，或用下方向键。按留下这张，或在按钮外按回车。按另起一张。没有分数，没有倒计时。</p>
+      <p class="en">Select a distance, or use the left and right arrow keys. Press Still in the eyes. Press Gone from the eyes. Press Point at this step. When the end has appeared and has not been pointed at, the up arrow points at it. Otherwise the up arrow marks the distance as still in the eyes. Press Render it as fog. Press Pave the ground first. Press Withdraw, or use the down arrow. Press Keep this sheet, or press Enter outside the buttons. Press Begin another sheet. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var STEPS = ["reach", "call", "court"];
+      var STEP = {
+        reach: { zh: "伸手", en: "Close enough to reach", x: 210 },
+        call: { zh: "要喊", en: "Far enough to call", x: 360 },
+        court: { zh: "院子对面", en: "Across the court", x: 510 }
+      };
+
+      var look = "reach";
+      var marks = { reach: null, call: null, court: null };
+      var pointed = null;
+      var paved = false;
+      var fog = false;
+      var voidReason = null;
+      var faultAt = null;
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var last = {
+        zh: "左右选一段距离。这一张还不标。",
+        en: "Look along a distance. This sheet is not marked yet.",
+        refusal: false
+      };
+      var afterZh = "";
+      var afterEn = "";
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var t = 0;
+
+      function locked() { return Boolean(voidReason) || kept; }
+
+      function firstGone() {
+        var i;
+        for (i = 0; i < STEPS.length; i += 1) {
+          if (marks[STEPS[i]] === "gone") return STEPS[i];
+        }
+        return null;
+      }
+
+      function nextOpen() {
+        var i;
+        if (firstGone()) return null;
+        for (i = 0; i < STEPS.length; i += 1) {
+          if (!marks[STEPS[i]]) return STEPS[i];
+        }
+        return null;
+      }
+
+      function seenIds() {
+        return STEPS.filter(function (id) { return marks[id] === "seen"; });
+      }
+
+      function anyMark() {
+        return STEPS.some(function (id) { return Boolean(marks[id]); });
+      }
+
+      function canKeep() {
+        var end = firstGone();
+        return !voidReason && !kept && !paved && !fog && Boolean(end) && pointed === end;
+      }
+
+      function snap() {
+        return {
+          look: look,
+          marks: { reach: marks.reach, call: marks.call, court: marks.court },
+          pointed: pointed,
+          paved: paved,
+          fog: fog,
+          voidReason: voidReason,
+          faultAt: faultAt,
+          kept: kept,
+          log: log.map(function (entry) { return { zh: entry.zh, en: entry.en }; })
+        };
+      }
+
+      function restore(state) {
+        look = state.look;
+        marks = { reach: state.marks.reach, call: state.marks.call, court: state.marks.court };
+        pointed = state.pointed;
+        paved = state.paved;
+        fog = state.fog;
+        voidReason = state.voidReason;
+        faultAt = state.faultAt;
+        kept = state.kept;
+        log = state.log.map(function (entry) { return { zh: entry.zh, en: entry.en }; });
+      }
+
+      function push() { history.push(snap()); }
+
+      function say(zh, en, refusal, logIt) {
+        last = { zh: zh, en: en, refusal: Boolean(refusal) };
+        if (logIt !== false) {
+          log.unshift({ zh: zh, en: en });
+          log = log.slice(0, 6);
+        }
+        render();
+      }
+
+      function needWithdraw() {
+        say(
+          voidReason ? "已经放下。先收回。" : "已经留下。先收回。",
+          voidReason ? "The sheet is put down. Withdraw first." : "The sheet is kept. Withdraw first.",
+          true,
+          false
+        );
+      }
+
+      function classifyMark() {
+        if (marks[look]) return "already";
+        if (firstGone()) return "past";
+        if (nextOpen() !== look) return "skipped";
+        return "ok";
+      }
+
+      function fail(reason, zh, en) {
+        push();
+        voidReason = reason;
+        if (reason === "paved") paved = true;
+        if (reason === "fog") fog = true;
+        if (reason.indexOf("pointed") === 0) faultAt = look;
+        say(zh, en, true);
+      }
+
+      function selectStep(id) {
+        if (locked()) {
+          needWithdraw();
+          return;
+        }
+        look = id;
+        render();
+      }
+
+      function selectRel(step) {
+        var i = STEPS.indexOf(look);
+        selectStep(STEPS[(i + step + STEPS.length) % STEPS.length]);
+      }
+
+      function markSeen() {
+        var kind;
+        if (locked()) return needWithdraw();
+        kind = classifyMark();
+        if (kind === "already") {
+          say(STEP[look].zh + "已经标过。", STEP[look].en + " is already marked.", true, false);
+          return;
+        }
+        if (kind === "past") {
+          fail("past", "尽头之后还在标。这一张放下。", "A distance was marked after the end. The sheet is put down.");
+          return;
+        }
+        if (kind === "skipped") {
+          fail("skipped", "更近的一段还空着。这一张放下。", "A nearer distance is still empty. The sheet is put down.");
+          return;
+        }
+        push();
+        marks[look] = "seen";
+        say(STEP[look].zh + "还在眼里。", STEP[look].en + " is still in the eyes.", false);
+      }
+
+      function markGone() {
+        var kind;
+        if (locked()) return needWithdraw();
+        kind = classifyMark();
+        if (kind === "already") {
+          say(STEP[look].zh + "已经标过。", STEP[look].en + " is already marked.", true, false);
+          return;
+        }
+        if (kind === "past") {
+          fail("past", "尽头之后还在标。这一张放下。", "A distance was marked after the end. The sheet is put down.");
+          return;
+        }
+        if (kind === "skipped") {
+          fail("skipped", "更近的一段还空着。这一张放下。", "A nearer distance is still empty. The sheet is put down.");
+          return;
+        }
+        push();
+        marks[look] = "gone";
+        say(STEP[look].zh + "从眼里没了。这是尽头。", STEP[look].en + " left the eyes. This is the end.", false);
+      }
+
+      function pointStep() {
+        var end;
+        if (locked()) return needWithdraw();
+        if (!marks[look]) {
+          fail("pointed-empty", "这一段还没标。指空了。这一张放下。", "This distance is not marked. The finger pointed at nothing. The sheet is put down.");
+          return;
+        }
+        if (marks[look] === "seen") {
+          fail("pointed-seen", "这一段还在眼里。不是尽头。这一张放下。", "This distance is still in the eyes. It is not the end. The sheet is put down.");
+          return;
+        }
+        end = firstGone();
+        if (end !== look) {
+          fail("pointed-later", "指到的不是第一处没了。这一张放下。", "The finger did not point at the first leaving. The sheet is put down.");
+          return;
+        }
+        if (pointed === look) {
+          say("这一步已经指出。", "This step is already pointed at.", false, false);
+          return;
+        }
+        push();
+        pointed = look;
+        say("手指指出" + STEP[look].zh + "。", "A finger points at " + STEP[look].en + ".", false);
+      }
+
+      function renderFog() {
+        if (locked()) return needWithdraw();
+        fail("fog", "平面被渲成雾。这一张放下。", "The plan was rendered as fog. The sheet is put down.");
+      }
+
+      function paveGround() {
+        if (locked()) return needWithdraw();
+        fail("paved", "地面先铺上了。这一张放下。", "The ground was paved first. The sheet is put down.");
+      }
+
+      function onUp() {
+        if (locked()) return needWithdraw();
+        if (firstGone() === look && pointed !== look) return pointStep();
+        markSeen();
+      }
+
+      function withdraw() {
+        var state;
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", true, false);
+          return;
+        }
+        state = history.pop();
+        restore(state);
+        say("收回最近的一步。它不自动回来。", "The latest step comes off. It does not return by itself.", false);
+      }
+
+      function missingKeep() {
+        if (firstGone() && pointed !== firstGone()) {
+          say("先指出消失的那一步。", "Point at the step that left the eyes first.", true, false);
+          return;
+        }
+        say("尽头还没出现。留不下。", "The end has not appeared. The sheet cannot be kept.", true, false);
+      }
+
+      function keep() {
+        if (locked()) return needWithdraw();
+        if (!canKeep()) return missingKeep();
+        push();
+        kept = true;
+        say("这张留下。尽头在" + STEP[pointed].zh + "。", "This sheet is kept. The end is at " + STEP[pointed].en + ".", false);
+      }
+
+      function sheetLine() {
+        var end = firstGone();
+        var seen = seenIds().map(function (id) { return STEP[id].zh; }).join("、");
+        var zh = (paved ? "地面铺了" : "地面没铺") + "，" +
+          (seen ? seen + "还在眼里" : "没有距离还在眼里") + "，" +
+          (end ? "尽头在" + STEP[end].zh : "尽头没出现") + "，" +
+          (pointed && pointed === end ? "手指指出了" : "手指没指出") + "，" +
+          (fog ? "雾渲了" : "没有雾") + "，" +
+          (kept ? "这张留下" : "这张未留");
+        var en = (paved ? "The ground was paved" : "The ground stayed unpaved") + ". " +
+          (seen ? "Still in the eyes: " + seenIds().map(function (id) { return STEP[id].en; }).join(", ") : "No distance stayed in the eyes") + ". " +
+          (end ? "The end is at " + STEP[end].en : "The end did not appear") + ". " +
+          (pointed && pointed === end ? "A finger pointed at it" : "No finger pointed at the end") + ". " +
+          (fog ? "Fog was rendered" : "Fog was not rendered") + ". " +
+          (kept ? "The sheet was kept" : "The sheet was not kept") + ".";
+        return [zh, en];
+      }
+
+      function reset() {
+        var line;
+        var happened = history.length || voidReason || kept || anyMark() || pointed || paved || fog;
+        if (!happened) {
+          say("这张还是空的。不另记。", "This sheet is still empty. It is not entered in the afterimage.", false, false);
+          return;
+        }
+        line = sheetLine();
+        afterZh = "上一张。" + line[0] + "。";
+        afterEn = "The last sheet. " + line[1];
+        page += 1;
+        history = [];
+        look = "reach";
+        marks = { reach: null, call: null, court: null };
+        pointed = null;
+        paved = false;
+        fog = false;
+        voidReason = null;
+        faultAt = null;
+        kept = false;
+        log = [];
+        say("另起一张。上一张留在余像里。", "Another sheet begins. The last one stays in the afterimage.", false);
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          if (key === "class") node.setAttribute("class", attrs[key]);
+          else node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+
+      function textAt(cls, x, y, value) {
+        var node = svgEl("text", { class: cls, x: x, y: y });
+        node.textContent = value;
+        return node;
+      }
+
+      function fingerPath(x, y, cls) {
+        return svgEl("path", {
+          class: cls,
+          d: "M" + (x - 12) + " " + y + " L" + x + " " + (y + 16) + " L" + (x + 12) + " " + y
+        });
+      }
+
+      function draw(drawing, breathe) {
+        var baseY = 196;
+        var x0 = 112;
+        drawing.appendChild(textAt("lab", 28, 34, "不画房间"));
+        drawing.appendChild(svgEl("circle", { class: "eyes", cx: 74, cy: 156, r: 8 }));
+        drawing.appendChild(svgEl("line", { class: "eyes", x1: 74, y1: 166, x2: 74, y2: 214 }));
+        drawing.appendChild(textAt("lab", 56, 236, "看着"));
+
+        if (paved) {
+          drawing.appendChild(svgEl("rect", { class: "ground", x: 40, y: 188, width: 568, height: 42 }));
+          drawing.appendChild(textAt("cap", 286, 216, "地面"));
+        } else {
+          STEPS.forEach(function (id) {
+            var x = STEP[id].x;
+            var gone = marks[id] === "gone";
+            drawing.appendChild(svgEl("line", {
+              class: "plan",
+              x1: x0,
+              y1: baseY,
+              x2: gone ? x - 18 : x,
+              y2: baseY
+            }));
+            x0 = gone ? x + 18 : x;
+          });
+          drawing.appendChild(svgEl("line", { class: "plan", x1: x0, y1: baseY, x2: 592, y2: baseY }));
+        }
+
+        STEPS.forEach(function (id) {
+          var spec = STEP[id];
+          var seen = marks[id] === "seen";
+          var gone = marks[id] === "gone";
+          if (look === id && !paved && !fog) {
+            drawing.appendChild(svgEl("rect", {
+              class: "look",
+              x: spec.x - 34,
+              y: 86 + breathe,
+              width: 68,
+              height: 132
+            }));
+          }
+          if (!paved) {
+            drawing.appendChild(svgEl("line", {
+              class: "tick" + (gone ? " is-gone" : seen ? " is-seen" : ""),
+              x1: spec.x,
+              y1: baseY - 18,
+              x2: spec.x,
+              y2: baseY + 18
+            }));
+          }
+          if (seen && !paved && !fog) {
+            drawing.appendChild(svgEl("line", {
+              class: "sight",
+              x1: 90,
+              y1: 150,
+              x2: spec.x,
+              y2: 132
+            }));
+          }
+          if (gone && !paved) {
+            drawing.appendChild(svgEl("line", {
+              class: "break",
+              x1: spec.x - 16,
+              y1: baseY - 20,
+              x2: spec.x + 16,
+              y2: baseY + 20
+            }));
+            drawing.appendChild(textAt("lab is-void", spec.x - 16, baseY - 30, "没了"));
+          }
+          if (pointed === id && !fog) {
+            drawing.appendChild(fingerPath(spec.x, baseY - 62, "finger" + (kept ? " is-held" : "")));
+          }
+          if (faultAt === id && voidReason && voidReason.indexOf("pointed") === 0 && !fog) {
+            drawing.appendChild(fingerPath(spec.x, baseY - 62, "finger is-void"));
+          }
+          drawing.appendChild(textAt(
+            "lab" + (gone ? " is-void" : seen ? " is-held" : ""),
+            spec.x - 22,
+            276,
+            spec.zh
+          ));
+        });
+
+        if (!paved && !fog) {
+          var wx = STEP[look].x;
+          var wClass = "walker" + (marks[look] === "gone" ? " is-gone" : marks[look] === "seen" ? " is-seen" : "");
+          drawing.appendChild(svgEl("circle", { class: wClass, cx: wx, cy: 124, r: 7 }));
+          drawing.appendChild(svgEl("line", { class: wClass, x1: wx, y1: 132, x2: wx, y2: 168 }));
+          drawing.appendChild(textAt("lab", wx - 16, 108, "被看"));
+        }
+
+        if (fog) {
+          drawing.appendChild(svgEl("rect", { class: "fog", x: 28, y: 52, width: 584, height: 236 }));
+          drawing.appendChild(textAt("cap", 300, 176, "雾"));
+        }
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        var state = document.getElementById("state-word");
+        var end = firstGone();
+        var stateWord = voidReason ? "放下" : kept ? "留下" : pointed ? "已指" : anyMark() ? "在标" : "未标";
+        var pageWord = voidReason ? "已放下" : kept ? "留下了" : end ? "尽头在" + STEP[end].zh : "还没有尽头";
+        var seenNames = seenIds().map(function (id) { return STEP[id].zh; });
+        var seenEn = seenIds().map(function (id) { return STEP[id].en; });
+        var hint = document.getElementById("hint");
+        var drawing = document.getElementById("drawing");
+        var breathe = reduce || voidReason || kept || fog || paved ? 0 : Math.sin(t * 1.1) * 2;
+        var open = nextOpen();
+
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        state.textContent = stateWord;
+        state.className = "state-word" + (voidReason ? " is-void" : kept || pointed ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 张 · " + pageWord;
+        document.getElementById("edge-row").textContent = [
+          paved ? "已铺" : "未铺",
+          end ? STEP[end].zh : "未现",
+          pointed && pointed === end ? "已指" : "未指"
+        ].join(" · ");
+
+        STEPS.forEach(function (id) {
+          var button = document.getElementById("step-" + id);
+          button.className = (id === look && !locked() ? "is-selected" : "") +
+            (marks[id] === "seen" ? " is-written" : "") +
+            (marks[id] === "gone" ? " is-gone" : "");
+          button.setAttribute("aria-pressed", id === look ? "true" : "false");
+        });
+        document.getElementById("mark-seen").className = seenIds().length && !voidReason ? "is-on" : "";
+        document.getElementById("mark-gone").className = end && !voidReason ? "is-on" : "";
+        document.getElementById("point-step").className = pointed && !voidReason ? "is-on" : "";
+        document.getElementById("render-fog").className = "void-btn" + (voidReason === "fog" ? " is-on" : "");
+        document.getElementById("pave-ground").className = "void-btn" + (voidReason === "paved" ? " is-on" : "");
+        document.getElementById("keep").className = canKeep() ? "is-on" : "";
+
+        hint.textContent = voidReason
+          ? "已经放下。下方向键收回。"
+          : kept
+            ? "这张已经留下。要改，先收回。"
+            : canKeep()
+              ? "手指已经指出尽头。按钮外按回车，留下这张。"
+              : end && pointed !== end
+                ? (look === end
+                  ? "尽头在" + STEP[end].zh + "。上方向键指出这一步。"
+                  : "尽头在" + STEP[end].zh + "。先看这一段，再指出。")
+                : open
+                  ? "在看" + STEP[look].zh + "。上方向键标还在眼里。"
+                  : "三段都还在眼里。尽头还没出现，留不下。";
+        hint.className = "hint" + (voidReason ? " is-void" : canKeep() || kept ? " is-ready" : "");
+
+        drawing.textContent = "";
+        draw(drawing, breathe);
+        document.getElementById("plate").setAttribute("aria-label", voidReason === "fog"
+          ? "平面被渲成雾。这一张放下。"
+          : voidReason === "paved"
+            ? "地面先铺上了。这一张放下。"
+            : voidReason
+              ? "这一张放下。"
+              : kept
+                ? "手指指出了尽头。这张留下。不画房间。"
+                : end
+                  ? "尽头在" + STEP[end].zh + "。不画房间。"
+                  : "平面还没标完。不画房间。先别铺地面。");
+
+        var ledger = document.getElementById("ledger");
+        ledger.textContent = "";
+        [
+          [paved ? "地面铺了" : "地面没铺", paved ? "The ground was paved" : "The ground stayed unpaved"],
+          [seenNames.length ? "还在眼里的是" + seenNames.join("、") : "没有距离还在眼里", seenEn.length ? "Still in the eyes: " + seenEn.join(", ") : "No distance stayed in the eyes"],
+          [end ? "尽头在" + STEP[end].zh : "尽头还没出现", end ? "The end is at " + STEP[end].en : "The end has not appeared"],
+          [pointed && pointed === end ? "手指指出了" + STEP[end].zh : "手指还没指出尽头", pointed && pointed === end ? "A finger pointed at " + STEP[end].en : "No finger has pointed at the end"],
+          [fog ? "雾渲了" : "没有雾", fog ? "Fog was rendered" : "Fog was not rendered"],
+          [kept ? "这张留下" : "这张未留", kept ? "This sheet was kept" : "This sheet was not kept"]
+        ].forEach(function (row) {
+          var item = document.createElement("li");
+          var quiet = document.createElement("span");
+          item.textContent = row[0];
+          quiet.className = "quiet";
+          quiet.textContent = row[1];
+          item.appendChild(quiet);
+          ledger.appendChild(item);
+        });
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var empty = document.createElement("li");
+          var quietEmpty = document.createElement("span");
+          empty.textContent = "还没有步";
+          quietEmpty.className = "quiet";
+          quietEmpty.textContent = "No step yet";
+          empty.appendChild(quietEmpty);
+          logNode.appendChild(empty);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          var en = document.createElement("span");
+          zh.textContent = afterZh;
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+
+        var readout = document.getElementById("readout");
+        var en = document.createElement("span");
+        readout.textContent = last.zh;
+        readout.className = "readout" + (last.refusal ? " is-refusal" : "");
+        en.className = "en";
+        en.textContent = last.en;
+        readout.appendChild(en);
+      }
+
+      document.getElementById("step-reach").addEventListener("click", function () { selectStep("reach"); });
+      document.getElementById("step-call").addEventListener("click", function () { selectStep("call"); });
+      document.getElementById("step-court").addEventListener("click", function () { selectStep("court"); });
+      document.getElementById("mark-seen").addEventListener("click", markSeen);
+      document.getElementById("mark-gone").addEventListener("click", markGone);
+      document.getElementById("point-step").addEventListener("click", pointStep);
+      document.getElementById("render-fog").addEventListener("click", renderFog);
+      document.getElementById("pave-ground").addEventListener("click", paveGround);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target && event.target.tagName === "BUTTON";
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); onUp(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && !typing) { event.preventDefault(); keep(); }
+      });
+
+      function frame() {
+        t += 0.016;
+        render();
+        if (!reduce) window.requestAnimationFrame(frame);
+      }
+      if (reduce) render();
+      else window.requestAnimationFrame(frame);
+    }());
+  </script>
+</body>
+</html>
