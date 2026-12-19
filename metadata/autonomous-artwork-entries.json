@@ -2048,6 +2048,22 @@
       "after_zh": "静止的抽屉仍留着那一格。中间一层还在自己进出。",
       "interaction_en": "Before any touch, the middle drawer is already moving in and out. A press on the upper or lower drawer, while it is still, pulls out one notch and leaves it there. A second press does not add another notch. A press on the moving middle drawer does not rewrite its opening and closing.",
       "interaction_zh": "还没触碰时，中间一层已经在进出。点按上面或下面静止的抽屉，它拉出一格并停在那里。再点一次，不会再多出一格。点按正在动的中间一层，它的开合不被改写。"
+    },
+    {
+      "date": "2026-12-20",
+      "slug": "the-dry-bank-refuses-the-brush",
+      "title_en": "The Dry Bank Refuses the Brush",
+      "title_zh": "干岸拒绝那支笔",
+      "variable_en": "whether a press can wet the bank above the tide line",
+      "variable_zh": "点按能否把潮线以上的岸涂湿",
+      "seed": 20261220,
+      "file": "2026-12-20-the-dry-bank-refuses-the-brush",
+      "intention_en": "The tide rises and falls on its own and does not reach the dry bank. A press on the dry bank leaves it dry. A press on the water does not lift the tide across that line.",
+      "intention_zh": "潮线自己升降，到不了干岸。点按干岸，岸还是干的。点按水面，潮线也不被抬过那条界。",
+      "after_en": "The dry bank is still dry. The tide still stays on this side of the line and keeps rising and falling on its own.",
+      "after_zh": "干岸还是干的。潮线仍停在界的这一侧，继续自己的升降。",
+      "interaction_en": "Before any touch, the tide is already moving below that line. A press on the dry bank above the line leaves no wet mark. A press on the water does not rewrite the tide height.",
+      "interaction_zh": "还没触碰时，潮线已经在那条界以下进出。点按界以上的干岸，不会留下湿痕。点按水面，潮线的高度不被改写。"
     }
   ]
 }

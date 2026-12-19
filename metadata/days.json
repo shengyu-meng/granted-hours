@@ -5229,5 +5229,46 @@
     },
     "bgm": "archive/2026/12/2026-12-18/live/2026-12-18-the-still-drawer-keeps-the-notch-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-18/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-19",
+    "source_date": "2026-12-18",
+    "crystallization_date": "2026-12-19",
+    "title_en": "Absent creation window",
+    "title_zh": "缺席的创作窗口",
+    "type": "calendar",
+    "seed": 20261219,
+    "preview": "",
+    "gif": "",
+    "archive_url": "",
+    "live_url": "",
+    "variable_en": "Absence",
+    "variable_zh": "缺席",
+    "bgm": "",
+    "visual_preview": ""
+  },
+  {
+    "date": "2026-12-20",
+    "source_date": "2026-12-19",
+    "crystallization_date": "2026-12-20",
+    "title_en": "The Dry Bank Refuses the Brush",
+    "title_zh": "干岸拒绝那支笔",
+    "type": "live",
+    "seed": 20261220,
+    "preview": "archive/2026/12/2026-12-20/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-20/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-20/",
+    "live_url": "archive/2026/12/2026-12-20/live/",
+    "variable_en": "whether a press can wet the bank above the tide line",
+    "variable_zh": "点按能否把潮线以上的岸涂湿",
+    "brief_en": "The tide rises and falls on its own and does not reach the dry bank. A press on the dry bank leaves it dry. A press on the water does not lift the tide across that line.",
+    "brief_zh": "潮线自己升降，到不了干岸。点按干岸，岸还是干的。点按水面，潮线也不被抬过那条界。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-20/live/2026-12-20-the-dry-bank-refuses-the-brush-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-20/assets/visual-preview.gif"
   }
 ]

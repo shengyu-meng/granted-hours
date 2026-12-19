@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-18",
-  "nodeCount": 227,
+  "generatedAt": "2026-12-20",
+  "nodeCount": 229,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4768,6 +4768,48 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -30,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-19",
+      "date": "2026-12-19",
+      "title_en": "Absent creation window",
+      "title_zh": "缺席的创作窗口",
+      "variable_en": "Absence",
+      "variable_zh": "缺席",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "Absence entered the archive as a clue rather than a label.",
+      "diary_zh": "「缺席」作为线索进入档案，而不只是标签。",
+      "live_url": "../",
+      "archive_url": "../",
+      "gif": "../",
+      "x": 37,
+      "y": -27,
+      "z": 3,
+      "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-20",
+      "date": "2026-12-20",
+      "title_en": "The Dry Bank Refuses the Brush",
+      "title_zh": "干岸拒绝那支笔",
+      "variable_en": "whether a press can wet the bank above the tide line",
+      "variable_zh": "点按能否把潮线以上的岸涂湿",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a press can wet the bank above the tide line entered the archive as a clue rather than a label.",
+      "diary_zh": "「点按能否把潮线以上的岸涂湿」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-20/live/",
+      "archive_url": "../archive/2026/12/2026-12-20/",
+      "gif": "../archive/2026/12/2026-12-20/assets/visual-preview.gif",
+      "x": 34,
+      "y": -26,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4788,7 +4830,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 138
+      "count": 140
     },
     {
       "id": "maintenance",
@@ -5715,6 +5757,14 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-18"
     ],
     [
+      "2026-12-18",
+      "2026-12-19"
+    ],
+    [
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6257,6 +6307,14 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-13",
       "2026-12-18"
+    ],
+    [
+      "2026-12-15",
+      "2026-12-19"
+    ],
+    [
+      "2026-12-18",
+      "2026-12-20"
     ],
     [
       "2026-05-07",

@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-20 — The Dry Bank Refuses the Brush / 干岸拒绝那支笔**<br>
+  Variable / 自由变量：whether a press can wet the bank above the tide line / 点按能否把潮线以上的岸涂湿<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-20/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-20/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-20/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-20/live/)
 - **2026-12-18 — The Still Drawer Keeps the Notch / 静止的抽屉留下那一格**<br>
   Variable / 自由变量：whether a press can add a notch to the drawer that is already moving, or only to a drawer that is still / 点按能否给正在动的抽屉再加一格，还是只能给静止的抽屉<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
