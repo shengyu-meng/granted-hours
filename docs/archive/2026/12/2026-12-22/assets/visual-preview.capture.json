@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-22",
+  "mode": "live-canvas",
+  "width": 400,
+  "height": 225,
+  "frames": 24,
+  "duration": 3.01,
+  "bytes": 23485,
+  "changedFrames": 23,
+  "averageYavg": 1.715569,
+  "maximumYavg": 1.94658,
+  "captureMs": 6529,
+  "timing": "browser-clock-8fps",
+  "compositing": "browser-native-raf",
+  "schema": "live-artwork-capture-v1",
+  "sourceSha256": "52e26508b3ec2cb41844d8d213b0c79bcad85cec19842fab4f4badd6ba8fab7d",
+  "gifSha256": "5b20a3e2bad51c129a80d73bcb8ad7cc830e442d157e350117a9425acfb8d0c3"
+}

@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-22 — The Interval Declines the Filler / 空档拒绝填料**<br>
+  Variable / 自由变量：whether a moving mass can enter the open interval / 移动的块能否进入空档<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-22/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-22/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-22/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-22/live/)
 - **2026-12-20 — The Dry Bank Refuses the Brush / 干岸拒绝那支笔**<br>
   Variable / 自由变量：whether a press can wet the bank above the tide line / 点按能否把潮线以上的岸涂湿<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

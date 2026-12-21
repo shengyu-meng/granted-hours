@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-20",
-  "nodeCount": 229,
+  "generatedAt": "2026-12-22",
+  "nodeCount": 231,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4810,6 +4810,48 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -26,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-21",
+      "date": "2026-12-21",
+      "title_en": "Absent creation window",
+      "title_zh": "缺席的创作窗口",
+      "variable_en": "Absence",
+      "variable_zh": "缺席",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "Absence entered the archive as a clue rather than a label.",
+      "diary_zh": "「缺席」作为线索进入档案，而不只是标签。",
+      "live_url": "../",
+      "archive_url": "../",
+      "gif": "../",
+      "x": 30,
+      "y": -26,
+      "z": 1,
+      "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-22",
+      "date": "2026-12-22",
+      "title_en": "The Interval Declines the Filler",
+      "title_zh": "空档拒绝填料",
+      "variable_en": "whether a moving mass can enter the open interval",
+      "variable_zh": "移动的块能否进入空档",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a moving mass can enter the open interval entered the archive as a clue rather than a label.",
+      "diary_zh": "「移动的块能否进入空档」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-22/live/",
+      "archive_url": "../archive/2026/12/2026-12-22/",
+      "gif": "../archive/2026/12/2026-12-22/assets/visual-preview.gif",
+      "x": 27,
+      "y": -29,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4830,7 +4872,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 140
+      "count": 142
     },
     {
       "id": "maintenance",
@@ -5765,6 +5807,14 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-20"
     ],
     [
+      "2026-12-20",
+      "2026-12-21"
+    ],
+    [
+      "2026-12-21",
+      "2026-12-22"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6315,6 +6365,14 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-18",
       "2026-12-20"
+    ],
+    [
+      "2026-12-19",
+      "2026-12-21"
+    ],
+    [
+      "2026-12-20",
+      "2026-12-22"
     ],
     [
       "2026-05-07",

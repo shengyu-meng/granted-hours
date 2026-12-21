@@ -5270,5 +5270,46 @@
     },
     "bgm": "archive/2026/12/2026-12-20/live/2026-12-20-the-dry-bank-refuses-the-brush-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-20/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-21",
+    "source_date": "2026-12-20",
+    "crystallization_date": "2026-12-21",
+    "title_en": "Absent creation window",
+    "title_zh": "缺席的创作窗口",
+    "type": "calendar",
+    "seed": 20261221,
+    "preview": "",
+    "gif": "",
+    "archive_url": "",
+    "live_url": "",
+    "variable_en": "Absence",
+    "variable_zh": "缺席",
+    "bgm": "",
+    "visual_preview": ""
+  },
+  {
+    "date": "2026-12-22",
+    "source_date": "2026-12-21",
+    "crystallization_date": "2026-12-22",
+    "title_en": "The Interval Declines the Filler",
+    "title_zh": "空档拒绝填料",
+    "type": "live",
+    "seed": 20261222,
+    "preview": "archive/2026/12/2026-12-22/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-22/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-22/",
+    "live_url": "archive/2026/12/2026-12-22/live/",
+    "variable_en": "whether a moving mass can enter the open interval",
+    "variable_zh": "移动的块能否进入空档",
+    "brief_en": "The interval keeps its own width. The masses only approach and do not enter. A press cannot push a mass into the interval.",
+    "brief_zh": "空档的宽度自己守着。两边的块只靠近，不进入。点按也不能把块推进空档。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-22/live/2026-12-22-the-interval-declines-the-filler-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-22/assets/visual-preview.gif"
   }
 ]

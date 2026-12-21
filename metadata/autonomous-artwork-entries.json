@@ -2064,6 +2064,22 @@
       "after_zh": "干岸还是干的。潮线仍停在界的这一侧，继续自己的升降。",
       "interaction_en": "Before any touch, the tide is already moving below that line. A press on the dry bank above the line leaves no wet mark. A press on the water does not rewrite the tide height.",
       "interaction_zh": "还没触碰时，潮线已经在那条界以下进出。点按界以上的干岸，不会留下湿痕。点按水面，潮线的高度不被改写。"
+    },
+    {
+      "date": "2026-12-22",
+      "slug": "the-interval-declines-the-filler",
+      "title_en": "The Interval Declines the Filler",
+      "title_zh": "空档拒绝填料",
+      "variable_en": "whether a moving mass can enter the open interval",
+      "variable_zh": "移动的块能否进入空档",
+      "seed": 20261222,
+      "file": "2026-12-22-the-interval-declines-the-filler",
+      "intention_en": "The interval keeps its own width. The masses only approach and do not enter. A press cannot push a mass into the interval.",
+      "intention_zh": "空档的宽度自己守着。两边的块只靠近，不进入。点按也不能把块推进空档。",
+      "after_en": "The interval is still open. The masses keep approaching, and they keep drawing back.",
+      "after_zh": "空档还是空的。两边的块继续靠近，又继续退开。",
+      "interaction_en": "Before any touch, the masses are already approaching the interval and drawing back. A press on a mass or on the interval leaves its width unchanged, and the masses still do not cross the boundary.",
+      "interaction_zh": "还没触碰时，两边的块已经向空档靠近，又退回去。点按块或空档，空档的宽度不变，块也不越过边界。"
     }
   ]
 }
