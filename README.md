@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-23 — The Spare Ring Keeps the Turn / 备用环留下这一转**<br>
+  Variable / 自由变量：whether a shed turn can be pressed back into the coil / 松开的一转能否被按回线圈<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-23/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-23/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-23/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-23/live/)
 - **2026-12-22 — The Interval Declines the Filler / 空档拒绝填料**<br>
   Variable / 自由变量：whether a moving mass can enter the open interval / 移动的块能否进入空档<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

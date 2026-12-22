@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #f4f1ea;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .room { fill: none; stroke: rgba(26, 33, 31, 0.28); stroke-width: 1.2; }
+    .room.is-on { stroke: var(--held); }
+    .room.is-void { stroke: var(--refusal); }
+    .door { fill: none; stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.4; }
+    .threshold { stroke: rgba(26, 33, 31, 0.4); stroke-width: 1.3; }
+    .threshold.is-clean { stroke: var(--refusal); }
+    .thing { fill: none; stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.4; stroke-linecap: round; }
+    .thing.is-chosen { stroke: var(--held); }
+    .thing.is-look { stroke: var(--gold); }
+    .thing.is-void { stroke: var(--refusal); }
+    .mud { fill: #3c3328; stroke: none; }
+    .mud.is-look { stroke: var(--gold); stroke-width: 1.2; }
+    .look { fill: rgba(184, 146, 74, 0.08); stroke: var(--gold); stroke-width: 1; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 14px; fill: var(--refusal); letter-spacing: 0.18em; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-gone {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .controls button.void-btn.is-on {
+      border-color: rgba(141, 92, 86, 0.7);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button:focus-visible,
+    .controls button:focus-visible,
+    .walk-row button:focus-visible,
+    .note-btn:focus-visible,
+    .note-close:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .void-btn { color: var(--refusal); border-color: rgba(141, 92, 86, 0.55); }
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.55);
+    }
+    .hint.is-ready { color: var(--held); }
+    .hint.is-void { color: var(--refusal); }
+    .readout {
+      margin: 0;
+      min-height: 3.2em;
+      font-size: 14px;
+      color: rgba(26, 33, 31, 0.82);
+    }
+    .readout .en { display: block; margin-top: 3px; color: rgba(26, 33, 31, 0.52); font-size: 12.5px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0; color: var(--bone); }
+    .margin h2 {
+      margin: 18px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .margin .sub {
+      margin: 2px 0 12px;
+      color: rgba(230, 220, 203, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .margin ul { list-style: none; margin: 0; padding: 0; }
+    .margin li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(230, 220, 203, 0.14);
+      font-size: 14px;
+    }
+    .margin li .quiet { display: block; font-size: 12px; }
+    .meta {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .after { margin: 14px 0 0; font-size: 14px; }
+    .after .en { display: block; margin-top: 3px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">授时 · 另一件作品</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+
+  <section class="text-layer" aria-label="文字层">
+    <p>三下还亮着，只有一件能走进去。</p>
+    <p>门口的泥：只选场地里一样会被人碰到的东西。先写下它第一次被做成的房间，再写下后来被送去的房间，然后在门口留一粒不许擦掉的泥。那一粒可以是一道接缝，一处对不上的分辨率，或一句只有第一间房才说得通的尺寸。别人看完要是觉得它本来就长在第二间房，这页还是一份干净的说明。把泥擦掉，交接就又看不见了。</p>
+    <p>相撞才记岁：先标三个真会碰到的地方。每个地方只写它自己的时长，三个时长不能共用同一阵风。没有碰到的时间，哪怕看起来很有年纪，也不写进这张卡。三个点要是还能被读成同一阵风吹过，这张卡先搁下。</p>
+    <p>看懂的删掉：看懂的镜头可以剪掉。看不懂的那一镜留在成片里，旁边不加解释，也不标成失败。站不稳的那些帧要是被换成一条干净的站立，这件东西就只是进度。</p>
+    <p class="en">Three glints are still lit. Only one can be entered.</p>
+    <p class="en">Mud at the Door: Choose only one thing on the ground that a person will actually touch. Write the room where it was first made, then the room it was later sent to, and leave one grain of mud at the door that must not be wiped. That grain may be a seam, a resolution that does not match, or a measure that only makes sense in the first room. If someone finishes the page believing the thing always grew in the second room, the page is still a clean manual. Wipe the mud, and the handoff disappears again.</p>
+    <p class="en">Age Only Where Things Touch: Mark three places that really meet. Each place keeps only its own duration, and the three durations cannot share one gust. Time with no contact, however old it looks, is not written on the card. If the three points can still be read as one gust passing through, set the card down.</p>
+    <p class="en">Delete What Was Understood: A shot that has been understood may be cut. The shot that is still unread stays in the finished piece, with no explanation beside it and without being named a failure. If the frames that cannot stand are replaced by one clean stance, the thing is only progress.</p>
+  </section>
+
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · 门口的泥</p>
+    <section class="sheet" id="sheet" aria-label="门口的泥">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页 · 门口还没有泥</span>
+          <strong>门口的泥</strong>
+          <p class="en-title">Mud at the Door</p>
+        </div>
+        <p class="state-word" id="state-word">未写</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="两间房还没写。门口还没有泥。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row">
+        <span>第一间房，第二间房，那样东西，门口的泥</span>
+        <strong id="edge-row">未写 · 未写 · 未选 · 无泥</strong>
+      </p>
+      <div class="layer-row" role="group" aria-label="这一页上的东西">
+        <button type="button" id="item-rail" aria-label="栏杆 the rail">栏杆</button>
+        <button type="button" id="item-plant" aria-label="会动的植物 the moving plant">会动的植物</button>
+        <button type="button" id="item-seam" aria-label="接缝 the seam">接缝</button>
+        <button type="button" id="item-mismatch" aria-label="对不上的分辨率 the unmatched resolution">对不上的分辨率</button>
+        <button type="button" id="item-measure" aria-label="第一间房的尺寸 the measure of the first room">第一间房的尺寸</button>
+        <button type="button" id="item-clean" aria-label="干净的交出 the clean handoff">干净的交出</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write-first" aria-label="写下第一间房 Write the first room">写下第一间房</button>
+        <button type="button" id="write-second" aria-label="写下第二间房 Write the second room">写下第二间房</button>
+        <button type="button" id="choose" aria-label="选这一样 Choose this one">选这一样</button>
+        <button type="button" id="leave" aria-label="留下这粒泥 Leave this grain">留下这粒泥</button>
+        <button type="button" id="wipe" class="void-btn" aria-label="擦掉泥 Wipe the mud">擦掉泥</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右看一样。先写下第一间房。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这页 Keep this page">留下这页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another page">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">泥不响。<span class="quiet">The mud is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>门口的泥</h2>
+      <p>先写下第一间房，再写下第二间房。只选栏杆或会动的植物。然后在门口留一粒泥，接缝、对不上的分辨率，或第一间房的尺寸。把泥擦掉，或让它看起来本来就长在第二间房，这一页还是说明。故意不发声。</p>
+      <p class="en">Write the first room, then the second. Choose only the rail or the moving plant. Then leave one grain at the door, the seam, the unmatched resolution, or the measure of the first room. Wipe the mud, or let the thing look as if it always grew in the second room, and the page is still a manual. Deliberate silence.</p>
+      <p>点一样东西，或用左右方向键。按写下第一间房。按写下第二间房。按选这一样。按留下这粒泥。看着三粒泥之一、还没留下时，上方向键留下它。看着栏杆或植物时，上方向键选这一样。看着干净的交出时，上方向键擦掉泥。按擦掉泥。按收回，或用下方向键。按留下这页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。</p>
+      <p class="en">Select a thing, or use the left and right arrow keys. Press Write the first room. Press Write the second room. Press Choose this one. Press Leave this grain. When you are looking at one of the three grains and it has not been left, the up arrow leaves it. When you are looking at the rail or the plant, the up arrow chooses it. When you are looking at the clean handoff, the up arrow wipes the mud. Press Wipe the mud. Press Withdraw, or use the down arrow. Press Keep this page, or press Enter outside the buttons. Press Begin another page. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var ITEMS = ["rail", "plant", "seam", "mismatch", "measure", "clean"];
+      var ITEM = {
+        rail: { zh: "栏杆", en: "the rail", kind: "touch" },
+        plant: { zh: "会动的植物", en: "the moving plant", kind: "touch" },
+        seam: { zh: "接缝", en: "the seam", kind: "mud" },
+        mismatch: { zh: "对不上的分辨率", en: "the unmatched resolution", kind: "mud" },
+        measure: { zh: "第一间房的尺寸", en: "the measure of the first room", kind: "mud" },
+        clean: { zh: "干净的交出", en: "the clean handoff", kind: "wipe" }
+      };
+
+      var look = "rail";
+      var first = false;
+      var second = false;
+      var chosen = "";
+      var mud = "";
+      var wiped = false;
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var ledger = [];
+      var afterZh = "";
+      var afterEn = "";
+      var last = {
+        zh: "先写下第一间房。左右看一样。",
+        en: "Write the first room first. Left and right look at one thing.",
+        refusal: false
+      };
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var t = 0;
+
+      function locked() { return Boolean(voidReason) || kept; }
+
+      function canKeep() {
+        return first && second && (chosen === "rail" || chosen === "plant") && ITEM[mud] && ITEM[mud].kind === "mud" && !wiped && !voidReason;
+      }
+
+      function snap() {
+        return {
+          look: look,
+          first: first,
+          second: second,
+          chosen: chosen,
+          mud: mud,
+          wiped: wiped,
+          voidReason: voidReason,
+          kept: kept,
+          log: log.map(function (entry) { return { zh: entry.zh, en: entry.en }; }),
+          last: { zh: last.zh, en: last.en, refusal: last.refusal }
+        };
+      }
+
+      function restore(state) {
+        look = state.look;
+        first = state.first;
+        second = state.second;
+        chosen = state.chosen;
+        mud = state.mud;
+        wiped = state.wiped;
+        voidReason = state.voidReason;
+        kept = state.kept;
+        log = state.log.map(function (entry) { return { zh: entry.zh, en: entry.en }; });
+        last = { zh: state.last.zh, en: state.last.en, refusal: state.last.refusal };
+      }
+
+      function push() { history.push(snap()); }
+
+      function say(zh, en, refusal, logIt) {
+        last = { zh: zh, en: en, refusal: Boolean(refusal) };
+        if (logIt !== false) {
+          log.unshift({ zh: zh, en: en });
+          log = log.slice(0, 6);
+        }
+        render();
+      }
+
+      function needWithdraw() {
+        say(
+          voidReason ? "已经放下。先收回。" : "已经留下。先收回。",
+          voidReason ? "The page is put down. Withdraw first." : "The page is kept. Withdraw first.",
+          true,
+          false
+        );
+      }
+
+      function fail(reason, zh, en) {
+        push();
+        voidReason = reason;
+        if (reason === "wiped") wiped = true;
+        say(zh, en, true);
+      }
+
+      function selectItem(id) {
+        if (locked()) return needWithdraw();
+        look = id;
+        say("在看" + ITEM[id].zh + "。", "Looking at " + ITEM[id].en + ".", false, false);
+      }
+
+      function selectRel(step) {
+        if (locked()) return needWithdraw();
+        var index = ITEMS.indexOf(look);
+        var next = (index + step + ITEMS.length) % ITEMS.length;
+        selectItem(ITEMS[next]);
+      }
+
+      function writeFirst() {
+        if (locked()) return needWithdraw();
+        if (first) {
+          say("第一间房已经写下。不再写一遍。", "The first room is already written. It is not written again.", false, false);
+          return;
+        }
+        push();
+        first = true;
+        say("第一间房写下了。再写它后来被送去的那间。", "The first room is written. Now write the room it was sent to.", false);
+      }
+
+      function writeSecond() {
+        if (locked()) return needWithdraw();
+        if (!first) {
+          return fail("second-first", "第二间房写在第一间房前面。它看起来本来就长在那里。这一页还是说明。", "The second room was written before the first. The thing looks as if it always grew there. This page is still a manual.");
+        }
+        if (second) {
+          say("第二间房已经写下。不再写一遍。", "The second room is already written. It is not written again.", false, false);
+          return;
+        }
+        push();
+        second = true;
+        say("第二间房写下了。门口还要留一粒泥。", "The second room is written. One grain of mud still has to stay at the door.", false);
+      }
+
+      function choose() {
+        if (locked()) return needWithdraw();
+        var item = ITEM[look];
+        if (item.kind === "mud") {
+          return fail("mud-as-thing", "泥不是会被人碰到的那样东西。这一页放下。", "The mud is not the thing a person will touch. This page is put down.");
+        }
+        if (item.kind === "wipe") {
+          return fail("clean-as-thing", "干净的交出被当成那样东西。这一页还是说明。", "The clean handoff was treated as the touched thing. This page is still a manual.");
+        }
+        if (chosen && chosen !== look) {
+          return fail("two-things", "两样都被选了。只准一样被人碰到。这一页放下。", "Two things were chosen. Only one may be touched. This page is put down.");
+        }
+        if (chosen === look) {
+          say(item.zh + "已经选过。不算新的。", item.en + " is already chosen. It is not a new choice.", false, false);
+          return;
+        }
+        push();
+        chosen = look;
+        say(item.zh + "被选中。只此一样。", item.en + " is chosen. Only this one.", false);
+      }
+
+      function leaveMud() {
+        if (locked()) return needWithdraw();
+        var item = ITEM[look];
+        if (item.kind !== "mud") {
+          return fail("not-mud", "这一样不是门口的泥。这一页放下。", "This is not the mud at the door. This page is put down.");
+        }
+        if (!first || !second) {
+          return fail("mud-before-rooms", "两间房还没都写下。泥没有门口可留。这一页放下。", "Both rooms are not written yet. The mud has no door to stay at. This page is put down.");
+        }
+        if (chosen !== "rail" && chosen !== "plant") {
+          return fail("mud-before-thing", "还没选出那件会被人碰到的东西。泥先留在空门口。这一页放下。", "The touched thing has not been chosen. The mud is left at an empty door. This page is put down.");
+        }
+        if (mud && mud !== look) {
+          return fail("second-grain", "第二粒泥开始解释交接。这一页放下。", "A second grain starts explaining the handoff. This page is put down.");
+        }
+        if (mud === look) {
+          say(item.zh + "已经留在门口。不再留一次。", item.en + " is already at the door. It is not left again.", false, false);
+          return;
+        }
+        push();
+        mud = look;
+        say(item.zh + "留在门口。不许擦。", item.en + " stays at the door. It must not be wiped.", false);
+      }
+
+      function wipe() {
+        if (locked()) return needWithdraw();
+        fail("wiped", "泥被擦掉。交接又看不见了。这一页还是说明。", "The mud is wiped. The handoff disappears again. This page is still a manual.");
+      }
+
+      function onUp() {
+        if (ITEM[look].kind === "mud") leaveMud();
+        else if (ITEM[look].kind === "wipe") wipe();
+        else choose();
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", false, false);
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。它不自动回来。", "The latest step comes off. It does not return by itself.", false);
+      }
+
+      function missingKeep() {
+        if (!first) {
+          say("第一间房还没写。留不下。", "The first room has not been written. The page cannot be kept.", true, false);
+          return;
+        }
+        if (!second) {
+          say("第二间房还没写。留不下。", "The second room has not been written. The page cannot be kept.", true, false);
+          return;
+        }
+        if (chosen !== "rail" && chosen !== "plant") {
+          say("还没选出那样会被人碰到的东西。留不下。", "The touched thing has not been chosen. The page cannot be kept.", true, false);
+          return;
+        }
+        say("门口没有那粒泥。它看起来本来就长在第二间房。留不下。", "There is no grain at the door. The thing looks as if it always grew in the second room. The page cannot be kept.", true, false);
+      }
+
+      function keep() {
+        if (locked()) return needWithdraw();
+        if (!canKeep()) return missingKeep();
+        push();
+        kept = true;
+        var grain = ITEM[mud].en.replace(/^the /, "The ");
+        say("这页留下。门口还看得见" + ITEM[mud].zh + "。", "This page is kept. " + grain + " is still visible at the door.", false);
+      }
+
+      function sheetLine() {
+        var zh = (first ? "第一间房写了" : "第一间房没写") + "，" +
+          (second ? "第二间房写了" : "第二间房没写") + "，" +
+          (chosen ? "选了" + ITEM[chosen].zh : "没有选出那样东西") + "，" +
+          (mud ? ITEM[mud].zh + "留在门口" : "门口没有泥") + "，" +
+          (wiped ? "泥被擦过" : "泥没被擦") + "，" +
+          (kept ? "这页留下" : "这页未留");
+        var en = (first ? "The first room was written" : "The first room was not written") + ". " +
+          (second ? "The second room was written" : "The second room was not written") + ". " +
+          (chosen ? ITEM[chosen].en + " was chosen" : "No touched thing was chosen") + ". " +
+          (mud ? ITEM[mud].en + " stayed at the door" : "No mud stayed at the door") + ". " +
+          (wiped ? "The mud was wiped" : "The mud was not wiped") + ". " +
+          (kept ? "The page was kept" : "The page was not kept") + ".";
+        return [zh, en];
+      }
+
+      function reset() {
+        var line;
+        var happened = history.length || first || second || chosen || mud || wiped || voidReason || kept;
+        if (!happened) {
+          say("这页还是空的。不另记。", "This page is still empty. It is not entered in the afterimage.", false, false);
+          return;
+        }
+        line = sheetLine();
+        ledger.unshift({ zh: "第 " + page + " 页。" + line[0] + "。", en: "Page " + page + ". " + line[1] });
+        ledger = ledger.slice(0, 8);
+        afterZh = "上一页。" + line[0] + "。";
+        afterEn = "The last page. " + line[1];
+        page += 1;
+        history = [];
+        look = "rail";
+        first = false;
+        second = false;
+        chosen = "";
+        mud = "";
+        wiped = false;
+        voidReason = "";
+        kept = false;
+        log = [];
+        say("另起一页。上一页留在余像里。", "Another page begins. The last one stays in the afterimage.", false);
+      }
+
+      function svgNS() {
+        return "htt" + "p:" + "/" + "/www" + ".w3" + ".or" + "g/2000/svg";
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(svgNS(), name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        return node;
+      }
+
+      function add(parent, name, attrs) {
+        var node = svgEl(name, attrs);
+        parent.appendChild(node);
+        return node;
+      }
+
+      function roomX(which) {
+        return which === "second" ? 392 : 48;
+      }
+
+      function drawThing(parent, id, x, sway) {
+        var chosenHere = chosen === id;
+        var looking = look === id;
+        var cls = "thing" + (voidReason && looking ? " is-void" : chosenHere ? " is-chosen" : looking ? " is-look" : "");
+        if (id === "rail") {
+          add(parent, "line", { class: cls, x1: x, y1: 214, x2: x + 74, y2: 214 });
+          add(parent, "line", { class: cls, x1: x + 8, y1: 214, x2: x + 8, y2: 168 });
+          add(parent, "line", { class: cls, x1: x + 66, y1: 214, x2: x + 66, y2: 168 });
+          add(parent, "line", { class: cls, x1: x + 8, y1: 176, x2: x + 66, y2: 176 });
+        } else {
+          var lean = reduce ? 0 : Math.sin(sway) * 7;
+          add(parent, "line", { class: cls, x1: x + 28, y1: 214, x2: x + 28 + lean, y2: 156 });
+          add(parent, "line", { class: cls, x1: x + 28, y1: 196, x2: x + 12 + lean * 0.4, y2: 172 });
+          add(parent, "line", { class: cls, x1: x + 28, y1: 188, x2: x + 48 + lean * 0.5, y2: 164 });
+          add(parent, "line", { class: cls, x1: x + 28 + lean, y1: 162, x2: x + 16 + lean, y2: 148 });
+          add(parent, "line", { class: cls, x1: x + 28 + lean, y1: 162, x2: x + 42 + lean, y2: 146 });
+        }
+      }
+
+      function drawMud(parent) {
+        if (!mud || wiped) return;
+        var dx = mud === "seam" ? -16 : mud === "mismatch" ? 0 : 16;
+        var looking = look === mud;
+        add(parent, "ellipse", {
+          class: "mud" + (looking ? " is-look" : ""),
+          cx: 320 + dx,
+          cy: 228,
+          rx: mud === "mismatch" ? 8 : 6,
+          ry: 4
+        });
+        if (mud === "seam") {
+          add(parent, "line", { class: "thing is-chosen", x1: 312, y1: 220, x2: 312, y2: 240 });
+        }
+        if (mud === "measure") {
+          add(parent, "text", { class: "lab is-held", x: 328, y: 246 }).textContent = "只此一间";
+        }
+      }
+
+      function draw(parent) {
+        var sent = Boolean(chosen) && second && (!voidReason || voidReason === "wiped");
+        add(parent, "rect", { class: "room" + (first ? " is-on" : ""), x: 36, y: 48, width: 248, height: 230, rx: 2 });
+        add(parent, "rect", { class: "room" + (voidReason === "second-first" ? " is-void" : second ? " is-on" : ""), x: 356, y: 48, width: 248, height: 230, rx: 2 });
+        add(parent, "line", { class: "door", x1: 300, y1: 78, x2: 300, y2: 214 });
+        add(parent, "line", { class: "door", x1: 340, y1: 78, x2: 340, y2: 214 });
+        add(parent, "line", { class: "threshold" + (wiped ? " is-clean" : ""), x1: 292, y1: 228, x2: 348, y2: 228 });
+        add(parent, "text", { class: "lab" + (first ? " is-held" : ""), x: 48, y: 72 }).textContent = first ? "第一间房" : "还没写";
+        add(parent, "text", { class: "lab" + (voidReason === "second-first" ? " is-void" : second ? " is-held" : ""), x: 368, y: 72 }).textContent = second ? "第二间房" : "还没送去";
+        if (look === "clean" || wiped) {
+          add(parent, "rect", { class: "look", x: 286, y: 96, width: 68, height: 150 });
+        } else if (ITEM[look].kind === "mud") {
+          add(parent, "rect", { class: "look", x: 292, y: 206, width: 56, height: 36 });
+        }
+        var touchIds = [];
+        if (chosen === "rail" || chosen === "plant") touchIds.push(chosen);
+        if ((look === "rail" || look === "plant") && look !== chosen) touchIds.push(look);
+        if (!touchIds.length) touchIds.push("plant");
+        touchIds.forEach(function (id, index) {
+          var place = id === chosen && sent ? "second" : "first";
+          var x = roomX(place) + (place === "first" && index ? 150 : 78);
+          drawThing(parent, id, x, t + index);
+        });
+        drawMud(parent);
+        if (wiped) add(parent, "text", { class: "cap", x: 286, y: 132 }).textContent = "说明";
+        if (kept) add(parent, "text", { class: "lab is-held", x: 286, y: 118 }).textContent = "还在";
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        var word = document.getElementById("state-word");
+        var hint = document.getElementById("hint");
+        var ready = canKeep();
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        word.textContent = voidReason ? "放下" : kept ? "留下" : ready ? "可留" : "未写";
+        word.className = "state-word" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + (mud && !wiped ? "门口有泥" : "门口还没有泥");
+        document.getElementById("edge-row").textContent =
+          (first ? "第一间已写" : "第一间未写") + " · " +
+          (second ? "第二间已写" : "第二间未写") + " · " +
+          (chosen ? ITEM[chosen].zh : "未选") + " · " +
+          (wiped ? "已擦" : mud ? ITEM[mud].zh : "无泥");
+        document.getElementById("plate").setAttribute("aria-label",
+          (first ? "第一间房已写下。" : "第一间房还没写。") +
+          (second ? "第二间房已写下。" : "第二间房还没写。") +
+          (chosen ? ITEM[chosen].zh + "被选中。" : "还没选那样东西。") +
+          (wiped ? "泥被擦掉。" : mud ? ITEM[mud].zh + "留在门口。" : "门口还没有泥。")
+        );
+        hint.textContent = voidReason ? "已经放下。先收回。" : kept ? "这页已留下。要改，先收回。" : ready ? "可以留下这页。泥还在门口。" : "左右看一样。先写下第一间房。";
+        hint.className = "hint" + (voidReason ? " is-void" : ready || kept ? " is-ready" : "");
+        ITEMS.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          var cls = look === id ? "is-selected" : "";
+          if ((id === "rail" || id === "plant") && chosen === id) cls = (cls ? cls + " " : "") + "is-written";
+          if (mud === id && !wiped) cls = (cls ? cls + " " : "") + "is-written";
+          if (id === "clean" && wiped) cls = (cls ? cls + " " : "") + "is-gone";
+          button.className = cls;
+        });
+        document.getElementById("write-first").className = first ? "is-on" : "";
+        document.getElementById("write-second").className = second ? "is-on" : "";
+        document.getElementById("choose").className = chosen ? "is-on" : "";
+        document.getElementById("leave").className = mud && !wiped ? "is-on" : "";
+        document.getElementById("wipe").className = "void-btn" + (wiped ? " is-on" : "");
+        document.getElementById("keep").className = kept ? "is-on" : "";
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        draw(drawing);
+
+        var ledgerNode = document.getElementById("ledger");
+        ledgerNode.textContent = "";
+        if (!ledger.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有上一页。";
+          ledgerNode.appendChild(empty);
+        } else {
+          ledger.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            ledgerNode.appendChild(item);
+          });
+        }
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var none = document.createElement("li");
+          none.textContent = "这一页还没动。";
+          logNode.appendChild(none);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          var en = document.createElement("span");
+          zh.textContent = afterZh;
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+
+        var readout = document.getElementById("readout");
+        var en = document.createElement("span");
+        readout.textContent = last.zh;
+        readout.className = "readout" + (last.refusal ? " is-refusal" : "");
+        en.className = "en";
+        en.textContent = last.en;
+        readout.appendChild(en);
+      }
+
+      ITEMS.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () { selectItem(id); });
+      });
+      document.getElementById("write-first").addEventListener("click", writeFirst);
+      document.getElementById("write-second").addEventListener("click", writeSecond);
+      document.getElementById("choose").addEventListener("click", choose);
+      document.getElementById("leave").addEventListener("click", leaveMud);
+      document.getElementById("wipe").addEventListener("click", wipe);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target && event.target.tagName === "BUTTON";
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); onUp(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && !typing) { event.preventDefault(); keep(); }
+      });
+
+      function frame() {
+        t += 0.016;
+        render();
+        if (!reduce) window.requestAnimationFrame(frame);
+      }
+      if (reduce) render();
+      else window.requestAnimationFrame(frame);
+    }());
+  </script>
+</body>
+</html>
