@@ -415325,6 +415325,36 @@ const timetableDataSource = {
         "gif_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/assets/visual-preview.gif",
         "bgm_url": "https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/live/2026-12-17-the-lent-step-returns-bgm.mp3"
       },
+      "yesterday_flash_entries": [
+        {
+          "kind": "digest",
+          "label_zh": "三条闪光",
+          "label_en": "Three glints",
+          "summary_zh": "停步入册；慢半拍的那一扇；第二件就关上。",
+          "summary_en": "The Stop Enters; The Late Door; The Second Closes.",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/yesterday-flash/assets/text-layer.md",
+          "start": "08:10",
+          "end": "08:11",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-digest",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        },
+        {
+          "kind": "work",
+          "label_zh": "抽出的一件",
+          "label_en": "Entered piece",
+          "summary_zh": "停步入册",
+          "summary_en": "The Stop Enters",
+          "href": "https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-17/yesterday-flash/live/",
+          "start": "08:11",
+          "end": "08:12",
+          "duration_minutes": 1,
+          "footprint_id": "yesterday-flash-work",
+          "origin": "flash",
+          "timezone": "Asia/Shanghai"
+        }
+      ],
       "background_pulses": [
         {
           "origin": "background",
@@ -417983,6 +418013,24 @@ const timetableDataSource = {
           ],
           "layer": "event",
           "classification": "readable_reminder"
+        },
+        {
+          "reading_id": "yesterday-flash-digest",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-digest"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
+        },
+        {
+          "reading_id": "yesterday-flash-work",
+          "source": "yesterday_flash",
+          "source_refs": [
+            "yesterday-flash-work"
+          ],
+          "layer": "event",
+          "classification": "flash_slot"
         },
         {
           "reading_id": "climate-03",
