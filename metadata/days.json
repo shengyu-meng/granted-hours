@@ -5335,5 +5335,29 @@
     },
     "bgm": "archive/2026/12/2026-12-23/live/2026-12-23-the-spare-ring-keeps-the-turn-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-23/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-24",
+    "source_date": "2026-12-23",
+    "crystallization_date": "2026-12-24",
+    "title_en": "The Near Pane Cannot Borrow the Fall",
+    "title_zh": "近处的玻璃借不走下落",
+    "type": "live",
+    "seed": 20261224,
+    "preview": "archive/2026/12/2026-12-24/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-24/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-24/",
+    "live_url": "archive/2026/12/2026-12-24/live/",
+    "variable_en": "whether the near pane can be pressed into the far pane's fall",
+    "variable_zh": "近处的玻璃能否被按进远处的下落",
+    "brief_en": "The near pane only rises. The far pane only falls. A press on the near pane leaves a still mark and does not trade direction. A press on the far pane or on the gap between them leaves the fall where it is.",
+    "brief_zh": "近处的玻璃只向上走，远处的玻璃只向下落。点按近处，留一条不动的痕迹，方向不换。点按远处或中间的空隙，下落仍留在远处。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-24/live/2026-12-24-the-near-pane-cannot-borrow-the-fall-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-24/assets/visual-preview.gif"
   }
 ]

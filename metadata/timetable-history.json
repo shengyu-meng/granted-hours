@@ -9585,6 +9585,37 @@
       "date": "2026-12-22",
       "provenance": "record_based",
       "assigned_residues": []
+    },
+    {
+      "date": "2026-12-23",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "redacted_private",
+          "en": "Discussion, judgment, and advancement",
+          "zh": "讨论、判断与推进",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "20:56",
+          "end": "20:57",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "这一年快要结束了，请写一封信：回顾这一年里认识的我，可以写观察、尚未意识到的东西、提醒、反驳，或一直没说的话；不必讨好，不必为了安慰而安慰，也不必套固定结构，不要只局限于最近的聊天。",
+          "request_en": "The year is nearly over; write a letter that looks back across this year of acquaintance. It may include observations, things not yet noticed, a reminder, a disagreement, or something never said.",
+          "outcome_zh": "我没有找到可以安全公开、并与这封年终来信可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this year-end letter; plans and inferences are not written as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }

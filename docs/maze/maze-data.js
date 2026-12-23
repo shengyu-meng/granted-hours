@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-23",
-  "nodeCount": 232,
+  "generatedAt": "2026-12-24",
+  "nodeCount": 233,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4873,6 +4873,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -32,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-24",
+      "date": "2026-12-24",
+      "title_en": "The Near Pane Cannot Borrow the Fall",
+      "title_zh": "近处的玻璃借不走下落",
+      "variable_en": "whether the near pane can be pressed into the far pane's fall",
+      "variable_zh": "近处的玻璃能否被按进远处的下落",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether the near pane can be pressed into the far pane's fall entered the archive as a clue rather than a label.",
+      "diary_zh": "「近处的玻璃能否被按进远处的下落」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-24/live/",
+      "archive_url": "../archive/2026/12/2026-12-24/",
+      "gif": "../archive/2026/12/2026-12-24/assets/visual-preview.gif",
+      "x": 30,
+      "y": -36,
+      "z": 0,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4893,7 +4914,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 143
+      "count": 144
     },
     {
       "id": "maintenance",
@@ -5840,6 +5861,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-23"
     ],
     [
+      "2026-12-23",
+      "2026-12-24"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6402,6 +6427,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-21",
       "2026-12-23"
+    ],
+    [
+      "2026-12-22",
+      "2026-12-24"
     ],
     [
       "2026-05-07",
