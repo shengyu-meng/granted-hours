@@ -5359,5 +5359,29 @@
     },
     "bgm": "archive/2026/12/2026-12-24/live/2026-12-24-the-near-pane-cannot-borrow-the-fall-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-24/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-25",
+    "source_date": "2026-12-24",
+    "crystallization_date": "2026-12-25",
+    "title_en": "The Hour Keeps Its Width",
+    "title_zh": "这一小时保住自己的宽度",
+    "type": "live",
+    "seed": 20261225,
+    "preview": "archive/2026/12/2026-12-25/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-25/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-25/",
+    "live_url": "archive/2026/12/2026-12-25/live/",
+    "variable_en": "whether a kept mark can widen the hour",
+    "variable_zh": "留下的痕迹能否把这一小时撑宽",
+    "brief_en": "The hour has a fixed width. A gold slab walks from left to right, then starts again at the left. A press inside the bed leaves at most one still notch, and the width does not change.",
+    "brief_zh": "这一小时的宽度是固定的。金色的一块从左走到右，走完又从左边开始。点在床里，最多留下一条不动的刻度，宽度不变。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-25/live/2026-12-25-the-hour-keeps-its-width-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-25/assets/visual-preview.gif"
   }
 ]

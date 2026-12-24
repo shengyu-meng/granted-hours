@@ -2112,6 +2112,22 @@
       "after_zh": "近处还在向上。远处还在下落。借不走的那一下，停在近处。",
       "interaction_en": "Before any touch, the near band rises and the far band falls, and the gap between them does not narrow. A press on the near pane leaves up to two still marks, and neither direction changes. A press on the far pane, on the gap, or on the near pane after those two marks does not borrow the fall.",
       "interaction_zh": "还没触碰时，近处的色带向上走，远处的色带向下落，中间的空隙不收窄。点按近处，最多留下两条不动的痕迹，两边的方向不变。点按远处、空隙，或在两条之后再点近处，都不把下落借过来。"
+    },
+    {
+      "date": "2026-12-25",
+      "slug": "the-hour-keeps-its-width",
+      "title_en": "The Hour Keeps Its Width",
+      "title_zh": "这一小时保住自己的宽度",
+      "variable_en": "whether a kept mark can widen the hour",
+      "variable_zh": "留下的痕迹能否把这一小时撑宽",
+      "seed": 20261225,
+      "file": "2026-12-25-the-hour-keeps-its-width",
+      "intention_en": "The hour has a fixed width. A gold slab walks from left to right, then starts again at the left. A press inside the bed leaves at most one still notch, and the width does not change.",
+      "intention_zh": "这一小时的宽度是固定的。金色的一块从左走到右，走完又从左边开始。点在床里，最多留下一条不动的刻度，宽度不变。",
+      "after_en": "The width is still the same width. The gold slab is still walking. The notch that was kept stays on the mark that was pressed.",
+      "after_zh": "宽度还是原来的宽度。金色的一块还在走。留下的那一条，停在被点中的刻度上。",
+      "interaction_en": "Before any press, the bed width stays put and the gold slab steps right at a fixed pace. A press inside the bed leaves one notch; width and pace stay the same. Another press inside, or a press outside, does not add a notch and does not stretch the width.",
+      "interaction_zh": "还没点的时候，床的宽度不动，金色的一块按固定步长往右走。点在床里，留下一条刻度，宽度和步长都不变。再点床里，或点在床外，刻度不再增加，宽度也不被撑开。"
     }
   ]
 }

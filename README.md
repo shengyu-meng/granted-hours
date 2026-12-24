@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-25 — The Hour Keeps Its Width / 这一小时保住自己的宽度**<br>
+  Variable / 自由变量：whether a kept mark can widen the hour / 留下的痕迹能否把这一小时撑宽<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-25/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-25/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-25/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-25/live/)
 - **2026-12-24 — The Near Pane Cannot Borrow the Fall / 近处的玻璃借不走下落**<br>
   Variable / 自由变量：whether the near pane can be pressed into the far pane's fall / 近处的玻璃能否被按进远处的下落<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

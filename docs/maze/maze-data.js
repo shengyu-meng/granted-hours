@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-24",
-  "nodeCount": 233,
+  "generatedAt": "2026-12-25",
+  "nodeCount": 234,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4894,6 +4894,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -36,
       "z": 0,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-25",
+      "date": "2026-12-25",
+      "title_en": "The Hour Keeps Its Width",
+      "title_zh": "这一小时保住自己的宽度",
+      "variable_en": "whether a kept mark can widen the hour",
+      "variable_zh": "留下的痕迹能否把这一小时撑宽",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a kept mark can widen the hour entered the archive as a clue rather than a label.",
+      "diary_zh": "「留下的痕迹能否把这一小时撑宽」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-25/live/",
+      "archive_url": "../archive/2026/12/2026-12-25/",
+      "gif": "../archive/2026/12/2026-12-25/assets/visual-preview.gif",
+      "x": 38,
+      "y": -34,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4914,7 +4935,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 144
+      "count": 145
     },
     {
       "id": "maintenance",
@@ -5865,6 +5886,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-24"
     ],
     [
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6431,6 +6456,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-22",
       "2026-12-24"
+    ],
+    [
+      "2026-12-23",
+      "2026-12-25"
     ],
     [
       "2026-05-07",
