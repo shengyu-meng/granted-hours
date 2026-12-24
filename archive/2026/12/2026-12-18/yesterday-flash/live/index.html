@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .readout .en, .after .en, .quiet { display: block; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #f4f1ea;
+    }
+    .plate { width: 100%; height: 340px; display: block; }
+    .face { stroke: rgba(26, 33, 31, 0.38); stroke-width: 1.2; fill: none; }
+    .face.is-look { stroke: var(--gold); stroke-width: 1.8; }
+    .face.is-void { stroke: var(--refusal); }
+    .gap { fill: rgba(127, 158, 166, 0.05); stroke: none; }
+    .gap.is-look { fill: rgba(184, 146, 74, 0.14); }
+    .gap.is-held { fill: rgba(109, 84, 36, 0.08); }
+    .gap.is-void { fill: rgba(141, 92, 86, 0.16); }
+    .photo-face { fill: rgba(26, 33, 31, 0.04); stroke: rgba(26, 33, 31, 0.35); stroke-width: 1; }
+    .photo-face.is-look { stroke: var(--gold); }
+    .photo-face.is-void { stroke: var(--refusal); }
+    .weather { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+    .weather.tide { stroke: #3e5960; }
+    .weather.heat { stroke: #b8924a; }
+    .weather.shadow { stroke: #6d7478; }
+    .weather.is-caught { stroke: var(--refusal); }
+    .frame-box { fill: none; stroke: rgba(26, 33, 31, 0.35); stroke-width: 1; }
+    .frame-box.is-look { stroke: var(--gold); stroke-width: 1.6; }
+    .frame-box.is-void { stroke: var(--held); }
+    .frame-box.is-torn { stroke: var(--refusal); }
+    .edge-cut { stroke: rgba(26, 33, 31, 0.55); stroke-width: 1.2; }
+    .tear { stroke: var(--refusal); stroke-width: 1.4; fill: none; }
+    .lab, .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+    .lab { font-size: 11px; fill: rgba(26, 33, 31, 0.55); }
+    .lab.is-void { fill: var(--refusal); }
+    .lab.is-held { fill: var(--held); }
+    .cap { font-size: 14px; fill: var(--refusal); letter-spacing: 0.18em; }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-gone {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .hint { margin: 0; font-size: 14px; }
+    .hint.is-void { color: var(--refusal); }
+    .hint.is-ready { color: var(--held); }
+    .readout { margin: 0; min-height: 3.2em; font-size: 15px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0 8px; }
+    .margin .meta {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .margin h2 {
+      margin: 4px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+    }
+    .margin .sub {
+      margin: 2px 0 8px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(230, 220, 203, 0.45);
+    }
+    .margin ul { list-style: none; padding: 0; margin: 0 0 16px; }
+    .margin li { margin: 0 0 8px; font-size: 14px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">Yesterday's Flash · 昨日闪光</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+  <section class="text-layer">
+    <p>三下还亮着，只有一件能走进去。</p>
+    <p>厚度里的天气：天气不许贴在能被拍下来的面上。它只能住在事先写好的厚度里，一层和另一层之间。每个厚度只准住一种天气。拍边界时，要是天气已经出现在照片里，这一遍就撕掉。</p>
+    <p>要的面：最多五块愿意当面辩护的面。其余都是推出来的，保持灰色，不准长出颜色，也不准得到好听的名字。越界记在背面。</p>
+    <p>选完就住下：还没走进去之前，只选一种气候。先长出来的画面也只能是这一种。真的走到了，下一行只写还成立，或者不成立。解释被划掉，卡还留着。</p>
+    <p class="en">Three glints are still lit. Only one can be entered.</p>
+    <p class="en">Weather in the Thickness: Weather may not sit on a face that can be photographed. It may live only in a thickness written beforehand, between one layer and the next. Each thickness may hold only one weather. Photograph the edge, and if the weather is already in the picture, this pass is torn.</p>
+    <p class="en">The Faces Meant: At most five faces you would defend aloud. The rest are derived, and they stay gray. They may not grow a color, and they may not receive a pleasant name. A trespass is written on the back.</p>
+    <p class="en">Stay After Choosing: Before you walk in, choose only one climate. The picture that grows first may be only that climate. When you actually arrive, the next line may say only that it still holds, or that it does not. An explanation is struck. The card stays.</p>
+  </section>
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · Entered piece</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 页</span>
+          <strong>厚度里的天气</strong>
+          <p class="en-title">Weather in the Thickness</p>
+        </div>
+        <p class="state-word" id="state-word">未住</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 320" role="img" aria-label="三个厚度还空着。边界还没拍。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row"><span id="edge-row">三处未住 · 边界未拍</span><strong>一种天气，只住一处</strong></p>
+      <div class="layer-row" role="group" aria-label="这一页上的去处">
+        <button type="button" id="item-glass" aria-label="两玻之间 between the panes">两玻之间</button>
+        <button type="button" id="item-path" aria-label="照片与路之间 between the photo and the path">照片与路之间</button>
+        <button type="button" id="item-third" aria-label="第三厚度 the third thickness">第三厚度</button>
+        <button type="button" id="item-face" aria-label="可拍的面 the face that can be photographed">可拍的面</button>
+        <button type="button" id="item-frame" aria-label="边界 the edge">边界</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="tide" aria-label="潮线住进来 Seat the tide line">潮线住进来</button>
+        <button type="button" id="heat" aria-label="余热住进来 Seat the residual heat">余热住进来</button>
+        <button type="button" id="shadow" aria-label="水影住进来 Seat the water-shadow">水影住进来</button>
+        <button type="button" id="shoot" aria-label="拍边界 Photograph the edge">拍边界</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右看一处。先让一种天气住进两玻之间。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="留下这页 Keep this page">留下这页</button>
+        <button type="button" id="reset" aria-label="另起一页 Begin another page">另起一页</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">天气不响。<span class="quiet">The weather is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>厚度里的天气</h2>
+      <p>三个事先写好的厚度，各住一种天气。天气不许贴在能被拍下来的面上。拍边界时，照片里要是已经有天气，这一遍就撕掉。故意不发声。</p>
+      <p class="en">Three thicknesses written beforehand, each holding one weather. Weather may not sit on a face that can be photographed. Photograph the edge, and if the weather is already in the picture, this pass is torn. Deliberate silence.</p>
+      <p>点一处，或用左右方向键。按潮线住进来、余热住进来、水影住进来。按拍边界。看着边界时，上方向键拍边界。按收回，或用下方向键。按留下这页，或在按钮外按回车。按另起一页。没有分数，没有倒计时。</p>
+      <p class="en">Select a place, or use the left and right arrow keys. Press Seat the tide line, Seat the residual heat, or Seat the water-shadow. Press Photograph the edge. When you are looking at the edge, the up arrow photographs it. Press Withdraw, or use the down arrow. Press Keep this page, or press Enter outside the buttons. Press Begin another page. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var PLACES = ["glass", "path", "third", "face", "frame"];
+      var PLACE = {
+        glass: { zh: "两玻之间", en: "the gap between the panes", seat: "between the panes" },
+        path: { zh: "照片与路之间", en: "the gap between the photo and the path", seat: "between the photo and the path" },
+        third: { zh: "第三厚度", en: "the third thickness", seat: "in the third thickness" },
+        face: { zh: "可拍的面", en: "the face that can be photographed", seat: "" },
+        frame: { zh: "边界", en: "the edge", seat: "" }
+      };
+      var WEATHER = {
+        tide: { zh: "潮线", en: "The tide line" },
+        heat: { zh: "余热", en: "The residual heat" },
+        shadow: { zh: "水影", en: "The water-shadow" }
+      };
+      var GAPS = ["glass", "path", "third"];
+
+      var look = "glass";
+      var seats = { glass: "", path: "", third: "" };
+      var photo = "";
+      var voidReason = "";
+      var kept = false;
+      var page = 1;
+      var history = [];
+      var log = [];
+      var ledger = [];
+      var afterZh = "";
+      var afterEn = "";
+      var last = {
+        zh: "先让一种天气住进两玻之间。左右看一处。",
+        en: "First seat one weather between the panes. Left and right look at one place.",
+        refusal: false
+      };
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var t = 0;
+
+      function locked() { return Boolean(voidReason) || kept; }
+      function isTorn() { return voidReason.indexOf("torn") === 0; }
+      function filled() { return Boolean(seats.glass && seats.path && seats.third); }
+      function used(kind) {
+        return seats.glass === kind || seats.path === kind || seats.third === kind;
+      }
+      function canKeep() { return filled() && photo === "void" && !voidReason; }
+
+      function snap() {
+        return {
+          look: look,
+          seats: { glass: seats.glass, path: seats.path, third: seats.third },
+          photo: photo,
+          voidReason: voidReason,
+          kept: kept,
+          log: log.map(function (entry) { return { zh: entry.zh, en: entry.en }; }),
+          last: { zh: last.zh, en: last.en, refusal: last.refusal }
+        };
+      }
+
+      function restore(state) {
+        look = state.look;
+        seats = { glass: state.seats.glass, path: state.seats.path, third: state.seats.third };
+        photo = state.photo;
+        voidReason = state.voidReason;
+        kept = state.kept;
+        log = state.log.map(function (entry) { return { zh: entry.zh, en: entry.en }; });
+        last = { zh: state.last.zh, en: state.last.en, refusal: state.last.refusal };
+      }
+
+      function push() { history.push(snap()); }
+
+      function say(zh, en, refusal, logIt) {
+        last = { zh: zh, en: en, refusal: Boolean(refusal) };
+        if (logIt !== false) {
+          log.unshift({ zh: zh, en: en });
+          log = log.slice(0, 6);
+        }
+        render();
+      }
+
+      function needWithdraw() {
+        say(
+          voidReason ? (isTorn() ? "已经撕掉。先收回。" : "已经放下。先收回。") : "已经留下。先收回。",
+          voidReason ? (isTorn() ? "The pass is torn. Withdraw first." : "The page is put down. Withdraw first.") : "The page is kept. Withdraw first.",
+          true,
+          false
+        );
+      }
+
+      function fail(reason, zh, en) {
+        push();
+        voidReason = reason;
+        say(zh, en, true);
+      }
+
+      function selectPlace(id) {
+        if (locked()) return needWithdraw();
+        look = id;
+        say("在看" + PLACE[id].zh + "。", "Looking at " + PLACE[id].en + ".", false, false);
+      }
+
+      function selectRel(step) {
+        if (locked()) return needWithdraw();
+        var index = PLACES.indexOf(look);
+        var next = (index + step + PLACES.length) % PLACES.length;
+        selectPlace(PLACES[next]);
+      }
+
+      function seat(kind) {
+        if (locked()) return needWithdraw();
+        if (used(kind)) {
+          say("这种天气已经住进一个厚度。不再分给第二处。", "This weather already lives in one thickness. It is not given to a second place.", false, false);
+          return;
+        }
+        if (look === "face") {
+          return fail("torn-face", "天气贴在能被拍下来的面上。这一遍撕掉。", "Weather was put on a face that can be photographed. This pass is torn.");
+        }
+        if (look === "frame") {
+          return fail("torn-frame", "天气直接进了边界的照片。这一遍撕掉。", "Weather went straight into the photograph of the edge. This pass is torn.");
+        }
+        if (seats[look]) {
+          say("这个厚度已经住了一种天气。不再住第二种。", "This thickness already holds one weather. It does not hold a second.", false, false);
+          return;
+        }
+        push();
+        seats[look] = kind;
+        say(
+          PLACE[look].zh + "住进了" + WEATHER[kind].zh + "。它不在面上。",
+          WEATHER[kind].en + " now lives " + PLACE[look].seat + ". It is not on a face.",
+          false
+        );
+      }
+
+      function photograph() {
+        if (locked()) return needWithdraw();
+        if (look === "frame") {
+          if (!filled()) {
+            return fail("down-early", "三个厚度还没各住一种天气。边界还拍不得。这一页放下。", "The three thicknesses do not yet each hold one weather. The edge cannot be photographed yet. This page is put down.");
+          }
+          if (photo === "void") {
+            say("边界已经拍过。照片里仍然没有天气。", "The edge is already photographed. The picture still has no weather.", false, false);
+            return;
+          }
+          push();
+          photo = "void";
+          say("拍到的边界是空的。天气还在厚度里。", "The photographed edge is empty. The weather is still in the thickness.", false);
+          return;
+        }
+        if (look === "glass" || look === "path" || look === "third") {
+          if (seats[look]) {
+            return fail("torn-gap", "拍到了厚度里的天气。天气进了照片。这一遍撕掉。", "The photograph caught the weather in the thickness. The weather is in the picture. This pass is torn.");
+          }
+          return fail("down-empty-gap", "拍的是还空着的厚度，不是边界。这一页放下。", "What was photographed is an empty thickness, not the edge. This page is put down.");
+        }
+        return fail("down-face", "拍的是能被拍的面，不是边界。这一页放下。", "What was photographed is a face that can be photographed, not the edge. This page is put down.");
+      }
+
+      function onUp() {
+        if (look === "frame") return photograph();
+        if (locked()) return needWithdraw();
+        if (look === "face") {
+          say("看着能被拍的面。天气若住到这里，这一遍就撕掉。", "Looking at the face that can be photographed. If weather is seated here, this pass is torn.", false, false);
+          return;
+        }
+        say("看着" + PLACE[look].zh + "。选一种天气住进来。", "Looking at " + PLACE[look].en + ". Choose one weather to seat here.", false, false);
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", false, false);
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。它不自动回来。", "The latest step comes off. It does not return by itself.", false);
+      }
+
+      function keep() {
+        if (voidReason || kept) return needWithdraw();
+        if (!filled()) {
+          say("三个厚度还没各住一种天气。留不下。", "The three thicknesses do not yet each hold one weather. The page cannot be kept.", true, false);
+          return;
+        }
+        if (photo !== "void") {
+          say("边界还没拍成一张空照片。留不下。", "The edge has not been photographed as an empty picture. The page cannot be kept.", true, false);
+          return;
+        }
+        push();
+        kept = true;
+        say("这一页留下。天气在厚度里，照片是空的。", "This page is kept. The weather is in the thickness, and the picture is empty.", false);
+      }
+
+      function reset() {
+        var happened = history.length || filled() || photo || voidReason || kept || log.length;
+        if (!happened) {
+          say("这一页还是空的。", "This page is still empty.", false, false);
+          return;
+        }
+        var stamp = kept ? "留下" : isTorn() ? "撕掉" : voidReason ? "放下" : "未留";
+        var stampEn = kept ? "kept" : isTorn() ? "torn" : voidReason ? "put down" : "not kept";
+        ledger.unshift({ zh: "第 " + page + " 页 · " + stamp, en: "Page " + page + ". " + stampEn });
+        ledger = ledger.slice(0, 6);
+        afterZh = "上一页" + stamp + "。天气没有被记下响声。";
+        afterEn = "The previous page was " + stampEn + ". No sound of the weather was kept.";
+        page += 1;
+        look = "glass";
+        seats = { glass: "", path: "", third: "" };
+        photo = "";
+        voidReason = "";
+        kept = false;
+        history = [];
+        log = [];
+        say("另起一页。先让一种天气住进两玻之间。", "Another page. First seat one weather between the panes.", false, false);
+      }
+
+      function add(parent, name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        parent.appendChild(node);
+        return node;
+      }
+
+      function drift(phase) {
+        if (reduce) return 168;
+        return 150 + Math.sin(t * 0.65 + phase) * 62;
+      }
+
+      function drawWeather(parent, kind, x, y, caught) {
+        var cls = "weather " + kind + (caught ? " is-caught" : "");
+        if (kind === "tide") {
+          add(parent, "path", { class: cls, d: "M " + (x - 22) + " " + y + " q 11 -8 22 0 t 22 0" });
+        } else if (kind === "heat") {
+          add(parent, "path", { class: cls, d: "M " + (x - 14) + " " + (y + 8) + " q 14 -18 28 0" });
+          add(parent, "path", { class: cls, d: "M " + (x - 8) + " " + (y + 8) + " q 8 -10 16 0" });
+        } else {
+          add(parent, "line", { class: cls, x1: x - 14, y1: y + 8, x2: x + 10, y2: y - 8 });
+          add(parent, "line", { class: cls, x1: x - 4, y1: y + 8, x2: x + 16, y2: y - 6 });
+        }
+      }
+
+      function draw(parent) {
+        var faceClass = "face" + (voidReason === "torn-face" ? " is-void" : look === "face" ? " is-look" : "");
+        var photoClass = "photo-face" + (voidReason === "torn-face" || voidReason === "down-face" ? " is-void" : look === "face" ? " is-look" : "");
+        add(parent, "line", { class: faceClass, x1: 48, y1: 42, x2: 430, y2: 42 });
+        var gapGlass = "gap" + (voidReason === "torn-gap" && look === "glass" ? " is-void" : seats.glass ? " is-held" : "") + (look === "glass" && !voidReason ? " is-look" : "");
+        add(parent, "rect", { class: gapGlass, x: 48, y: 50, width: 382, height: 40 });
+        add(parent, "line", { class: faceClass, x1: 48, y1: 98, x2: 430, y2: 98 });
+        add(parent, "rect", { class: photoClass, x: 48, y: 118, width: 382, height: 28 });
+        var gapPath = "gap" + (voidReason === "torn-gap" && look === "path" ? " is-void" : seats.path ? " is-held" : "") + (look === "path" && !voidReason ? " is-look" : "");
+        add(parent, "rect", { class: gapPath, x: 48, y: 156, width: 382, height: 40 });
+        add(parent, "line", { class: faceClass, x1: 48, y1: 206, x2: 430, y2: 206 });
+        var gapThird = "gap" + (voidReason === "torn-gap" && look === "third" ? " is-void" : seats.third ? " is-held" : "") + (look === "third" && !voidReason ? " is-look" : "");
+        add(parent, "rect", { class: gapThird, x: 48, y: 224, width: 382, height: 40 });
+        add(parent, "line", { class: faceClass, x1: 48, y1: 272, x2: 430, y2: 272 });
+
+        if (seats.glass) drawWeather(parent, seats.glass, drift(0.2), 70, false);
+        if (seats.path) drawWeather(parent, seats.path, drift(1.4), 176, false);
+        if (seats.third) drawWeather(parent, seats.third, drift(2.3), 244, false);
+
+        var frameClass = "frame-box" + (isTorn() && (voidReason === "torn-frame" || voidReason === "torn-gap") ? " is-torn" : photo === "void" ? " is-void" : look === "frame" ? " is-look" : "");
+        add(parent, "rect", { class: frameClass, x: 492, y: 42, width: 112, height: 230, rx: 2 });
+        add(parent, "line", { class: "edge-cut", x1: 548, y1: 58, x2: 548, y2: 254 });
+        if (photo === "void" && !isTorn()) {
+          add(parent, "text", { class: "lab is-held", x: 512, y: 168 }).textContent = "空";
+        } else if (!isTorn()) {
+          add(parent, "text", { class: "lab", x: 508, y: 168 }).textContent = "未拍";
+        }
+        if (isTorn() && (voidReason === "torn-gap" || voidReason === "torn-frame")) {
+          var caught = voidReason === "torn-frame" ? "tide" : (seats[look] || "heat");
+          drawWeather(parent, caught, 548, 150, true);
+          add(parent, "text", { class: "cap", x: 512, y: 196 }).textContent = "入镜";
+        }
+        if (isTorn()) {
+          add(parent, "path", { class: "tear", d: "M 36 28 L 250 150 L 210 168 L 470 300" });
+          add(parent, "text", { class: "cap", x: 250, y: 36 }).textContent = "撕掉";
+        }
+
+        add(parent, "text", { class: "lab" + (seats.glass ? " is-held" : ""), x: 56, y: 64 }).textContent = seats.glass ? WEATHER[seats.glass].zh : "两玻之间";
+        add(parent, "text", { class: "lab", x: 56, y: 136 }).textContent = "旧照片";
+        add(parent, "text", { class: "lab" + (seats.path ? " is-held" : ""), x: 56, y: 172 }).textContent = seats.path ? WEATHER[seats.path].zh : "照片与路";
+        add(parent, "text", { class: "lab", x: 56, y: 200 }).textContent = "后来的路";
+        add(parent, "text", { class: "lab" + (seats.third ? " is-held" : ""), x: 56, y: 240 }).textContent = seats.third ? WEATHER[seats.third].zh : "第三厚度";
+        add(parent, "text", { class: "lab" + (look === "frame" ? " is-held" : ""), x: 508, y: 58 }).textContent = "边界";
+      }
+
+      function weatherName(kind) { return kind ? WEATHER[kind].zh : "未住"; }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        var word = document.getElementById("state-word");
+        var hint = document.getElementById("hint");
+        var ready = canKeep();
+        sheet.className = "sheet" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        word.textContent = voidReason ? (isTorn() ? "撕掉" : "放下") : kept ? "留下" : ready ? "可留" : photo === "void" ? "空边" : filled() ? "可拍" : (seats.glass || seats.path || seats.third) ? "在住" : "未住";
+        word.className = "state-word" + (voidReason ? " is-void" : kept ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + page + " 页 · " + (photo === "void" ? "边界已空" : filled() ? "三处已住" : "厚度未满");
+        document.getElementById("edge-row").textContent =
+          "两玻 " + weatherName(seats.glass) + " · 路间 " + weatherName(seats.path) + " · 第三 " + weatherName(seats.third) + " · " + (photo === "void" ? "边界空" : "边界未拍");
+        document.getElementById("plate").setAttribute("aria-label",
+          (seats.glass ? "两玻之间住着" + WEATHER[seats.glass].zh + "。" : "两玻之间还空着。") +
+          (seats.path ? "照片与路之间住着" + WEATHER[seats.path].zh + "。" : "照片与路之间还空着。") +
+          (seats.third ? "第三厚度住着" + WEATHER[seats.third].zh + "。" : "第三厚度还空着。") +
+          (photo === "void" ? "边界的照片是空的。" : "边界还没拍。") +
+          (voidReason ? (isTorn() ? "这一遍撕掉了。" : "这一页放下了。") : "")
+        );
+        hint.textContent = voidReason ? (isTorn() ? "已经撕掉。先收回。" : "已经放下。先收回。") : kept ? "这页已留下。要改，先收回。" : ready ? "可以留下这页。天气还在厚度里。" : "左右看一处。先让一种天气住进厚度。";
+        hint.className = "hint" + (voidReason ? " is-void" : ready || kept ? " is-ready" : "");
+        PLACES.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          var cls = look === id ? "is-selected" : "";
+          if (GAPS.indexOf(id) !== -1 && seats[id]) cls = (cls ? cls + " " : "") + "is-written";
+          if (id === "frame" && photo === "void") cls = (cls ? cls + " " : "") + "is-written";
+          if (id === "face" && voidReason === "torn-face") cls = (cls ? cls + " " : "") + "is-gone";
+          if (id === "frame" && (voidReason === "torn-frame" || voidReason === "torn-gap")) cls = (cls ? cls + " " : "") + "is-gone";
+          button.className = cls;
+        });
+        ["tide", "heat", "shadow"].forEach(function (kind) {
+          document.getElementById(kind).className = used(kind) ? "is-on" : "";
+        });
+        document.getElementById("shoot").className = photo === "void" ? "is-on" : "";
+        document.getElementById("keep").className = kept ? "is-on" : "";
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        draw(drawing);
+
+        var ledgerNode = document.getElementById("ledger");
+        ledgerNode.textContent = "";
+        if (!ledger.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有上一页。";
+          ledgerNode.appendChild(empty);
+        } else {
+          ledger.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            ledgerNode.appendChild(item);
+          });
+        }
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var none = document.createElement("li");
+          none.textContent = "这一页还没动。";
+          logNode.appendChild(none);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          var en = document.createElement("span");
+          zh.textContent = afterZh;
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+
+        var readout = document.getElementById("readout");
+        var en = document.createElement("span");
+        readout.textContent = last.zh;
+        readout.className = "readout" + (last.refusal ? " is-refusal" : "");
+        en.className = "en";
+        en.textContent = last.en;
+        readout.appendChild(en);
+      }
+
+      PLACES.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () { selectPlace(id); });
+      });
+      document.getElementById("tide").addEventListener("click", function () { seat("tide"); });
+      document.getElementById("heat").addEventListener("click", function () { seat("heat"); });
+      document.getElementById("shadow").addEventListener("click", function () { seat("shadow"); });
+      document.getElementById("shoot").addEventListener("click", photograph);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("keep").addEventListener("click", keep);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target && event.target.tagName === "BUTTON";
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); onUp(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && !typing) { event.preventDefault(); keep(); }
+      });
+
+      function frame() {
+        t += 0.016;
+        render();
+        if (!reduce) window.requestAnimationFrame(frame);
+      }
+      if (reduce) render();
+      else window.requestAnimationFrame(frame);
+    }());
+  </script>
+</body>
+</html>
