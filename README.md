@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-26 — The Bone Lane Gives The Height Back / 骨线把高度还回去**<br>
+  Variable / 自由变量：whether a lent height can remain on the bone lane / 借出的高度能否留在骨线上<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-26/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-26/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-26/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-26/live/)
 - **2026-12-25 — The Hour Keeps Its Width / 这一小时保住自己的宽度**<br>
   Variable / 自由变量：whether a kept mark can widen the hour / 留下的痕迹能否把这一小时撑宽<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

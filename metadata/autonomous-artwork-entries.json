@@ -2128,6 +2128,22 @@
       "after_zh": "宽度还是原来的宽度。金色的一块还在走。留下的那一条，停在被点中的刻度上。",
       "interaction_en": "Before any press, the bed width stays put and the gold slab steps right at a fixed pace. A press inside the bed leaves one notch; width and pace stay the same. Another press inside, or a press outside, does not add a notch and does not stretch the width.",
       "interaction_zh": "还没点的时候，床的宽度不动，金色的一块按固定步长往右走。点在床里，留下一条刻度，宽度和步长都不变。再点床里，或点在床外，刻度不再增加，宽度也不被撑开。"
+    },
+    {
+      "date": "2026-12-26",
+      "slug": "the-bone-lane-gives-the-height-back",
+      "title_en": "The Bone Lane Gives The Height Back",
+      "title_zh": "骨线把高度还回去",
+      "variable_en": "whether a lent height can remain on the bone lane",
+      "variable_zh": "借出的高度能否留在骨线上",
+      "seed": 20261226,
+      "file": "2026-12-26-the-bone-lane-gives-the-height-back",
+      "intention_en": "A gold block walks downward inside a cold vertical lane, then appears again at the top. A press in the cold lane lends that height to the bone lane; the lent block returns to the bottom and disappears. It does not stay.",
+      "intention_zh": "冷色的竖道里，一块金色向下走，走到头又从上面出现。点在冷道里，骨色的竖道会借到同样的高度，然后那一块回到底部并消失，不留下来。",
+      "after_en": "The bone lane is empty again. The gold block is still walking downward in the cold lane. The lent height did not remain.",
+      "after_zh": "骨道又空了。金块还在冷道里向下走。被借出的高度没有留下来。",
+      "interaction_en": "Before any press, the gold block steps downward only inside the cold lane, and the bone lane is empty. A press in the cold lane places one lent block of the same height in the bone lane; the gold block stays in the cold lane. The lent block returns to the bottom and disappears. Another press in the cold lane, a press in the bone lane, or a press outside both lanes does not leave a second block and does not move the gold block across.",
+      "interaction_zh": "还没点的时候，金块只在冷道里按固定步长向下走，骨道是空的。点在冷道里，骨道出现一块同样高度的借出，金块仍留在冷道。借出的一块走回底部后消失。再点冷道、点骨道，或点在两道之外，都不会留下第二块，也不会把金块搬到骨道。"
     }
   ]
 }

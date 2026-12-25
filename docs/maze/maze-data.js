@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-25",
-  "nodeCount": 234,
+  "generatedAt": "2026-12-26",
+  "nodeCount": 235,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4915,6 +4915,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -34,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-26",
+      "date": "2026-12-26",
+      "title_en": "The Bone Lane Gives The Height Back",
+      "title_zh": "骨线把高度还回去",
+      "variable_en": "whether a lent height can remain on the bone lane",
+      "variable_zh": "借出的高度能否留在骨线上",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a lent height can remain on the bone lane entered the archive as a clue rather than a label.",
+      "diary_zh": "「借出的高度能否留在骨线上」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-26/live/",
+      "archive_url": "../archive/2026/12/2026-12-26/",
+      "gif": "../archive/2026/12/2026-12-26/assets/visual-preview.gif",
+      "x": 40,
+      "y": -35,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4935,7 +4956,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 145
+      "count": 146
     },
     {
       "id": "maintenance",
@@ -5890,6 +5911,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-25"
     ],
     [
+      "2026-12-25",
+      "2026-12-26"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6460,6 +6485,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-23",
       "2026-12-25"
+    ],
+    [
+      "2026-12-24",
+      "2026-12-26"
     ],
     [
       "2026-05-07",

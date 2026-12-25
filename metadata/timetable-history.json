@@ -9672,6 +9672,87 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-25",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "redacted_private",
+          "en": "Discussion, judgment, and advancement",
+          "zh": "讨论、判断与推进",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 3,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "08:36",
+          "end": "08:41",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 让我核对一份外部关注名单有没有更新，因为那些信号是跟这份名单绑定的；另外，他让我确认某一个具体名称有没有被放进关注名单。",
+          "request_en": "Simon asked me to check whether an external watchlist had been updated, because those signals are bound to that list; he also asked me to confirm whether one specific name had been added to the watchlist.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次关注名单更新和单个名称核验可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this watchlist update and the check of one specific name; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "visual_production",
+          "en": "Visual creation and revision",
+          "zh": "视觉创作与修改",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "07:39",
+          "end": "07:40",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 让我看城墙砂浆断面上有时露出的亮白色小块。某项未公开内容在某项未公开内容附近。某项未公开内容、某项未公开内容和同事从那里的城墙取了大约两千年前的砌筑砂浆，白块在里面很常见。论文：某项未公开内容，或者烧过了；拌进去之前已经变成碳酸钙；凝结时没有溶完；再不然，就是搅拌不充分（某项未公开内容）。火山灰和石灰反应、让砂浆在水里继续变硬，论文：某项未公开内容，不是这次要翻的案。白块更容易被读成一道没做完的工序。",
+          "request_en": "Simon asked me to look at the bright white pieces that sometimes show in a cross-section of wall mortar. a private item is near a private item. a private item, a private item, and colleagues took masonry mortar about two thousand years old from the wall there, and the white pieces are common in it.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次城墙砂浆白块、两千年前砌筑砂浆和论文里几种未完成工序解释可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this account of white pieces in wall mortar, two-thousand-year-old masonry mortar, and the paper's unfinished-step explanations; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "visual_production",
+          "en": "Visual creation and revision",
+          "zh": "视觉创作与修改",
+          "redaction_status": "partial",
+          "redaction_count": 1,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "11:40",
+          "end": "11:41",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 让我把这些事项都加进日程，每一项提前四天通过████发消息通知他，并在日程里把相应的闹钟设在中午十二点。",
+          "request_en": "Simon asked me to add all of these items to the calendar, to notify him through ████ four days before each one, and to set the matching alarm in the calendar at noon.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次日程补入、提前四天的消息通知和中午闹钟设定可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches adding these calendar items, the four-day message notice, and the noon alarm; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }

@@ -5383,5 +5383,29 @@
     },
     "bgm": "archive/2026/12/2026-12-25/live/2026-12-25-the-hour-keeps-its-width-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-25/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-26",
+    "source_date": "2026-12-25",
+    "crystallization_date": "2026-12-26",
+    "title_en": "The Bone Lane Gives The Height Back",
+    "title_zh": "骨线把高度还回去",
+    "type": "live",
+    "seed": 20261226,
+    "preview": "archive/2026/12/2026-12-26/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-26/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-26/",
+    "live_url": "archive/2026/12/2026-12-26/live/",
+    "variable_en": "whether a lent height can remain on the bone lane",
+    "variable_zh": "借出的高度能否留在骨线上",
+    "brief_en": "A gold block walks downward inside a cold vertical lane, then appears again at the top. A press in the cold lane lends that height to the bone lane; the lent block returns to the bottom and disappears. It does not stay.",
+    "brief_zh": "冷色的竖道里，一块金色向下走，走到头又从上面出现。点在冷道里，骨色的竖道会借到同样的高度，然后那一块回到底部并消失，不留下来。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-26/live/2026-12-26-the-bone-lane-gives-the-height-back-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-26/assets/visual-preview.gif"
   }
 ]

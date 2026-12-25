@@ -871,6 +871,16 @@
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },
+    "42bee1e69852c8be4898e0752d746f62603dabfd2d0ce999dfc32e059ae79850": {
+      "date": "2026-12-25",
+      "category": "visual_production",
+      "request_zh": "Simon 让我把这些事项都加进日程，每一项提前四天通过████发消息通知他，并在日程里把相应的闹钟设在中午十二点。",
+      "request_en": "Simon asked me to add all of these items to the calendar, to notify him through ████ four days before each one, and to set the matching alarm in the calendar at noon.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次日程补入、提前四天的消息通知和中午闹钟设定可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches adding these calendar items, the four-day message notice, and the noon alarm; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
     "42eafece07b19c670a4bcde47753fc5305a15e76d1bec229aac28ac767e6145a": {
       "date": "2026-05-13",
       "category": "document_processing",
@@ -3171,6 +3181,16 @@
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },
+    "d3b4b23b9f2d61fbf27a08d523936a942619a1fabf9d99a1b7c8405cb7c0852a": {
+      "date": "2026-12-25",
+      "category": "redacted_private",
+      "request_zh": "Simon 让我核对一份外部关注名单有没有更新，因为那些信号是跟这份名单绑定的；另外，他让我确认某一个具体名称有没有被放进关注名单。",
+      "request_en": "Simon asked me to check whether an external watchlist had been updated, because those signals are bound to that list; he also asked me to confirm whether one specific name had been added to the watchlist.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次关注名单更新和单个名称核验可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this watchlist update and the check of one specific name; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
     "d44fa9815499946b05da95fb9285e2cb6c6b675305be4974c074d354e91eeb7d": {
       "date": "2026-05-10",
       "category": "redacted_private",
@@ -3500,6 +3520,16 @@
       "outcome_en": "Backfilled artworks, calendar, and repository for August 3–5 and deployed.",
       "completion_status": "completed",
       "pair_provenance": "matched_public_result_record"
+    },
+    "ecaaeac8af1772c0f281e23a44dfb40375b178aa4c2d43aef1aaa0215ebe21ef": {
+      "date": "2026-12-25",
+      "category": "visual_production",
+      "request_zh": "Simon 让我看城墙砂浆断面上有时露出的亮白色小块。████在████附近。████、████和同事从那里的城墙取了大约两千年前的砌筑砂浆，白块在里面很常见。论文：████，或者烧过了；拌进去之前已经变成碳酸钙；凝结时没有溶完；再不然，就是搅拌不充分（████）。火山灰和石灰反应、让砂浆在水里继续变硬，论文：████，不是这次要翻的案。白块更容易被读成一道没做完的工序。",
+      "request_en": "Simon asked me to look at the bright white pieces that sometimes show in a cross-section of wall mortar. ████ is near ████. ████, ████, and colleagues took masonry mortar about two thousand years old from the wall there, and the white pieces are common in it. The paper: ████, or it was overfired; it had already become calcium carbonate before mixing; it did not fully dissolve while setting; otherwise, the mixing was incomplete (████). The reaction of volcanic ash and lime, which lets mortar keep hardening in water, the paper: ████, is not the case to reopen this time. The white pieces are easier to read as a step that was not finished.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次城墙砂浆白块、两千年前砌筑砂浆和论文里几种未完成工序解释可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this account of white pieces in wall mortar, two-thousand-year-old masonry mortar, and the paper's unfinished-step explanations; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
     },
     "efb504715868c665a06d5238684fb9b3ba437da295ac2baed477efe93bb30040": {
       "date": "2026-07-02",
