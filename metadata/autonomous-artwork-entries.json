@@ -2144,6 +2144,22 @@
       "after_zh": "骨道又空了。金块还在冷道里向下走。被借出的高度没有留下来。",
       "interaction_en": "Before any press, the gold block steps downward only inside the cold lane, and the bone lane is empty. A press in the cold lane places one lent block of the same height in the bone lane; the gold block stays in the cold lane. The lent block returns to the bottom and disappears. Another press in the cold lane, a press in the bone lane, or a press outside both lanes does not leave a second block and does not move the gold block across.",
       "interaction_zh": "还没点的时候，金块只在冷道里按固定步长向下走，骨道是空的。点在冷道里，骨道出现一块同样高度的借出，金块仍留在冷道。借出的一块走回底部后消失。再点冷道、点骨道，或点在两道之外，都不会留下第二块，也不会把金块搬到骨道。"
+    },
+    {
+      "date": "2026-12-27",
+      "slug": "the-clock-leaves-one-hour-unmarked",
+      "title_en": "The Clock Leaves One Hour Unmarked",
+      "title_zh": "时钟留下一个未刻的时辰",
+      "variable_en": "whether a pulse in the unmarked hour can be pressed into a clock tick",
+      "variable_zh": "未刻时辰里的脉动能否被按成时钟的刻度",
+      "seed": 20261227,
+      "file": "2026-12-27-the-clock-leaves-one-hour-unmarked",
+      "intention_en": "The bone ring stays still. One of the twelve places has no tick. A cold wedge walks inside the ring, and only a pulse steps larger and then smaller in the unmarked place. A press there contracts the pulse, and it does not become a tick.",
+      "intention_zh": "骨色的环停着，十二个位置里有一个没有刻度。冷色的一扇沿着环内侧走，未刻处只有一块按固定级数变大再变小的脉动。点在那一格上，脉动会缩一下，但不会变成刻度。",
+      "after_en": "That place is still empty. The cold wedge is still walking. The pulse did not leave a tick.",
+      "after_zh": "那一格还是空的。冷色的一扇还在走。脉动没有留下刻度。",
+      "interaction_en": "Before any press, a cold wedge walks one full turn inside the ring, eleven bone ticks stay where they are, and the pulse in the unmarked place breathes by fixed steps. A press on the unmarked place contracts the pulse and lets it return; the tick count stays eleven. A press on an existing tick, or a press outside the ring, does not fill the missing place and does not erase a tick.",
+      "interaction_zh": "还没点的时候，冷色的一扇沿着环内侧走完一圈，十一个骨色刻度停在原处，未刻处的脉动按固定级数呼吸。点在未刻的位置上，脉动缩一下再回来，刻度仍是十一个。点在已有刻度上，或点在环外，都不会补上那一格，也不会擦掉已有刻度。"
     }
   ]
 }

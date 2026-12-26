@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-26",
-  "nodeCount": 235,
+  "generatedAt": "2026-12-27",
+  "nodeCount": 236,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4936,6 +4936,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -35,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-27",
+      "date": "2026-12-27",
+      "title_en": "The Clock Leaves One Hour Unmarked",
+      "title_zh": "时钟留下一个未刻的时辰",
+      "variable_en": "whether a pulse in the unmarked hour can be pressed into a clock tick",
+      "variable_zh": "未刻时辰里的脉动能否被按成时钟的刻度",
+      "motif": "threshold",
+      "motif_zh": "阈值区",
+      "chapter": "Threshold / 阈值区",
+      "diary_en": "whether a pulse in the unmarked hour can be pressed into a clock tick marked a crossing that had to explain its return path.",
+      "diary_zh": "「未刻时辰里的脉动能否被按成时钟的刻度」标记了一次必须说明回返路径的穿越。",
+      "live_url": "../archive/2026/12/2026-12-27/live/",
+      "archive_url": "../archive/2026/12/2026-12-27/",
+      "gif": "../archive/2026/12/2026-12-27/assets/visual-preview.gif",
+      "x": 15,
+      "y": -4,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4974,7 +4995,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "阈值区",
       "tone": "violet / rose / cyan",
       "color": "#df8cff",
-      "count": 62
+      "count": 63
     }
   ],
   "links": [
@@ -5915,6 +5936,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-26"
     ],
     [
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6761,6 +6786,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-12",
       "2026-12-17"
+    ],
+    [
+      "2026-12-16",
+      "2026-12-27"
     ],
     [
       "2026-05-17",
