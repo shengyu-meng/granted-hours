@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --wet: #3e5960;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(184, 146, 74, 0.05), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .readout .en, .after .en, .quiet { display: block; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--held), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--held); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #f4f1ea;
+    }
+    .plate { width: 100%; height: 360px; display: block; }
+    .ground { stroke: rgba(26, 33, 31, 0.35); stroke-width: 1.2; fill: none; }
+    .tick { stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; fill: none; }
+    .tick.is-look { stroke: var(--gold); stroke-width: 1.6; }
+    .tick.is-walked { stroke: var(--held); }
+    .wet-band { fill: rgba(62, 89, 96, 0.28); }
+    .dry-band { fill: rgba(184, 146, 74, 0.18); }
+    .edge { stroke: var(--wet); stroke-width: 1.6; fill: none; }
+    .edge.is-look { stroke: var(--gold); }
+    .gleam { fill: rgba(127, 158, 166, 0.85); }
+    .gleam.is-look { fill: var(--gold); }
+    .ink { font-family: Palatino, "Songti SC", serif; font-size: 13px; fill: rgba(26, 33, 31, 0.78); }
+    .ink.is-faint { fill: rgba(26, 33, 31, 0.28); }
+    .ink.is-held { fill: var(--held); }
+    .ink.is-void { fill: var(--refusal); }
+    .small {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      fill: rgba(26, 33, 31, 0.55);
+    }
+    .cap {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      fill: var(--refusal);
+    }
+    .hatch { stroke: rgba(26, 33, 31, 0.28); stroke-width: 1; fill: none; }
+    .smear { stroke: var(--refusal); stroke-width: 1.4; fill: none; }
+    .end-band { fill: rgba(26, 33, 31, 0.04); }
+    .end-band.is-look { fill: rgba(184, 146, 74, 0.12); }
+    .end-band.is-held { fill: rgba(109, 84, 36, 0.1); }
+    .end-band.is-void { fill: rgba(141, 92, 86, 0.12); }
+    .sheet .readout .en { color: rgba(26, 33, 31, 0.62); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--held);
+      background: rgba(109, 84, 36, 0.08);
+    }
+    .layer-row button.is-gone {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .controls button.is-on, .walk-row button.is-on {
+      border-color: var(--gold);
+      color: var(--held);
+      background: rgba(184, 146, 74, 0.12);
+    }
+    .hint { margin: 0; font-size: 14px; }
+    .hint.is-void { color: var(--refusal); }
+    .hint.is-ready { color: var(--held); }
+    .readout { margin: 0; min-height: 3.2em; font-size: 15px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0 8px; }
+    .margin .meta {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .margin h2 {
+      margin: 4px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+    }
+    .margin .sub {
+      margin: 2px 0 8px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(230, 220, 203, 0.45);
+    }
+    .margin ul { list-style: none; padding: 0; margin: 0 0 16px; }
+    .margin li { margin: 0 0 8px; font-size: 14px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">Yesterday's Flash · 昨日闪光</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+  <section class="text-layer">
+    <p>三下还亮着，只有一件能走进去。</p>
+    <p>不给结局的天气：下一分钟的干湿不先写好。人要从这一分钟按顺序走到下一分钟，积水的边才许挪一寸。直接跳到结尾，结尾就读不懂，因为中间那些分钟没有被走过，天气没有被算出来。跳着看完还能知道最后什么样，这段就没写成。</p>
+    <p>点回那一个小时：用手指点回某一个小时，这个小时只交出一个主语。写不出主语，这一格就空着，不用天气词补上。三个时刻不能互相借用主语。空着的那一格也留着，表示那一小时发生过，可没有证人。</p>
+    <p>欢迎，除了这一行：正文全是欢迎。最后一行只写一个拒绝的用途，要具体到能指认。写不出自己不肯被拿去干什么，先别发。没有例外的赠送，常常是还没想清楚自己不肯失去什么。</p>
+    <p class="en">Three glints are still lit. Only one can be entered.</p>
+    <p class="en">Weather Without an Ending: The wetness of the next minute is not written first. A person must walk from this minute into the next, in order, before the water's edge may move one inch. Jump to the end, and the end cannot be read, because the minutes between were never walked and the weather was never computed. If a skipped reading still knows how the end looks, the passage was not written.</p>
+    <p class="en">Point Back to That Hour: Point back to one hour. That hour gives up only one subject. If no subject can be written, the cell stays blank, and a weather word may not fill it. Three moments may not borrow one another's subjects. The empty cell stays, to say the hour happened and had no witness.</p>
+    <p class="en">Welcome, Except This Line: The body is all welcome. The last line names only one refused use, specific enough to point at. If you cannot write what this text itself refuses to be taken for, do not send it. A gift with no exception often means you have not yet decided what you cannot stand to lose.</p>
+  </section>
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · Entered piece</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 段</span>
+          <strong>不给结局的天气</strong>
+          <p class="en-title">Weather Without an Ending</p>
+        </div>
+        <p class="state-word" id="state-word">未走</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="六分钟都还没走。积水的边还在起点。结尾还没算出来。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row"><span id="edge-row">走过 0 · 边在起点 · 干湿未写 · 反光未写</span><strong>跳到结尾，就读不懂</strong></p>
+      <div class="layer-row" role="group" aria-label="这一段上的去处">
+        <button type="button" id="item-1" aria-label="第一分钟 minute one">第一分钟</button>
+        <button type="button" id="item-2" aria-label="第二分钟 minute two">第二分钟</button>
+        <button type="button" id="item-3" aria-label="第三分钟 minute three">第三分钟</button>
+        <button type="button" id="item-4" aria-label="第四分钟 minute four">第四分钟</button>
+        <button type="button" id="item-5" aria-label="第五分钟 minute five">第五分钟</button>
+        <button type="button" id="item-6" aria-label="第六分钟 minute six">第六分钟</button>
+        <button type="button" id="item-edge" aria-label="积水的边 the water's edge">积水的边</button>
+        <button type="button" id="item-wet" aria-label="这一寸干湿 the wetness of this inch">这一寸干湿</button>
+        <button type="button" id="item-gleam" aria-label="反光 the reflection">反光</button>
+        <button type="button" id="item-ending" aria-label="结尾 the ending">结尾</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="walk" aria-label="走到下一分钟 Walk into the next minute">走到下一分钟</button>
+        <button type="button" id="jump" aria-label="跳到结尾 Jump to the end">跳到结尾</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右看一处。只有下一分钟改得了边、干湿和反光。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="keep" aria-label="读结尾并留下 Read the ending and keep it">读结尾</button>
+        <button type="button" id="reset" aria-label="另起一段 Begin another passage">另起一段</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">天气不响。<span class="quiet">The weather is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>不给结局的天气</h2>
+      <p>下一分钟的干湿不先写好。走到下一分钟，积水的边才挪一寸。跳过没走过的分钟，或直接跳到结尾，整段作废，结尾读不懂。故意不发声。</p>
+      <p class="en">The wetness of the next minute is not written first. The water's edge moves one inch only when you walk into the next minute. Skip an unwalked minute, or jump straight to the end, and the passage is void. The ending cannot be read. Deliberate silence.</p>
+      <p>点一处，或用左右方向键。按走到下一分钟、跳到结尾、读结尾。看着分钟时，上方向键是走到下一分钟。看着边、干湿或反光时，上方向键不改它们。看着结尾时，上方向键是读结尾。按收回，或用下方向键。在按钮外按回车，也是读结尾。按另起一段。没有分数，没有倒计时。</p>
+      <p class="en">Select a place, or use the left and right arrow keys. Press Walk into the next minute, Jump to the end, or Read the ending. When you are looking at a minute, the up arrow walks into the next minute. When you are looking at the edge, the wetness, or the reflection, the up arrow does not change them. When you are looking at the ending, the up arrow reads it. Press Withdraw, or use the down arrow. Enter outside the buttons also reads the ending. Press Begin another passage. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var MINUTES = [1, 2, 3, 4, 5, 6];
+      var PLACES = ["1", "2", "3", "4", "5", "6", "edge", "wet", "gleam", "ending"];
+      var NAMES = {
+        "1": ["第一分钟", "minute one"],
+        "2": ["第二分钟", "minute two"],
+        "3": ["第三分钟", "minute three"],
+        "4": ["第四分钟", "minute four"],
+        "5": ["第五分钟", "minute five"],
+        "6": ["第六分钟", "minute six"],
+        edge: ["积水的边", "the water's edge"],
+        wet: ["这一寸干湿", "the wetness of this inch"],
+        gleam: ["反光", "the reflection"],
+        ending: ["结尾", "the ending"]
+      };
+
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var look = "1";
+      var walked = [];
+      var edge = 0;
+      var wet = {};
+      var gleam = 0;
+      var voided = false;
+      var kept = false;
+      var history = [];
+      var log = [];
+      var ledger = [];
+      var passage = 1;
+      var last = { zh: "还没走。下一分钟的干湿不在页上。", en: "Nothing has been walked. The wetness of the next minute is not on the page.", refusal: false };
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+
+      function isMinute(id) {
+        return MINUTES.indexOf(Number(id)) !== -1;
+      }
+
+      function nextMinute() {
+        return walked.length + 1;
+      }
+
+      function readable() {
+        return !voided && walked.length === 6;
+      }
+
+      function locked() {
+        return voided || kept;
+      }
+
+      function snapshot() {
+        var wetCopy = {};
+        MINUTES.forEach(function (n) { if (wet[n]) wetCopy[n] = wet[n]; });
+        return {
+          look: look,
+          walked: walked.slice(),
+          edge: edge,
+          wet: wetCopy,
+          gleam: gleam,
+          voided: voided,
+          kept: kept,
+          last: { zh: last.zh, en: last.en, refusal: last.refusal }
+        };
+      }
+
+      function restore(shot) {
+        look = shot.look;
+        walked = shot.walked.slice();
+        edge = shot.edge;
+        wet = {};
+        MINUTES.forEach(function (n) { if (shot.wet[n]) wet[n] = shot.wet[n]; });
+        gleam = shot.gleam;
+        voided = shot.voided;
+        kept = shot.kept;
+        last = { zh: shot.last.zh, en: shot.last.en, refusal: shot.last.refusal };
+      }
+
+      function push() {
+        history.push(snapshot());
+        if (history.length > 24) history.shift();
+      }
+
+      function say(zh, en, refusal, record) {
+        last = { zh: zh, en: en, refusal: !!refusal };
+        if (record !== false) {
+          log.unshift({ zh: zh, en: en });
+          log = log.slice(0, 6);
+        }
+        render();
+      }
+
+      function needWithdraw() {
+        say(
+          voided ? "已经作废。先收回。" : "已经留下。先收回。",
+          voided ? "The passage is void. Withdraw first." : "The passage is kept. Withdraw first.",
+          true,
+          false
+        );
+      }
+
+      function wetWord(kind) {
+        return kind === "wet" ? "湿" : "干";
+      }
+
+      function wetWordEn(kind) {
+        return kind === "wet" ? "wet" : "drying";
+      }
+
+      function endingSentence() {
+        var wets = MINUTES.filter(function (n) { return wet[n] === "wet"; });
+        var dries = MINUTES.filter(function (n) { return wet[n] === "drying"; });
+        var gleamZh = gleam ? "反光停在第" + gleam + "分钟。" : "反光不在。";
+        var gleamEn = gleam ? "The reflection stops at minute " + gleam + "." : "The reflection is out.";
+        return {
+          zh: "边停在第" + edge + "寸。湿的是第" + (wets.join("、") || "无") + "分钟，干的是第" + (dries.join("、") || "无") + "分钟。" + gleamZh,
+          en: "The edge stops at inch " + edge + ". Wet minutes are " + (wets.join(", ") || "none") + ". Drying minutes are " + (dries.join(", ") || "none") + ". " + gleamEn
+        };
+      }
+
+      function selectPlace(id) {
+        if (locked()) return needWithdraw();
+        look = String(id);
+        var pair = NAMES[look];
+        say("在看" + pair[0] + "。", "Looking at " + pair[1] + ".", false, false);
+      }
+
+      function selectRel(step) {
+        if (locked()) return needWithdraw();
+        var index = PLACES.indexOf(look);
+        var next = (index + step + PLACES.length) % PLACES.length;
+        selectPlace(PLACES[next]);
+      }
+
+      function walkNext() {
+        if (locked()) return needWithdraw();
+        if (!isMinute(look)) {
+          say("先看着下一分钟。边、干湿和反光不在原地改。", "Look at the next minute first. The edge, the wetness, and the reflection do not change where you stand.", false, false);
+          return;
+        }
+        var n = Number(look);
+        if (walked.indexOf(n) !== -1) {
+          say("这一分钟已经走过。天气不在这里改。", "This minute has already been walked. The weather does not change here.", false, false);
+          return;
+        }
+        if (n !== nextMinute()) {
+          push();
+          voided = true;
+          say("跳过了没走过的分钟。结尾读不懂。整段作废。", "An unwalked minute was skipped. The ending cannot be read. The passage is void.", true);
+          return;
+        }
+        push();
+        var kind = ((n * 3 + 1) % 4 < 2) ? "wet" : "drying";
+        walked.push(n);
+        edge += 1;
+        wet[n] = kind;
+        gleam = kind === "wet" ? n : 0;
+        if (walked.length === 6) {
+          say("第六分钟走过了。结尾现在才算得出来。看着它，再读。", "Minute six is walked. The ending can be computed only now. Look at it, then read.", false);
+        } else {
+          say("走进第" + n + "分钟。边挪到第" + edge + "寸。这一寸是" + wetWord(kind) + "。反光" + (gleam ? "停在这一分钟" : "不在") + "。", "Minute " + n + " is entered. The edge moves to inch " + edge + ". This inch is " + wetWordEn(kind) + ". The reflection " + (gleam ? "stops on this minute" : "is out") + ".", false);
+        }
+      }
+
+      function jumpEnd() {
+        if (locked()) return needWithdraw();
+        if (readable()) {
+          say("六分钟已经按顺序走过。不用跳。", "All six minutes have been walked in order. There is no jump left.", false, false);
+          return;
+        }
+        push();
+        voided = true;
+        look = "ending";
+        say("直接跳到结尾。中间没走过，天气没算。结尾读不懂。", "The end was jumped. The minutes between were not walked, so the weather was not computed. The ending cannot be read.", true);
+      }
+
+      function readEnd() {
+        if (voided) return needWithdraw();
+        if (kept) return needWithdraw();
+        if (look !== "ending") {
+          say("先看着结尾。", "Look at the ending first.", false, false);
+          return;
+        }
+        if (!readable()) {
+          say("结尾还没算出来。跳过去才会作废。", "The ending has not been computed. Jumping to it is what voids the passage.", false, false);
+          return;
+        }
+        push();
+        kept = true;
+        var sentence = endingSentence();
+        say("结尾留下。" + sentence.zh, "The ending is kept. " + sentence.en, false);
+      }
+
+      function onUp() {
+        if (isMinute(look)) return walkNext();
+        if (look === "ending") return readEnd();
+        if (locked()) return needWithdraw();
+        say("这一样不在这里改。只有走到下一分钟才许动。", "This does not change here. Only walking into the next minute may move it.", false, false);
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", false, false);
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。它不自动回来。", "The latest step comes off. It does not return by itself.", false);
+      }
+
+      function reset() {
+        var happened = history.length || walked.length || voided || kept || log.length;
+        if (!happened) {
+          say("这一段还是空的。", "This passage is still empty.", false, false);
+          return;
+        }
+        var stamp = kept ? "留下" : voided ? "作废" : "未完";
+        var stampEn = kept ? "kept" : voided ? "void" : "unfinished";
+        var endStamp = kept ? "结尾留下" : voided ? "结尾读不懂" : readable() ? "结尾可读" : "结尾未算";
+        ledger.unshift({
+          zh: "第 " + passage + " 段 · 走过 " + walked.length + " · 边在第 " + edge + " 寸 · " + endStamp + " · " + stamp,
+          en: "Passage " + passage + ". " + walked.length + " walked. Edge at inch " + edge + ". Ending " + (kept ? "kept" : voided ? "unreadable" : readable() ? "readable" : "uncomputed") + ". " + stampEn + "."
+        });
+        ledger = ledger.slice(0, 6);
+        afterZh = "上一段" + stamp + "。天气没有被记下响声。";
+        afterEn = "The previous passage was " + stampEn + ". No sound of the weather was kept.";
+        passage += 1;
+        look = "1";
+        walked = [];
+        edge = 0;
+        wet = {};
+        gleam = 0;
+        voided = false;
+        kept = false;
+        history = [];
+        log = [];
+        say("另起一段。先看着下一分钟。", "Another passage. Look at the next minute first.", false, false);
+      }
+
+      function add(parent, name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        parent.appendChild(node);
+        return node;
+      }
+
+      function drift() {
+        if (reduce || readable() || voided) return 0;
+        return Math.sin(t * 1.3) * 5;
+      }
+
+      function draw(parent) {
+        add(parent, "line", { class: "ground", x1: 28, y1: 168, x2: 612, y2: 168 });
+        MINUTES.forEach(function (n) {
+          var x = 48 + (n - 1) * 72;
+          var on = walked.indexOf(n) !== -1;
+          var cls = "tick" + (look === String(n) && !voided ? " is-look" : "") + (on ? " is-walked" : "");
+          add(parent, "line", { class: cls, x1: x, y1: 150, x2: x, y2: 186 });
+          add(parent, "text", { class: "small" + (on ? "" : " ink is-faint"), x: x - 8, y: 204 }).textContent = String(n);
+          if (on && wet[n] === "wet") {
+            add(parent, "rect", { class: "wet-band", x: x - 16, y: 168, width: 32, height: 28 });
+          } else if (on && wet[n] === "drying") {
+            add(parent, "rect", { class: "dry-band", x: x - 16, y: 168, width: 32, height: 16 });
+          }
+        });
+
+        var edgeX = 48 + Math.max(0, edge - 1) * 72;
+        if (edge === 0) edgeX = 28;
+        add(parent, "line", { class: "edge" + (look === "edge" && !voided ? " is-look" : ""), x1: edgeX, y1: 78, x2: edgeX, y2: 168 });
+        add(parent, "text", { class: "ink" + (edge ? " is-held" : " is-faint"), x: 28, y: 64 }).textContent = edge ? "边在第" + edge + "寸" : "边还在起点";
+
+        if (gleam) {
+          var gx = 48 + (gleam - 1) * 72;
+          add(parent, "rect", { class: "gleam" + (look === "gleam" ? " is-look" : ""), x: gx - 10, y: 214, width: 20, height: 4 });
+        }
+
+        var band = "end-band" + (voided ? " is-void" : look === "ending" && !kept ? " is-look" : kept ? " is-held" : "");
+        add(parent, "rect", { class: band, x: 456, y: 28, width: 156, height: 92, rx: 2 });
+        if (voided) {
+          add(parent, "path", { class: "smear", d: "M 468 48 C 500 80, 540 36, 596 70" });
+          add(parent, "path", { class: "smear", d: "M 470 78 C 520 52, 560 96, 598 64" });
+          add(parent, "text", { class: "cap", x: 492, y: 108 }).textContent = "读不懂";
+        } else if (readable()) {
+          add(parent, "text", { class: "ink is-held", x: 468, y: 58 }).textContent = "边在第" + edge + "寸";
+          add(parent, "text", { class: "ink is-held", x: 468, y: 80 }).textContent = gleam ? "反光在第" + gleam + "分钟" : "反光不在";
+          add(parent, "text", { class: "small", x: 468, y: 104 }).textContent = kept ? "留下" : "可留";
+        } else {
+          var shift = drift();
+          add(parent, "path", { class: "hatch", d: "M " + (470 + shift) + " 46 L 600 46" });
+          add(parent, "path", { class: "hatch", d: "M 470 " + (66 + shift * 0.3) + " L 592 78" });
+          add(parent, "path", { class: "hatch", d: "M 478 92 L " + (588 - shift) + " 86" });
+          add(parent, "text", { class: "ink is-faint", x: 492, y: 108 }).textContent = "未算";
+        }
+
+        if (voided) {
+          add(parent, "path", { class: "smear", d: "M 36 118 C 180 150, 320 90, 430 140" });
+        }
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        var word = document.getElementById("state-word");
+        var hint = document.getElementById("hint");
+        var ready = readable();
+        sheet.className = "sheet" + (voided ? " is-void" : kept ? " is-held" : "");
+        word.textContent = voided ? "作废" : kept ? "留下" : ready ? "可读" : walked.length ? "在走" : "未走";
+        word.className = "state-word" + (voided ? " is-void" : kept || ready ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + passage + " 段 · 走过 " + walked.length + " / 6";
+        var newest = walked.length ? wet[walked[walked.length - 1]] : "";
+        document.getElementById("edge-row").textContent =
+          "走过 " + walked.length + " · " + (edge ? "边在第 " + edge + " 寸" : "边在起点") + " · " +
+          (newest ? "最新一寸" + wetWord(newest) : "干湿未写") + " · " +
+          (gleam ? "反光在第 " + gleam + " 分钟" : walked.length ? "反光不在" : "反光未写");
+        document.getElementById("plate").setAttribute("aria-label",
+          "走过" + walked.length + "分钟。" +
+          (edge ? "积水的边在第" + edge + "寸。" : "积水的边还在起点。") +
+          (voided ? "结尾读不懂。整段作废。" : ready ? (kept ? "结尾已经留下。" : "结尾算出来了，还可以留下。") : "结尾还没算出来。")
+        );
+        hint.textContent = voided
+          ? "已经作废。先收回。"
+          : kept
+            ? "这段已留下。要改，先收回。"
+            : ready
+              ? "六分钟按顺序走过了。看着结尾，可以读。"
+              : "左右看下一分钟。走到那里，边才挪一寸。跳到结尾就读不懂。";
+        hint.className = "hint" + (voided ? " is-void" : ready || kept ? " is-ready" : "");
+
+        PLACES.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          var cls = look === id ? "is-selected" : "";
+          var written = (isMinute(id) && walked.indexOf(Number(id)) !== -1) || (id === "ending" && kept);
+          var gone = id === "ending" && voided;
+          if (written) cls = (cls ? cls + " " : "") + "is-written";
+          if (gone) cls = (cls ? cls + " " : "") + "is-gone";
+          button.className = cls;
+        });
+        document.getElementById("keep").className = kept ? "is-on" : "";
+        document.getElementById("jump").className = voided ? "is-on" : "";
+
+        var drawing = document.getElementById("drawing");
+        drawing.textContent = "";
+        draw(drawing);
+
+        var ledgerNode = document.getElementById("ledger");
+        ledgerNode.textContent = "";
+        if (!ledger.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "还没有上一段。";
+          ledgerNode.appendChild(empty);
+        } else {
+          ledger.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            ledgerNode.appendChild(item);
+          });
+        }
+
+        var logNode = document.getElementById("log");
+        logNode.textContent = "";
+        if (!log.length) {
+          var none = document.createElement("li");
+          none.textContent = "这一段还没动。";
+          logNode.appendChild(none);
+        } else {
+          log.forEach(function (entry) {
+            var item = document.createElement("li");
+            var quiet = document.createElement("span");
+            item.textContent = entry.zh;
+            quiet.className = "quiet";
+            quiet.textContent = entry.en;
+            item.appendChild(quiet);
+            logNode.appendChild(item);
+          });
+        }
+
+        var after = document.getElementById("after");
+        after.textContent = "";
+        if (afterZh) {
+          var zh = document.createElement("span");
+          var en = document.createElement("span");
+          zh.textContent = afterZh;
+          en.className = "en";
+          en.textContent = afterEn;
+          after.appendChild(zh);
+          after.appendChild(en);
+        }
+
+        var readout = document.getElementById("readout");
+        var en = document.createElement("span");
+        readout.textContent = last.zh;
+        readout.className = "readout" + (last.refusal ? " is-refusal" : "");
+        en.className = "en";
+        en.textContent = last.en;
+        readout.appendChild(en);
+      }
+
+      PLACES.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () { selectPlace(id); });
+      });
+      document.getElementById("walk").addEventListener("click", walkNext);
+      document.getElementById("jump").addEventListener("click", jumpEnd);
+      document.getElementById("keep").addEventListener("click", readEnd);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target && event.target.tagName === "BUTTON";
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); onUp(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && !typing) { event.preventDefault(); readEnd(); }
+      });
+
+      function frame() {
+        t += 0.016;
+        render();
+        if (!reduce) window.requestAnimationFrame(frame);
+      }
+      render();
+      if (!reduce) window.requestAnimationFrame(frame);
+    }());
+  </script>
+</body>
+</html>
