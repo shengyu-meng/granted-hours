@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-27",
-  "nodeCount": 236,
+  "generatedAt": "2026-12-28",
+  "nodeCount": 237,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4957,6 +4957,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -4,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-28",
+      "date": "2026-12-28",
+      "title_en": "The Near Glass Cannot Fetch the Far Light",
+      "title_zh": "近玻璃取不回远处的光",
+      "variable_en": "whether a press on the near pane can pull the far light through",
+      "variable_zh": "按在近玻璃上，能否把远处的光拉过来",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a press on the near pane can pull the far light through entered the archive as a clue rather than a label.",
+      "diary_zh": "「按在近玻璃上，能否把远处的光拉过来」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-28/live/",
+      "archive_url": "../archive/2026/12/2026-12-28/",
+      "gif": "../archive/2026/12/2026-12-28/assets/visual-preview.gif",
+      "x": 42,
+      "y": -33,
+      "z": 0,
+      "featured": false,
       "latest": true
     }
   ],
@@ -4977,7 +4998,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 146
+      "count": 147
     },
     {
       "id": "maintenance",
@@ -5940,6 +5961,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-27"
     ],
     [
+      "2026-12-27",
+      "2026-12-28"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6514,6 +6539,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-24",
       "2026-12-26"
+    ],
+    [
+      "2026-12-25",
+      "2026-12-28"
     ],
     [
       "2026-05-07",

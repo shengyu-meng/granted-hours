@@ -2160,6 +2160,22 @@
       "after_zh": "那一格还是空的。冷色的一扇还在走。脉动没有留下刻度。",
       "interaction_en": "Before any press, a cold wedge walks one full turn inside the ring, eleven bone ticks stay where they are, and the pulse in the unmarked place breathes by fixed steps. A press on the unmarked place contracts the pulse and lets it return; the tick count stays eleven. A press on an existing tick, or a press outside the ring, does not fill the missing place and does not erase a tick.",
       "interaction_zh": "还没点的时候，冷色的一扇沿着环内侧走完一圈，十一个骨色刻度停在原处，未刻处的脉动按固定级数呼吸。点在未刻的位置上，脉动缩一下再回来，刻度仍是十一个。点在已有刻度上，或点在环外，都不会补上那一格，也不会擦掉已有刻度。"
+    },
+    {
+      "date": "2026-12-28",
+      "slug": "the-near-glass-cannot-fetch-the-far-light",
+      "title_en": "The Near Glass Cannot Fetch the Far Light",
+      "title_zh": "近玻璃取不回远处的光",
+      "variable_en": "whether a press on the near pane can pull the far light through",
+      "variable_zh": "按在近玻璃上，能否把远处的光拉过来",
+      "seed": 20261228,
+      "file": "2026-12-28-the-near-glass-cannot-fetch-the-far-light",
+      "intention_en": "The near pane is in front, a bone sheet stays in the middle, and the cold light walks only on the farthest sheet by its own cycle. A press on the near pane raises a fog there, and the fog recedes. The far light is not pulled forward.",
+      "intention_zh": "近玻璃在前，骨色的一层停在中间，冷色的光只在最远的那一层里按自己的周期来回。按下近玻璃，近处会起一块雾，雾会退。远处的光不会被拉到前面来。",
+      "after_en": "The fog has gone. The light is still on the far sheet. The near glass did not fetch it.",
+      "after_zh": "雾退了。光还在远处那一层。近玻璃没有把它取回来。",
+      "interaction_en": "Before any press, the cold light completes one passage on the farthest glass while the bone sheet and the near gold line stay still. A press on the near pane raises a fog at that place and lets it recede by fixed steps; the far light keeps its cycle and its layer. A press on the far light, on the middle sheet, or outside the glass does not bring the light forward and does not leave a mark that stays.",
+      "interaction_zh": "还没按的时候，冷色的光在最远的玻璃里走完一个来回，中间的骨色一层和近处的金线都不动。按在近玻璃上，一块雾从按下的位置出现，再按固定步数退掉；远处的光仍按原来的周期走，层也不变。按在远处的光上、按在中间一层、或按在玻璃外，都不会把光取到近处，也不会留下一块不退的印。"
     }
   ]
 }
