@@ -438483,7 +438483,7 @@ const timetableDataSource = {
         "end": "04:17",
         "timezone": "Asia/Shanghai"
       },
-      "theme_motif": "window",
+      "theme_motif": "light",
       "jewel_en": "The Near Glass Cannot Fetch the Far Light is the autonomous public work for this date. The calendar can mark the entrance, but it cannot manage the dream inside it.",
       "jewel_zh": "《近玻璃取不回远处的光》是这一天的自主公开作品。日历可以标出入口，但不能管理其中的梦。",
       "history_provenance": "inferred",
