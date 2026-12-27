@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>昨日闪光</title>
+  <style>
+    :root {
+      --ink: #1a211f;
+      --bone: #e6dccb;
+      --gold: #b8924a;
+      --cyan: #7f9ea6;
+      --refusal: #8d5c56;
+      --stage: #090c10;
+      --paper: #efe6d6;
+      --held: #6d5424;
+      --leaf: #4f6b56;
+      --hair: rgba(26, 33, 31, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(127, 158, 166, 0.08), transparent 58%),
+        radial-gradient(1100px 640px at 82% 88%, rgba(79, 107, 86, 0.08), transparent 62%),
+        var(--stage);
+      color: var(--bone);
+      font-family: Palatino, "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+      line-height: 1.45;
+    }
+    body.is-embed .colophon,
+    body.is-embed .text-layer,
+    body.is-embed .note-btn,
+    body.is-embed .note,
+    body.is-embed .piece-kicker { display: none; }
+    .colophon, .text-layer, .stage {
+      width: min(1080px, calc(100% - 168px));
+      margin: 0 132px 0 28px;
+    }
+    .colophon { padding: 18px 0 0; }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+    }
+    .en-name {
+      margin: 6px 0 0;
+      color: rgba(230, 220, 203, 0.62);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .text-layer { padding: 10px 0 12px; max-width: 46rem; }
+    .text-layer p { margin: 0 0 8px; font-size: 15px; }
+    .text-layer .en, .readout .en, .after .en, .quiet { color: rgba(230, 220, 203, 0.72); }
+    .text-layer .en { font-size: 13.5px; }
+    .readout .en, .after .en, .quiet { display: block; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.34fr);
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .piece-kicker {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .sheet, .margin { min-height: 560px; }
+    .sheet {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 18%),
+        var(--paper);
+      color: var(--ink);
+      border-radius: 2px 18px 18px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .sheet.is-void::before { background: linear-gradient(90deg, transparent, var(--refusal), transparent); }
+    .sheet.is-held::before { background: linear-gradient(90deg, transparent, var(--leaf), transparent); }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .sheet-head .k {
+      display: block;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(26, 33, 31, 0.45);
+    }
+    .sheet-head strong {
+      display: block;
+      margin-top: 4px;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+    }
+    .sheet-head .en-title {
+      margin: 4px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: rgba(26, 33, 31, 0.5);
+    }
+    .state-word {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      color: #3e5960;
+      white-space: nowrap;
+    }
+    .state-word.is-void { color: var(--refusal); }
+    .state-word.is-held { color: var(--leaf); }
+    .field {
+      position: relative;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 28%),
+        #f4f1ea;
+    }
+    .plate { width: 100%; height: 360px; display: block; }
+    .ground { stroke: rgba(26, 33, 31, 0.35); stroke-width: 1.2; fill: none; }
+    .square { fill: rgba(255, 255, 255, 0.28); stroke: rgba(26, 33, 31, 0.38); stroke-width: 1.2; }
+    .square.is-open { stroke-dasharray: 5 4; }
+    .square.is-done { fill: rgba(184, 146, 74, 0.1); stroke: rgba(26, 33, 31, 0.62); stroke-dasharray: none; }
+    .square.is-look { stroke: var(--gold); stroke-width: 1.8; }
+    .joint { stroke: rgba(26, 33, 31, 0.22); stroke-width: 1; fill: none; }
+    .slip {
+      fill: #f7f1e4;
+      stroke: rgba(26, 33, 31, 0.4);
+      stroke-width: 1.2;
+    }
+    .slip.is-look { stroke: var(--gold); stroke-width: 1.8; }
+    .bed { fill: none; stroke: rgba(26, 33, 31, 0.42); stroke-width: 1.3; }
+    .bed.is-stay { fill: rgba(79, 107, 86, 0.62); stroke: #3c5644; }
+    .bed.is-off { stroke: var(--refusal); }
+    .bed.is-look { stroke: var(--gold); stroke-width: 1.8; }
+    .tie { stroke: var(--held); stroke-width: 1.1; fill: none; }
+    .strike { stroke: var(--refusal); stroke-width: 1.5; fill: none; }
+    .mark { fill: none; stroke: rgba(26, 33, 31, 0.48); stroke-width: 1.3; }
+    .mark.is-look { stroke: var(--gold); stroke-width: 1.8; }
+    .mark.is-on { stroke: var(--leaf); }
+    .ink { font-family: Palatino, "Songti SC", serif; font-size: 14px; fill: rgba(26, 33, 31, 0.8); }
+    .ink.is-faint { fill: rgba(26, 33, 31, 0.34); }
+    .ink.is-held { fill: var(--held); }
+    .ink.is-leaf { fill: var(--leaf); }
+    .ink.is-void { fill: var(--refusal); }
+    .ink.is-look { fill: var(--held); }
+    .small {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      fill: rgba(26, 33, 31, 0.55);
+    }
+    .ann {
+      font-family: Palatino, "Songti SC", serif;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      fill: var(--refusal);
+    }
+    .sheet .readout .en { color: rgba(26, 33, 31, 0.62); }
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 33, 31, 0.62);
+    }
+    .lock-row strong { font-weight: 500; letter-spacing: 0.08em; color: var(--ink); }
+    .layer-row, .controls, .walk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .layer-row button, .controls button, .walk-row button, .note-close, .note-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(26, 33, 31, 0.28);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .layer-row button.is-selected { border-color: var(--gold); color: var(--held); }
+    .layer-row button.is-written {
+      border-color: var(--leaf);
+      background: rgba(79, 107, 86, 0.1);
+    }
+    .layer-row button.is-gone {
+      border-color: var(--refusal);
+      color: var(--refusal);
+      background: rgba(141, 92, 86, 0.08);
+    }
+    .layer-row button.is-barred { color: rgba(26, 33, 31, 0.55); }
+    .hint { margin: 0; font-size: 14px; }
+    .hint.is-void { color: var(--refusal); }
+    .hint.is-ready { color: var(--leaf); }
+    .readout { margin: 0; min-height: 3.2em; font-size: 15px; }
+    .readout.is-refusal { color: var(--refusal); }
+    .margin { padding: 8px 4px 0 8px; }
+    .margin .meta {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .margin h2 {
+      margin: 4px 0 0;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+    }
+    .margin .sub {
+      margin: 2px 0 8px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(230, 220, 203, 0.45);
+    }
+    .margin ul { list-style: none; padding: 0; margin: 0 0 16px; }
+    .margin li { margin: 0 0 8px; font-size: 14px; }
+    .margin li .en { display: block; margin-top: 2px; }
+    .silence {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: rgba(230, 220, 203, 0.62);
+    }
+    .note-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 4;
+      color: var(--bone);
+      border-color: rgba(230, 220, 203, 0.28);
+      background: rgba(9, 12, 16, 0.72);
+    }
+    .note {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 18px;
+      background: rgba(9, 12, 16, 0.46);
+    }
+    .note[hidden] { display: none; }
+    .note article {
+      width: min(420px, 100%);
+      max-height: min(78vh, 640px);
+      overflow: auto;
+      padding: 18px 18px 14px;
+      background: #12161c;
+      color: var(--bone);
+      border-radius: 2px 16px 16px 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .note .label {
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .note h2 { margin: 8px 0 0; font-weight: 500; letter-spacing: 0.08em; }
+    .note p { margin: 10px 0 0; font-size: 14px; }
+    .note .en { color: rgba(230, 220, 203, 0.72); }
+    .note-close {
+      margin-top: 16px;
+      border-color: rgba(230, 220, 203, 0.28);
+      color: var(--bone);
+    }
+    @media (max-width: 980px) {
+      .colophon, .text-layer, .stage {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 18px;
+      }
+      .stage { grid-template-columns: 1fr; }
+      .sheet, .margin { min-height: 0; }
+    }
+    @media (max-height: 520px) {
+      .text-layer { display: none; }
+      .sheet, .margin { min-height: 0; }
+      h1 { font-size: 32px; }
+      .plate { height: 240px; }
+    }
+    body.is-embed { height: 100%; overflow: auto; }
+    body.is-embed .stage {
+      width: calc(100% - 16px);
+      margin: 6px 8px;
+      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.7fr);
+    }
+    body.is-embed .sheet, body.is-embed .margin { min-height: 0; }
+    body.is-embed .sheet { padding: 12px; gap: 8px; }
+    body.is-embed .plate { height: 220px; }
+    body.is-embed .sheet-head strong { font-size: 20px; }
+    @media (max-width: 720px) {
+      body.is-embed .stage { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="colophon">
+    <p class="kicker">Yesterday's Flash · 昨日闪光</p>
+    <h1>昨日闪光</h1>
+    <p class="en-name">Yesterday's Flash</p>
+  </header>
+  <section class="text-layer">
+    <p>三下还亮着，只有一件能走进去。</p>
+    <p>绿的许可：任何绿色上场之前，先写一张小条。条上不写树名，也不写好不好看，只写一件图自己证明不了的事，这片绿靠什么才能活过一个你不在场的季节。水可以，一个人可以，一段没人管的时间也可以。条是空的，场地已经像一座完成的广场，绿就去掉。那时候它不是在活，是在替你宣布这里已经活了。</p>
+    <p>离开检验：生成之前只写一件离开之后必须还在的事。可以是一扇窗的位置，也可以是地面上那块不漂亮的空。关掉画面，过一会儿只回来核对这一件。还在，这个地方留下。它被重新长成一个更好看的版本，整段作废。不许因为新的更完整而通融。关之前就已经知道自己会心软的，这条不作数。</p>
+    <p>退回条：这张纸不记谁排第一，只记第一名在什么情况下不许上场。纸要在看成绩之前写完，只留两行。一行写，拿什么真实发生过的对照，可以取消榜首的上场权。另一行写，取消之后退回哪一版。不许等结果出来再挑一个更顺眼的。对完才补，纸就废了。</p>
+    <p class="en">Three glints are still lit. Only one can be entered.</p>
+    <p class="en">Permit for the Green: Before any green may enter, write a small slip. The slip does not name a tree, and it does not say whether the picture looks good. It names the one thing the picture cannot prove, what this green depends on to live through a season when you are not there. Water may. A person may. An unmanaged stretch of time may. If the slip is empty and the site already looks like a finished square, the green comes off. Then it is not living. It is announcing that the place is already alive.</p>
+    <p class="en">The Leaving Check: Before generating, write the one fact that must still be there after you leave. It may be where a window sits, or the unpretty gap on the ground. Close the picture, and come back only to check that one fact. If it is still there, the place stays. If it has grown back into a prettier version, the passage is void. A more complete picture is not a pardon. If you already knew you would soften before closing, the check does not count.</p>
+    <p class="en">The Rollback Slip: The paper does not record who came first. It records when the first place loses the right to act. Write it before you see the score, and leave only two lines. One line names a comparison that really happened, enough to cancel the winner's right to enter. The other names which earlier version you return to. You may not wait for the result and then pick a version that looks kinder. If the lines are added after the comparison, the paper is void.</p>
+  </section>
+  <main class="stage">
+    <p class="piece-kicker">抽出的一件 · Entered piece</p>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="k" id="page-k">第 1 张</span>
+          <strong>绿的许可</strong>
+          <p class="en-title">Permit for the Green</p>
+        </div>
+        <p class="state-word" id="state-word">未写</p>
+      </div>
+      <div class="field">
+        <svg class="plate" id="plate" viewBox="0 0 640 340" role="img" aria-label="许可条是空的。绿还没上场。广场还没画完。">
+          <g id="drawing"></g>
+        </svg>
+      </div>
+      <p class="lock-row"><span id="edge-row">条空 · 绿未放 · 广场未完</span><strong>先写条，再决定绿</strong></p>
+      <div class="layer-row" role="group" aria-label="这一张上的去处">
+        <button type="button" id="item-slip" aria-label="许可条 the permit slip">许可条</button>
+        <button type="button" id="item-water" aria-label="水 water">水</button>
+        <button type="button" id="item-person" aria-label="一个人 a person">一个人</button>
+        <button type="button" id="item-time" aria-label="没人管的时间 unmanaged time">没人管的时间</button>
+        <button type="button" id="item-tree" class="is-barred" aria-label="树名 a tree's name">树名</button>
+        <button type="button" id="item-looks" class="is-barred" aria-label="好不好看 whether it looks good">好不好看</button>
+        <button type="button" id="item-green" aria-label="绿 the green">绿</button>
+        <button type="button" id="item-square" aria-label="广场 the square">广场</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="write" aria-label="写上许可 Write the permit">写上许可</button>
+        <button type="button" id="lay" aria-label="放上绿 Lay the green">放上绿</button>
+        <button type="button" id="decline" aria-label="先不放绿 Leave the green off">先不放绿</button>
+        <button type="button" id="finish" aria-label="把广场画完 Finish the square">把广场画完</button>
+        <button type="button" id="withdraw" aria-label="收回 Withdraw">收回</button>
+      </div>
+      <p class="hint" id="hint">左右看一处。先写条，再决定还要不要绿。</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="walk-row">
+        <button type="button" id="reset" aria-label="另起一张 Begin another sheet">另起一张</button>
+      </div>
+    </section>
+    <aside class="margin">
+      <p class="meta">余像</p>
+      <h2>账页</h2>
+      <p class="sub">AFTERIMAGE</p>
+      <ul id="ledger"></ul>
+      <h2>刚才</h2>
+      <p class="sub">JUST NOW</p>
+      <ul id="log"></ul>
+      <p class="after" id="after"></p>
+      <p class="silence">绿不响。<span class="quiet">The green is not sounded.</span></p>
+    </aside>
+  </main>
+
+  <button type="button" class="note-btn" id="note-toggle" aria-expanded="false" aria-controls="note">说明</button>
+  <div class="note" id="note" hidden>
+    <article>
+      <p class="label">抽出的一件</p>
+      <h2>绿的许可</h2>
+      <p>任何绿色上场之前，先写一件图自己证明不了的事。水、一个人、没人管的时间可以。树名和好不好看不上条。条是空的，广场已经像完成的，绿就去掉。故意不发声。</p>
+      <p class="en">Before any green may enter, name one thing the picture cannot prove. Water, a person, or unmanaged time may. A tree's name, and whether it looks good, do not go on the slip. If the slip is empty and the square already looks finished, the green comes off. Deliberate silence.</p>
+      <p>点一处，或用左右方向键。按写上许可、放上绿、先不放绿、把广场画完。看着水、一个人或没人管的时间时，上方向键是写上许可。看着树名或好不好看时，上方向键不收进条里。看着许可条、绿或广场时，上方向键不改它们。按收回，或用下方向键。在按钮外按回车，也是放上绿。按另起一张。没有分数，没有倒计时。</p>
+      <p class="en">Select a place, or use the left and right arrow keys. Press Write the permit, Lay the green, Leave the green off, or Finish the square. When you are looking at water, a person, or unmanaged time, the up arrow writes the permit. When you are looking at a tree's name or whether it looks good, the up arrow does not accept it. When you are looking at the slip, the green, or the square, the up arrow does not change them. Press Withdraw, or use the down arrow. Enter outside the buttons also lays the green. Press Begin another sheet. No score. No countdown.</p>
+      <button type="button" class="note-close" id="note-close">关闭</button>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("embed") === "calendar" || params.get("preview") === "1") {
+        document.body.classList.add("is-embed");
+      }
+
+      var PLACES = ["slip", "water", "person", "time", "tree", "looks", "green", "square"];
+      var LIVING = ["water", "person", "time"];
+      var BARRED = ["tree", "looks"];
+      var NAMES = {
+        slip: ["许可条", "the permit slip"],
+        water: ["水", "water"],
+        person: ["一个人", "a person"],
+        time: ["没人管的时间", "unmanaged time"],
+        tree: ["树名", "a tree's name"],
+        looks: ["好不好看", "whether it looks good"],
+        green: ["绿", "the green"],
+        square: ["广场", "the square"]
+      };
+
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var look = "slip";
+      var permit = null;
+      var green = "absent";
+      var declined = false;
+      var square = "open";
+      var history = [];
+      var log = [];
+      var ledger = [];
+      var passage = 1;
+      var last = { zh: "条还是空的。绿还没上场。", en: "The slip is still empty. The green has not entered.", refusal: false };
+      var afterZh = "";
+      var afterEn = "";
+      var t = 0;
+
+      function locked() {
+        return green === "staying" || green === "stripped" || declined;
+      }
+
+      function snapshot() {
+        return {
+          look: look,
+          permit: permit,
+          green: green,
+          declined: declined,
+          square: square,
+          last: { zh: last.zh, en: last.en, refusal: last.refusal }
+        };
+      }
+
+      function restore(shot) {
+        look = shot.look;
+        permit = shot.permit;
+        green = shot.green;
+        declined = shot.declined;
+        square = shot.square;
+        last = { zh: shot.last.zh, en: shot.last.en, refusal: shot.last.refusal };
+      }
+
+      function push() {
+        history.push(snapshot());
+        if (history.length > 24) history.shift();
+      }
+
+      function say(zh, en, refusal, record) {
+        last = { zh: zh, en: en, refusal: !!refusal };
+        if (record !== false) {
+          log.unshift({ zh: zh, en: en });
+          log = log.slice(0, 6);
+        }
+        render();
+      }
+
+      function needWithdraw() {
+        var zh = "绿已经留下。先收回。";
+        var en = "The green is staying. Withdraw first.";
+        if (declined) {
+          zh = "已经决定先不放绿。先收回。";
+          en = "The green was left off. Withdraw first.";
+        } else if (green === "stripped") {
+          zh = "绿已经去掉。先收回。";
+          en = "The green has come off. Withdraw first.";
+        }
+        say(zh, en, true, false);
+      }
+
+      function wordZh() {
+        return permit ? NAMES[permit][0] : "";
+      }
+
+      function wordEn() {
+        return permit ? NAMES[permit][1] : "";
+      }
+
+      function selectPlace(id) {
+        if (locked()) return needWithdraw();
+        look = String(id);
+        var pair = NAMES[look];
+        say("在看" + pair[0] + "。", "Looking at " + pair[1] + ".", false, false);
+      }
+
+      function selectRel(step) {
+        if (locked()) return needWithdraw();
+        var index = PLACES.indexOf(look);
+        var next = (index + step + PLACES.length) % PLACES.length;
+        selectPlace(PLACES[next]);
+      }
+
+      function writePermit() {
+        if (locked()) return needWithdraw();
+        if (BARRED.indexOf(look) !== -1) {
+          if (look === "tree") {
+            say("树名不上这张条。", "A tree's name does not go on this slip.", true, false);
+          } else {
+            say("好不好看不上这张条。", "Whether it looks good does not go on this slip.", true, false);
+          }
+          return;
+        }
+        if (LIVING.indexOf(look) === -1) {
+          say("先看着一件未出场的生存。许可条、绿和广场写不进条里。", "Look at one unshown survival first. The slip, the green, and the square cannot be written onto the slip.", false, false);
+          return;
+        }
+        if (permit === look) {
+          say("条上已经是" + NAMES[look][0] + "。", "The slip already names " + NAMES[look][1] + ".", false, false);
+          return;
+        }
+        var replacing = !!permit;
+        push();
+        permit = look;
+        if (replacing) {
+          say("许可条换成" + wordZh() + "。仍是一条。", "The slip now names " + wordEn() + ". It is still one slip.", false);
+        } else {
+          say("许可条写下" + wordZh() + "。绿还没上场。", "The slip names " + wordEn() + ". The green has not entered.", false);
+        }
+      }
+
+      function layGreen() {
+        if (locked()) return needWithdraw();
+        if (look !== "green") {
+          say("先看着绿。", "Look at the green first.", false, false);
+          return;
+        }
+        if (!permit) {
+          say("条还是空的。绿不上。", "The slip is still empty. The green does not go on.", false, false);
+          return;
+        }
+        push();
+        green = "staying";
+        say("绿留下。它靠条上的" + wordZh() + "，不靠这张图自己证明。", "The green stays. It depends on " + wordEn() + " named on the slip, not on what the picture can prove by itself.", false);
+      }
+
+      function declineGreen() {
+        if (locked()) return needWithdraw();
+        if (look !== "green") {
+          say("先看着绿。", "Look at the green first.", false, false);
+          return;
+        }
+        if (!permit) {
+          say("条还是空的。先不放还不算一次决定。", "The slip is still empty. Leaving the green off is not yet a decision.", false, false);
+          return;
+        }
+        push();
+        declined = true;
+        say("先不放绿。条还在。这不是宣布已经活了。", "The green stays off. The slip remains. This is not an announcement that the place is already alive.", false);
+      }
+
+      function finishSquare() {
+        if (locked()) return needWithdraw();
+        if (look !== "square") {
+          say("先看着广场。", "Look at the square first.", false, false);
+          return;
+        }
+        if (square === "finished") {
+          say("广场已经画完。不再画第二遍。", "The square is already finished. It is not finished a second time.", false, false);
+          return;
+        }
+        push();
+        square = "finished";
+        if (!permit) {
+          green = "stripped";
+          say("条是空的。广场已经像完成的。绿去掉。它在宣布这里已经活了。", "The slip is empty. The square already looks finished. The green comes off. It is announcing that the place is already alive.", true);
+        } else {
+          say("广场画完了。许可还在。绿不因此去掉。", "The square is finished. The permit remains. The green does not come off for that.", false);
+        }
+      }
+
+      function onUp() {
+        if (locked()) return needWithdraw();
+        if (LIVING.indexOf(look) !== -1 || BARRED.indexOf(look) !== -1) return writePermit();
+        say("这一样不在这里改。上方向键不放绿，也不把广场画完。", "This does not change here. The up arrow does not lay the green, and it does not finish the square.", false, false);
+      }
+
+      function withdraw() {
+        if (!history.length) {
+          say("没有可收回的一步。", "There is no step to withdraw.", false, false);
+          return;
+        }
+        restore(history.pop());
+        say("收回最近的一步。它不自动回来。", "The latest step comes off. It does not return by itself.", false);
+      }
+
+      function outcome() {
+        if (green === "staying") return ["留下", "kept"];
+        if (declined) return ["先不放", "left off"];
+        if (green === "stripped") return ["去掉", "stripped"];
+        return ["未完", "unfinished"];
+      }
+
+      function reset() {
+        var happened = history.length || permit || green !== "absent" || declined || square !== "open" || log.length;
+        if (!happened) {
+          say("这一张还是空的。", "This sheet is still empty.", false, false);
+          return;
+        }
+        var stamp = outcome();
+        var slipZh = permit ? NAMES[permit][0] : "条空";
+        var slipEn = permit ? NAMES[permit][1] : "empty slip";
+        var greenZh = green === "staying" ? "绿留下" : declined ? "先不放" : green === "stripped" ? "绿去掉" : "绿未放";
+        var greenEn = green === "staying" ? "green stayed" : declined ? "green left off" : green === "stripped" ? "green came off" : "green never laid";
+        var squareZh = square === "finished" ? "广场完成" : "广场未完";
+        var squareEn = square === "finished" ? "square finished" : "square open";
+        ledger.unshift({
+          zh: "第 " + passage + " 张 · " + slipZh + " · " + greenZh + " · " + squareZh + " · " + stamp[0],
+          en: "Sheet " + passage + ". " + slipEn + ". " + greenEn + ". " + squareEn + ". " + stamp[1] + "."
+        });
+        ledger = ledger.slice(0, 6);
+        afterZh = "上一张" + stamp[0] + "。绿没有被记下响声。";
+        afterEn = "The previous sheet was " + stamp[1] + ". No sound of the green was kept.";
+        passage += 1;
+        look = "slip";
+        permit = null;
+        green = "absent";
+        declined = false;
+        square = "open";
+        history = [];
+        log = [];
+        say("另起一张。先看着许可条。", "Another sheet. Look at the permit slip first.", false, false);
+      }
+
+      function add(parent, name, attrs) {
+        var node = document.createElementNS(document.getElementById("plate").namespaceURI, name);
+        Object.keys(attrs).forEach(function (key) {
+          node.setAttribute(key, attrs[key]);
+        });
+        parent.appendChild(node);
+        return node;
+      }
+
+      function breath() {
+        if (reduce || green !== "staying") return 0.62;
+        return 0.48 + Math.sin(t * 1.6) * 0.14;
+      }
+
+      function draw(parent) {
+        add(parent, "line", { class: "ground", x1: 28, y1: 300, x2: 612, y2: 300 });
+
+        var squareCls = "square " + (square === "finished" ? "is-done" : "is-open") + (look === "square" ? " is-look" : "");
+        add(parent, "rect", { class: squareCls, x: 36, y: 48, width: 268, height: 196, rx: 2 });
+        if (square === "finished") {
+          add(parent, "line", { class: "joint", x1: 36, y1: 112, x2: 304, y2: 112 });
+          add(parent, "line", { class: "joint", x1: 36, y1: 176, x2: 304, y2: 176 });
+          add(parent, "line", { class: "joint", x1: 124, y1: 48, x2: 124, y2: 244 });
+          add(parent, "line", { class: "joint", x1: 212, y1: 48, x2: 212, y2: 244 });
+        } else {
+          add(parent, "line", { class: "joint", x1: 36, y1: 48, x2: 64, y2: 48 });
+          add(parent, "line", { class: "joint", x1: 36, y1: 48, x2: 36, y2: 76 });
+        }
+        add(parent, "text", { class: "small", x: 48, y: 68 }).textContent = square === "finished" ? "SQUARE" : "STILL OPEN";
+
+        if (green === "stripped") {
+          add(parent, "text", { class: "ann", x: 78, y: 158 }).textContent = "宣布已经活了";
+        }
+        if (green === "staying") {
+          var inner = add(parent, "ellipse", { class: "bed is-stay" + (look === "green" ? " is-look" : ""), cx: 150, cy: 176, rx: 74, ry: 26 });
+          inner.setAttribute("fill-opacity", String(breath()));
+          add(parent, "text", { class: "ink is-leaf", x: 128, y: 181 }).textContent = "留着";
+          add(parent, "path", { class: "tie", d: "M224 168 C 286 150, 330 110, 358 78" });
+        }
+
+        var slipCls = "slip" + (look === "slip" ? " is-look" : "");
+        add(parent, "rect", { class: slipCls, x: 340, y: 28, width: 268, height: 78, rx: 2 });
+        add(parent, "text", { class: "small", x: 354, y: 48 }).textContent = "PERMIT";
+        if (permit) {
+          add(parent, "text", { class: "ink is-held", x: 354, y: 78 }).textContent = NAMES[permit][0];
+        } else {
+          add(parent, "text", { class: "ink is-faint", x: 354, y: 78 }).textContent = "空";
+        }
+
+        var marks = [
+          { id: "water", x: 372, kind: "water" },
+          { id: "person", x: 456, kind: "person" },
+          { id: "time", x: 540, kind: "time" }
+        ];
+        marks.forEach(function (mark) {
+          var on = permit === mark.id;
+          var cls = "mark" + (look === mark.id ? " is-look" : "") + (on ? " is-on" : "");
+          if (mark.kind === "water") {
+            add(parent, "path", { class: cls, d: "M" + mark.x + " 150 C " + (mark.x + 16) + " 138, " + (mark.x + 28) + " 162, " + (mark.x + 44) + " 150" });
+          } else if (mark.kind === "person") {
+            add(parent, "circle", { class: cls, cx: mark.x + 16, cy: 138, r: 6 });
+            add(parent, "path", { class: cls, d: "M" + (mark.x + 16) + " 146 L" + (mark.x + 16) + " 166" });
+          } else {
+            add(parent, "path", { class: cls, d: "M" + mark.x + " 156 A 22 22 0 1 1 " + (mark.x + 36) + " 140" });
+          }
+          add(parent, "text", { class: "small" + (look === mark.id ? " ink is-look" : ""), x: mark.x, y: 184 }).textContent = NAMES[mark.id][0];
+        });
+
+        if (green !== "staying") {
+          var bedCls = "bed" + (green === "stripped" ? " is-off" : "") + (look === "green" ? " is-look" : "");
+          add(parent, "ellipse", { class: bedCls, cx: 470, cy: 236, rx: 78, ry: 28 });
+          if (green === "stripped") {
+            add(parent, "line", { class: "strike", x1: 408, y1: 220, x2: 532, y2: 252 });
+            add(parent, "line", { class: "strike", x1: 408, y1: 252, x2: 532, y2: 220 });
+          }
+          var bedWord = green === "stripped" ? "去掉" : declined ? "先不放" : "未放";
+          var bedClass = "ink" + (green === "stripped" ? " is-void" : declined ? " is-leaf" : " is-faint");
+          add(parent, "text", { class: bedClass, x: 448, y: 241 }).textContent = bedWord;
+        }
+
+        var treeCls = "ink is-faint" + (look === "tree" ? " is-look" : "");
+        var looksCls = "ink is-faint" + (look === "looks" ? " is-look" : "");
+        add(parent, "text", { class: treeCls, x: 348, y: 292 }).textContent = "树名不上条";
+        add(parent, "text", { class: looksCls, x: 470, y: 292 }).textContent = "好不好看不上条";
+      }
+
+      function render() {
+        var sheet = document.getElementById("sheet");
+        sheet.className = "sheet" + (green === "stripped" ? " is-void" : green === "staying" || declined ? " is-held" : "");
+        document.getElementById("page-k").textContent = "第 " + passage + " 张";
+        var state = document.getElementById("state-word");
+        var stateWord = "未写";
+        var stateCls = "state-word";
+        if (green === "staying") {
+          stateWord = "绿留着";
+          stateCls += " is-held";
+        } else if (declined) {
+          stateWord = "不放";
+          stateCls += " is-held";
+        } else if (green === "stripped") {
+          stateWord = "去掉";
+          stateCls += " is-void";
+        } else if (permit) {
+          stateWord = "已许";
+        }
+        state.textContent = stateWord;
+        state.className = stateCls;
+
+        var slipLabel = permit ? NAMES[permit][0] : "条空";
+        var greenLabel = green === "staying" ? "绿留着" : green === "stripped" ? "绿去掉" : declined ? "先不放" : "绿未放";
+        var squareLabel = square === "finished" ? "广场完成" : "广场未完";
+        document.getElementById("edge-row").textContent = slipLabel + " · " + greenLabel + " · " + squareLabel;
+
+        var hint = document.getElementById("hint");
+        if (green === "stripped") {
+          hint.textContent = "它在宣布这里已经活了。";
+          hint.className = "hint is-void";
+        } else if (green === "staying") {
+          hint.textContent = "绿靠条上那一件留下。";
+          hint.className = "hint is-ready";
+        } else if (declined) {
+          hint.textContent = "绿先不放。条还在。";
+          hint.className = "hint is-ready";
+        } else {
+          hint.textContent = "左右看一处。先写条，再决定还要不要绿。";
+          hint.className = "hint";
+        }
+
+        var plate = document.getElementById("plate");
+        var aria = "许可条" + (permit ? "写下" + NAMES[permit][0] : "是空的") + "。";
+        if (green === "staying") aria += "绿留下。";
+        else if (green === "stripped") aria += "绿去掉。它在宣布这里已经活了。";
+        else if (declined) aria += "绿先不放。";
+        else aria += "绿还没上场。";
+        aria += square === "finished" ? "广场已经画完。" : "广场还没画完。";
+        plate.setAttribute("aria-label", aria);
+
+        PLACES.forEach(function (id) {
+          var button = document.getElementById("item-" + id);
+          button.classList.toggle("is-selected", look === id);
+          button.classList.toggle("is-written", permit === id || (id === "green" && green === "staying") || (id === "square" && square === "finished" && green !== "stripped"));
+          button.classList.toggle("is-gone", (id === "green" && green === "stripped") || (id === "square" && green === "stripped"));
+        });
+
+        var drawing = document.getElementById("drawing");
+        while (drawing.firstChild) drawing.removeChild(drawing.firstChild);
+        draw(drawing);
+
+        var ledgerList = document.getElementById("ledger");
+        ledgerList.textContent = "";
+        ledger.forEach(function (entry) {
+          var li = document.createElement("li");
+          li.textContent = entry.zh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = entry.en;
+          li.appendChild(en);
+          ledgerList.appendChild(li);
+        });
+
+        var logList = document.getElementById("log");
+        logList.textContent = "";
+        log.forEach(function (entry) {
+          var li = document.createElement("li");
+          li.textContent = entry.zh;
+          var en = document.createElement("span");
+          en.className = "en";
+          en.textContent = entry.en;
+          li.appendChild(en);
+          logList.appendChild(li);
+        });
+
+        var after = document.getElementById("after");
+        after.textContent = afterZh;
+        if (afterEn) {
+          var enAfter = document.createElement("span");
+          enAfter.className = "en";
+          enAfter.textContent = afterEn;
+          after.appendChild(enAfter);
+        }
+
+        var readout = document.getElementById("readout");
+        var en = document.createElement("span");
+        readout.textContent = last.zh;
+        readout.className = "readout" + (last.refusal ? " is-refusal" : "");
+        en.className = "en";
+        en.textContent = last.en;
+        readout.appendChild(en);
+      }
+
+      PLACES.forEach(function (id) {
+        document.getElementById("item-" + id).addEventListener("click", function () { selectPlace(id); });
+      });
+      document.getElementById("write").addEventListener("click", writePermit);
+      document.getElementById("lay").addEventListener("click", layGreen);
+      document.getElementById("decline").addEventListener("click", declineGreen);
+      document.getElementById("finish").addEventListener("click", finishSquare);
+      document.getElementById("withdraw").addEventListener("click", withdraw);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      var note = document.getElementById("note");
+      var noteToggle = document.getElementById("note-toggle");
+      function openNote() {
+        note.hidden = false;
+        noteToggle.setAttribute("aria-expanded", "true");
+        document.getElementById("note-close").focus();
+      }
+      function closeNote() {
+        note.hidden = true;
+        noteToggle.setAttribute("aria-expanded", "false");
+        noteToggle.focus();
+      }
+      noteToggle.addEventListener("click", function () {
+        if (note.hidden) openNote();
+        else closeNote();
+      });
+      document.getElementById("note-close").addEventListener("click", closeNote);
+      note.addEventListener("click", function (event) {
+        if (event.target === note) closeNote();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        var typing = event.target && event.target.tagName === "BUTTON";
+        if (event.key === "Escape" && !note.hidden) {
+          event.preventDefault();
+          closeNote();
+          return;
+        }
+        if (event.key === "ArrowLeft") { event.preventDefault(); selectRel(-1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); selectRel(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); onUp(); }
+        else if (event.key === "ArrowDown") { event.preventDefault(); withdraw(); }
+        else if (event.key === "Enter" && !typing) { event.preventDefault(); layGreen(); }
+      });
+
+      function frame() {
+        t += 0.016;
+        render();
+        if (!reduce) window.requestAnimationFrame(frame);
+      }
+      render();
+      if (!reduce) window.requestAnimationFrame(frame);
+    }());
+  </script>
+</body>
+</html>
