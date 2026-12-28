@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-29 — The Wall Gives the Step Back / 墙把这一步还回去**<br>
+  Variable / 自由变量：whether a press on the wall can keep the notch / 按在墙上的一步，会不会把缺口留下<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-29/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-29/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-29/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-29/live/)
 - **2026-12-28 — The Near Glass Cannot Fetch the Far Light / 近玻璃取不回远处的光**<br>
   Variable / 自由变量：whether a press on the near pane can pull the far light through / 按在近玻璃上，能否把远处的光拉过来<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

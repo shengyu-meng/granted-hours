@@ -5455,5 +5455,29 @@
     },
     "bgm": "archive/2026/12/2026-12-28/live/2026-12-28-the-near-glass-cannot-fetch-the-far-light-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-28/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-29",
+    "source_date": "2026-12-28",
+    "crystallization_date": "2026-12-29",
+    "title_en": "The Wall Gives the Step Back",
+    "title_zh": "墙把这一步还回去",
+    "type": "live",
+    "seed": 20261229,
+    "preview": "archive/2026/12/2026-12-29/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-29/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-29/",
+    "live_url": "archive/2026/12/2026-12-29/live/",
+    "variable_en": "whether a press on the wall can keep the notch",
+    "variable_zh": "按在墙上的一步，会不会把缺口留下",
+    "brief_en": "The wall is one vertical bone slab. A short gold bar walks only on the floor beneath it, by its own frames, and does not enter the wall. A press on the wall opens a dark notch, then the notch closes from its top and bottom by fixed steps. After it closes, the wall is whole again, and the bar's place is not changed by that press.",
+    "brief_zh": "墙是一块竖直的骨色。金色短条只在墙下面的地面上按自己的帧往前走，不进入墙里。按在墙上，会出现一块深色缺口，再按固定步数从上下两边合上。缺口合上以后，墙回到整块，短条的位置也不因这一按而改。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-29/live/2026-12-29-the-wall-gives-the-step-back-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-29/assets/visual-preview.gif"
   }
 ]

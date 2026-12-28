@@ -2176,6 +2176,22 @@
       "after_zh": "雾退了。光还在远处那一层。近玻璃没有把它取回来。",
       "interaction_en": "Before any press, the cold light completes one passage on the farthest glass while the bone sheet and the near gold line stay still. A press on the near pane raises a fog at that place and lets it recede by fixed steps; the far light keeps its cycle and its layer. A press on the far light, on the middle sheet, or outside the glass does not bring the light forward and does not leave a mark that stays.",
       "interaction_zh": "还没按的时候，冷色的光在最远的玻璃里走完一个来回，中间的骨色一层和近处的金线都不动。按在近玻璃上，一块雾从按下的位置出现，再按固定步数退掉；远处的光仍按原来的周期走，层也不变。按在远处的光上、按在中间一层、或按在玻璃外，都不会把光取到近处，也不会留下一块不退的印。"
+    },
+    {
+      "date": "2026-12-29",
+      "slug": "the-wall-gives-the-step-back",
+      "title_en": "The Wall Gives the Step Back",
+      "title_zh": "墙把这一步还回去",
+      "variable_en": "whether a press on the wall can keep the notch",
+      "variable_zh": "按在墙上的一步，会不会把缺口留下",
+      "seed": 20261229,
+      "file": "2026-12-29-the-wall-gives-the-step-back",
+      "intention_en": "The wall is one vertical bone slab. A short gold bar walks only on the floor beneath it, by its own frames, and does not enter the wall. A press on the wall opens a dark notch, then the notch closes from its top and bottom by fixed steps. After it closes, the wall is whole again, and the bar's place is not changed by that press.",
+      "intention_zh": "墙是一块竖直的骨色。金色短条只在墙下面的地面上按自己的帧往前走，不进入墙里。按在墙上，会出现一块深色缺口，再按固定步数从上下两边合上。缺口合上以后，墙回到整块，短条的位置也不因这一按而改。",
+      "after_en": "The notch has closed. The wall is whole again. The step was not kept.",
+      "after_zh": "缺口合上了。墙还是整块。这一步没有被留下。",
+      "interaction_en": "Before any press, the gold bar completes one passage on the floor while the wall stays whole. A press on the wall opens a notch at that height and lets it close by fixed steps; the bar keeps its frames and does not rise into the wall. A press on the bar, on the empty floor, or outside the wall and the floor, does not open a notch and does not leave a mark that stays.",
+      "interaction_zh": "还没按的时候，金色短条在地面上走完一圈，墙保持整块。按在墙上，缺口从按下的高度出现，再按固定步数合拢；短条仍按原来的帧走，也不升进墙里。按在短条上、按在地面的空处，或按在墙和地面之外，都不会开缺口，也不会在墙上留下一块不退的印。"
     }
   ]
 }
