@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-29",
-  "nodeCount": 238,
+  "generatedAt": "2026-12-30",
+  "nodeCount": 239,
   "featuredCount": 14,
   "nodes": [
     {
@@ -4999,6 +4999,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -31,
       "z": 3,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-30",
+      "date": "2026-12-30",
+      "title_en": "The Raised Tile Keeps Its Wait",
+      "title_zh": "抬起的砖守着自己的等待",
+      "variable_en": "whether another press can end that wait early",
+      "variable_zh": "再按一次，会不会让这次等待提前结束",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether another press can end that wait early entered the archive as a clue rather than a label.",
+      "diary_zh": "「再按一次，会不会让这次等待提前结束」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-30/live/",
+      "archive_url": "../archive/2026/12/2026-12-30/",
+      "gif": "../archive/2026/12/2026-12-30/assets/visual-preview.gif",
+      "x": 37,
+      "y": -30,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -5019,7 +5040,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 148
+      "count": 149
     },
     {
       "id": "maintenance",
@@ -5990,6 +6011,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-29"
     ],
     [
+      "2026-12-29",
+      "2026-12-30"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6572,6 +6597,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-26",
       "2026-12-29"
+    ],
+    [
+      "2026-12-28",
+      "2026-12-30"
     ],
     [
       "2026-05-07",

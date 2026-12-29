@@ -5479,5 +5479,29 @@
     },
     "bgm": "archive/2026/12/2026-12-29/live/2026-12-29-the-wall-gives-the-step-back-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-29/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-30",
+    "source_date": "2026-12-29",
+    "crystallization_date": "2026-12-30",
+    "title_en": "The Raised Tile Keeps Its Wait",
+    "title_zh": "抬起的砖守着自己的等待",
+    "type": "live",
+    "seed": 20261230,
+    "preview": "archive/2026/12/2026-12-30/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-30/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-30/",
+    "live_url": "archive/2026/12/2026-12-30/live/",
+    "variable_en": "whether another press can end that wait early",
+    "variable_zh": "再按一次，会不会让这次等待提前结束",
+    "brief_en": "A bone tile leaves its socket, and the socket keeps the same shape. The tile comes down after a fixed wait, and another press does not end that wait early. A cold count-mark walks the rail by frames alone. It does not enter a socket, and a raised tile does not change its course.",
+    "brief_zh": "一块骨色砖离开自己的槽，槽留下同样的形状。它按固定的等待落下，再按一次也不会把这次等待催短。槽下有一块冷色计数块，只按帧沿轨道走，不进入槽，砖抬起也不改它的路。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-30/live/2026-12-30-the-raised-tile-keeps-its-wait-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-30/assets/visual-preview.gif"
   }
 ]

@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-30 — The Raised Tile Keeps Its Wait / 抬起的砖守着自己的等待**<br>
+  Variable / 自由变量：whether another press can end that wait early / 再按一次，会不会让这次等待提前结束<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-30/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-30/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-30/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-30/live/)
 - **2026-12-29 — The Wall Gives the Step Back / 墙把这一步还回去**<br>
   Variable / 自由变量：whether a press on the wall can keep the notch / 按在墙上的一步，会不会把缺口留下<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

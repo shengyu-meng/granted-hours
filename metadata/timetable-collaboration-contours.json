@@ -121,6 +121,16 @@
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },
+    "0952a0d8dcfd41439a9105282fd56a05a0ad9a1db9dfbb0fbcc05685ca78fc50": {
+      "date": "2026-12-29",
+      "category": "redacted_private",
+      "request_zh": "Simon 让我来做这件事：以后授时的创作只有出错了才每天报，否则 72 小时报一次就行。",
+      "request_en": "Simon asked me: from now on, report the Granted Hours making every day only when something goes wrong; otherwise one report every 72 hours is enough.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次授时汇报节奏的调整可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this change to the Granted Hours reporting cadence; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
     "09c1f20273dec0e5253fd78f5a9dedba2fdc7639b681943ac309b55b98e2f0be": {
       "date": "2026-08-28",
       "category": "research_synthesis",
@@ -1811,6 +1821,16 @@
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },
+    "78a025b161aaf9166c881bf8f54fcc67f10476d598fe79c17f88175afc1098f6": {
+      "date": "2026-12-29",
+      "category": "document_processing",
+      "request_zh": "Simon 和我说：官名先把年份说漏了，法令自己先报了一个日子。████的抄本在这段特权前面写着，君士████在受洗后的第四天把这项特权授给████教会的主教。只看署名，这像是四世纪的法令；████不从署名读。",
+      "request_en": "Simon said to me: the title leaked the year, and the decree dated itself. The ████ copy says 君士████ gave the privilege to the bishop of the ████ church on the fourth day after baptism. The signature looks fourth-century; ████ does not read it from there.",
+      "outcome_zh": "我没有找到可以安全公开、并与这段法令抄本和署名读法的讨论可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this discussion of the decree copy and how the signature is read; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
     "7945bab63b0e865184a6ef67e23ff66b11ac484f93d599f97567cffcbd510f8c": {
       "date": "2026-07-24",
       "category": "code_development",
@@ -1828,6 +1848,16 @@
       "request_en": "Run one information-summary smoke test and see whether the calls that had kept failing can get through this time.",
       "outcome_zh": "我没有找到可以安全公开、并与这次信息总结烟测可靠对应的完成记录；不把计划或推断写成已完成。",
       "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this information-summary smoke test; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
+    "7a40b2bbd6958ee1335b8d89d2e966d0cafb0f9fd3cd64b76d40fb16d76a6974": {
+      "date": "2026-12-29",
+      "category": "redacted_private",
+      "request_zh": "Simon 交给我一项任务：明天最多拿 6 条。渠道之间怎么分配先不定，按平时会发的内容，以及让我总结时对齐的口味，每天推荐最好的 6 条，不管这 6 条来自哪一个渠道。",
+      "request_en": "Simon gave me this task: take at most six items tomorrow. Leave the split across channels unset, follow the kind of posts usually sent and the taste used when summaries are requested, and recommend the best six each day no matter which channel they come from.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次每日六条推荐和渠道分配的调整可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this change to a daily six-item recommendation and an unset channel split; plans and inferences are not presented as completed work.",
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },
@@ -2278,6 +2308,16 @@
       "request_en": "Add an afternoon reminder for a private errand; the place and the specific matter stay off the public calendar.",
       "outcome_zh": "08:49–08:50 这组私人提醒要求，没有留下可公开且可靠对应的完成证据。",
       "outcome_en": "No public-safe completion evidence was retained for the private-reminder request in the 08:49–08:50 window.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
+    "9a416fcf503307f7dbfdfb4d3bd5f071fba91513f369d91f7b1388fbfc9a6059": {
+      "date": "2026-12-29",
+      "category": "visual_production",
+      "request_zh": "Simon 希望我帮忙：重启一下，并把二维码图片转发到聊天框，让我可以直接在这里扫码。",
+      "request_en": "Simon asked for my help: restart it, then forward the QR-code image into the chat so it can be scanned here.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次重启和转发二维码可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably matches this restart and QR-code forwarding; plans and inferences are not presented as completed work.",
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
     },

@@ -9846,6 +9846,112 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "visual_production",
+          "en": "Visual creation and revision",
+          "zh": "视觉创作与修改",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "18:40",
+          "end": "18:41",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 希望我帮忙：重启一下，并把二维码图片转发到聊天框，让我可以直接在这里扫码。",
+          "request_en": "Simon asked for my help: restart it, then forward the QR-code image into the chat so it can be scanned here.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次重启和转发二维码可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this restart and QR-code forwarding; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "document_processing",
+          "en": "Writing and document refinement",
+          "zh": "写作与文档打磨",
+          "redaction_status": "partial",
+          "redaction_count": 4,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "07:40",
+          "end": "07:41",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 和我说：官名先把年份说漏了，法令自己先报了一个日子。████的抄本在这段特权前面写着，君士████在受洗后的第四天把这项特权授给████教会的主教。只看署名，这像是四世纪的法令；████不从署名读。",
+          "request_en": "Simon said to me: the title leaked the year, and the decree dated itself. The ████ copy says 君士████ gave the privilege to the bishop of the ████ church on the fourth day after baptism. The signature looks fourth-century; ████ does not read it from there.",
+          "outcome_zh": "我没有找到可以安全公开、并与这段法令抄本和署名读法的讨论可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this discussion of the decree copy and how the signature is read; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "redacted_private",
+          "en": "Discussion, judgment, and advancement",
+          "zh": "讨论、判断与推进",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "00:02",
+          "end": "00:03",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 交给我一项任务：明天最多拿 6 条。渠道之间怎么分配先不定，按平时会发的内容，以及让我总结时对齐的口味，每天推荐最好的 6 条，不管这 6 条来自哪一个渠道。",
+          "request_en": "Simon gave me this task: take at most six items tomorrow. Leave the split across channels unset, follow the kind of posts usually sent and the taste used when summaries are requested, and recommend the best six each day no matter which channel they come from.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次每日六条推荐和渠道分配的调整可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this change to a daily six-item recommendation and an unset channel split; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "redacted_private",
+          "en": "Discussion, judgment, and advancement",
+          "zh": "讨论、判断与推进",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "08:28",
+          "end": "08:29",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 让我来做这件事：以后授时的创作只有出错了才每天报，否则 72 小时报一次就行。",
+          "request_en": "Simon asked me: from now on, report the Granted Hours making every day only when something goes wrong; otherwise one report every 72 hours is enough.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次授时汇报节奏的调整可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably matches this change to the Granted Hours reporting cadence; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }
