@@ -2208,6 +2208,22 @@
       "after_zh": "砖落下了。槽里又是整块。这次等待没有被催短。",
       "interaction_en": "Before any press, five bone tiles sit in their sockets while the count-mark completes one passage on the rail. A press on a seated tile raises that tile, leaves the socket empty, and starts a fixed wait. Until it comes down, a press on that tile, on the empty socket, on another tile, on the count-mark, or outside the rail does not change the remaining wait. The return happens in one step. It does not close in from the edges.",
       "interaction_zh": "还没按的时候，五块骨色砖都坐在槽里，计数块沿轨道走完一圈。按在一块坐着的砖上，这块砖抬起，槽空着，等待从固定步数开始。在它落下之前，再按这块砖、按空槽、按别的砖、按计数块，或按在轨道之外，等待的步数都不变。落下是一次完成，不是从边上慢慢合拢。"
+    },
+    {
+      "date": "2026-12-31",
+      "slug": "the-margin-does-not-borrow-the-press",
+      "title_en": "The Margin Does Not Borrow the Press",
+      "title_zh": "页边不向按下借长度",
+      "variable_en": "whether a press can make the margin longer than this frame",
+      "variable_zh": "按一下，能不能让页边比这一帧更长",
+      "seed": 20261231,
+      "file": "2026-12-31-the-margin-does-not-borrow-the-press",
+      "intention_en": "A bone margin lengthens by the frame alone, and it returns to the short end when the round ends. A press on the part already drawn may leave a cold notch, but the length does not change. A press ahead of the drawn part leaves no notch and does not pull the margin forward.",
+      "intention_zh": "一条骨色页边只按帧变长，走到这一轮的尽头就回到短处。按在已经画出的那段上，可以留下一个冷色缺口，页边的长度却不因此改变。按在还没画出的前方，不留下缺口，也不把页边拉过去。",
+      "after_en": "The margin still stops at the length of this frame. The press was not borrowed as an extra length.",
+      "after_zh": "页边仍按这一帧的长度停着。按下没有被借成额外的一段。",
+      "interaction_en": "Before any press, the margin lengthens with the frame, and the undrawn part of the track stays empty. A press on the drawn margin leaves a notch and does not change the length. Another press on the notch, on the margin, on the empty track ahead, or outside the track does not move the notch or add length. When the margin returns to its short end, a notch that no longer sits on the drawn part disappears. No longer line is added in its place.",
+      "interaction_zh": "还没按的时候，页边按帧从短变长，轨道上还没画到的部分保持空着。按在已经画出的页边上，留下一个缺口，长度不变。这时再按缺口、按页边、按前方的空轨，或按在轨道之外，缺口都不移动，长度也不增加。页边回到短处时，若缺口已经落在画出的部分之外，缺口就消失，而不另补一条更长的线。"
     }
   ]
 }

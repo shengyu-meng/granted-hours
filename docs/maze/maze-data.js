@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-30",
-  "nodeCount": 239,
+  "generatedAt": "2026-12-31",
+  "nodeCount": 240,
   "featuredCount": 14,
   "nodes": [
     {
@@ -5020,6 +5020,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -30,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2026-12-31",
+      "date": "2026-12-31",
+      "title_en": "The Margin Does Not Borrow the Press",
+      "title_zh": "页边不向按下借长度",
+      "variable_en": "whether a press can make the margin longer than this frame",
+      "variable_zh": "按一下，能不能让页边比这一帧更长",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a press can make the margin longer than this frame entered the archive as a clue rather than a label.",
+      "diary_zh": "「按一下，能不能让页边比这一帧更长」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2026/12/2026-12-31/live/",
+      "archive_url": "../archive/2026/12/2026-12-31/",
+      "gif": "../archive/2026/12/2026-12-31/assets/visual-preview.gif",
+      "x": 34,
+      "y": -31,
+      "z": 1,
+      "featured": false,
       "latest": true
     }
   ],
@@ -5040,7 +5061,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 149
+      "count": 150
     },
     {
       "id": "maintenance",
@@ -6015,6 +6036,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-30"
     ],
     [
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6601,6 +6626,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-28",
       "2026-12-30"
+    ],
+    [
+      "2026-12-29",
+      "2026-12-31"
     ],
     [
       "2026-05-07",

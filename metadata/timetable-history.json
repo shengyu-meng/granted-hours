@@ -9952,6 +9952,37 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-30",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "research_synthesis",
+          "en": "Research threads and validation",
+          "zh": "研究线索与验证",
+          "redaction_status": "partial",
+          "redaction_count": 1,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "07:40",
+          "end": "07:41",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 和我说：拿着这根木筹，事情就还没结清。郡长把钱交进国库，换回一根刻了痕的木头。放到今天，收据在手里就像结束了。十二世纪的████不这么算，档次靠缺口有多宽，不是把刀刻成一样再去数。",
+          "request_en": "Simon said to me: A wooden tally means the matter is not settled. A sheriff paid the treasury and received a notched stick. A receipt in hand looks finished today. Twelfth-century ████ did not count that way: rank follows notch width, not identical cuts.",
+          "outcome_zh": "我没有找到与这段木筹收据记述可靠对应的完成记录，所以不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a completion record that reliably matches this wooden-tally account, so a plan or an inference is not written as finished work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }

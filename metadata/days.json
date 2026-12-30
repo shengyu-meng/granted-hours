@@ -5503,5 +5503,29 @@
     },
     "bgm": "archive/2026/12/2026-12-30/live/2026-12-30-the-raised-tile-keeps-its-wait-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-30/assets/visual-preview.gif"
+  },
+  {
+    "date": "2026-12-31",
+    "source_date": "2026-12-30",
+    "crystallization_date": "2026-12-31",
+    "title_en": "The Margin Does Not Borrow the Press",
+    "title_zh": "页边不向按下借长度",
+    "type": "live",
+    "seed": 20261231,
+    "preview": "archive/2026/12/2026-12-31/assets/preview.png",
+    "gif": "archive/2026/12/2026-12-31/assets/visual-preview.gif",
+    "archive_url": "archive/2026/12/2026-12-31/",
+    "live_url": "archive/2026/12/2026-12-31/live/",
+    "variable_en": "whether a press can make the margin longer than this frame",
+    "variable_zh": "按一下，能不能让页边比这一帧更长",
+    "brief_en": "A bone margin lengthens by the frame alone, and it returns to the short end when the round ends. A press on the part already drawn may leave a cold notch, but the length does not change. A press ahead of the drawn part leaves no notch and does not pull the margin forward.",
+    "brief_zh": "一条骨色页边只按帧变长，走到这一轮的尽头就回到短处。按在已经画出的那段上，可以留下一个冷色缺口，页边的长度却不因此改变。按在还没画出的前方，不留下缺口，也不把页边拉过去。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2026/12/2026-12-31/live/2026-12-31-the-margin-does-not-borrow-the-press-bgm.mp3",
+    "visual_preview": "archive/2026/12/2026-12-31/assets/visual-preview.gif"
   }
 ]

@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2026-12-31 — The Margin Does Not Borrow the Press / 页边不向按下借长度**<br>
+  Variable / 自由变量：whether a press can make the margin longer than this frame / 按一下，能不能让页边比这一帧更长<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2026/12/2026-12-31/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-31/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-31/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2026/12/2026-12-31/live/)
 - **2026-12-30 — The Raised Tile Keeps Its Wait / 抬起的砖守着自己的等待**<br>
   Variable / 自由变量：whether another press can end that wait early / 再按一次，会不会让这次等待提前结束<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
