@@ -9983,6 +9983,87 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "research_synthesis",
+          "en": "Research threads and validation",
+          "zh": "研究线索与验证",
+          "redaction_status": "partial",
+          "redaction_count": 2,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "21:32",
+          "end": "21:33",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "如果有一天需求都满足了，可能会去各地旅行，也会探寻人类的终极问题；还提到前几天和 ████ 讨论过的一些终极问题，并让我拆开后放进 ████ 里归类。",
+          "request_en": "If every need were met one day, he might travel and also pursue ultimate human questions; he also mentioned ultimate questions discussed earlier with ████ and asked me to unpack them into ████.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次关于旅行、终极问题和讨论归类的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request about travel, ultimate questions, and sorting a discussion; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "redacted_private",
+          "en": "Discussion, judgment, and advancement",
+          "zh": "讨论、判断与推进",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 3,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "16:47",
+          "end": "22:46",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "他很难把注意力稳定地放在一个领域里深入做下去，并要我确认刚才的话是不是奉承，给出真实、合理、可以温和一点的回答。",
+          "request_en": "He was finding it hard to keep attention steady inside one field long enough to go deep, and he asked me to say whether the previous remark was flattery and to give a true, reasonable answer that could still be gentle.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次关于注意力和真实判断的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request about attention and a true judgment; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        },
+        {
+          "category": "visual_production",
+          "en": "Visual creation and revision",
+          "zh": "视觉创作与修改",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 1,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "16:53",
+          "end": "16:54",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "把一条当时看不到的回复再发一次；随附的内容未公开。",
+          "request_en": "Send again a reply that was not visible at the time; the attached material stayed unpublished.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次重发回复的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request to resend a reply; plans and inferences are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }

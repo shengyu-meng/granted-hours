@@ -3870,6 +3870,36 @@
       "outcome_en": "I did not find a completion record that reliably matches this wooden-tally account, so a plan or an inference is not written as finished work.",
       "completion_status": "unverified",
       "pair_provenance": "no_public_result_evidence"
+    },
+    "21b20ba199cb8be2f06fbf7b7a1393d6a598b8ba92b8058635178be3f67c07e3": {
+      "date": "2026-12-31",
+      "category": "research_synthesis",
+      "request_zh": "如果有一天需求都满足了，可能会去各地旅行，也会探寻人类的终极问题；还提到前几天和 ████ 讨论过的一些终极问题，并让我拆开后放进 ████ 里归类。",
+      "request_en": "If every need were met one day, he might travel and also pursue ultimate human questions; he also mentioned ultimate questions discussed earlier with ████ and asked me to unpack them into ████.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次关于旅行、终极问题和讨论归类的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request about travel, ultimate questions, and sorting a discussion; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
+    "26d7994ace85fcbe046fb1ccc159d17435c57fb3528e13ff1d9f2cc75ade0836": {
+      "date": "2026-12-31",
+      "category": "redacted_private",
+      "request_zh": "他很难把注意力稳定地放在一个领域里深入做下去，并要我确认刚才的话是不是奉承，给出真实、合理、可以温和一点的回答。",
+      "request_en": "He was finding it hard to keep attention steady inside one field long enough to go deep, and he asked me to say whether the previous remark was flattery and to give a true, reasonable answer that could still be gentle.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次关于注意力和真实判断的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request about attention and a true judgment; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
+    },
+    "47f16945b95aa966b5806d5ae92c29df13b42ad7faa859c039e71a50ddf61558": {
+      "date": "2026-12-31",
+      "category": "visual_production",
+      "request_zh": "把一条当时看不到的回复再发一次；随附的内容未公开。",
+      "request_en": "Send again a reply that was not visible at the time; the attached material stayed unpublished.",
+      "outcome_zh": "我没有找到可以安全公开、并与这次重发回复的要求可靠对应的完成记录；不把计划或推断写成已完成。",
+      "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this request to resend a reply; plans and inferences are not presented as completed work.",
+      "completion_status": "unverified",
+      "pair_provenance": "no_public_result_evidence"
     }
   }
 }

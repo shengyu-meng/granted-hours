@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2026-12-31",
-  "nodeCount": 240,
+  "generatedAt": "2027-01-01",
+  "nodeCount": 241,
   "featuredCount": 14,
   "nodes": [
     {
@@ -5041,6 +5041,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -31,
       "z": 1,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2027-01-01",
+      "date": "2027-01-01",
+      "title_en": "The Lamp Keeps Its Height Across the Move",
+      "title_zh": "灯在换格之后仍保住这一截高度",
+      "variable_en": "whether a move resets the height of its light",
+      "variable_zh": "把灯移到下一格，会不会把光的高度清零",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether a move resets the height of its light entered the archive as a clue rather than a label.",
+      "diary_zh": "「把灯移到下一格，会不会把光的高度清零」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2027/01/2027-01-01/live/",
+      "archive_url": "../archive/2027/01/2027-01-01/",
+      "gif": "../archive/2027/01/2027-01-01/assets/visual-preview.gif",
+      "x": 33,
+      "y": -33,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -5061,7 +5082,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 150
+      "count": 151
     },
     {
       "id": "maintenance",
@@ -6040,6 +6061,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2026-12-31"
     ],
     [
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6630,6 +6655,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-29",
       "2026-12-31"
+    ],
+    [
+      "2026-12-30",
+      "2027-01-01"
     ],
     [
       "2026-05-07",

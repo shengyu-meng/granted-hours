@@ -5527,5 +5527,29 @@
     },
     "bgm": "archive/2026/12/2026-12-31/live/2026-12-31-the-margin-does-not-borrow-the-press-bgm.mp3",
     "visual_preview": "archive/2026/12/2026-12-31/assets/visual-preview.gif"
+  },
+  {
+    "date": "2027-01-01",
+    "source_date": "2026-12-31",
+    "crystallization_date": "2027-01-01",
+    "title_en": "The Lamp Keeps Its Height Across the Move",
+    "title_zh": "灯在换格之后仍保住这一截高度",
+    "type": "live",
+    "seed": 20270101,
+    "preview": "archive/2027/01/2027-01-01/assets/preview.png",
+    "gif": "archive/2027/01/2027-01-01/assets/visual-preview.gif",
+    "archive_url": "archive/2027/01/2027-01-01/",
+    "live_url": "archive/2027/01/2027-01-01/live/",
+    "variable_en": "whether a move resets the height of its light",
+    "variable_zh": "把灯移到下一格，会不会把光的高度清零",
+    "brief_en": "One lamp occupies one of three bays. Its height rises and falls with the frame alone. Moving it carries the height it already has, instead of clearing that height and starting short. The empty bays are not lit by the move.",
+    "brief_zh": "一盏灯停在三格里的一格。它的高度只跟着这一帧升降。把灯换到另一格，带走的是现在这一截，不是把高度清零后再从短处重来。空着的格子也不因此被点亮。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2027/01/2027-01-01/live/2027-01-01-the-lamp-keeps-its-height-across-the-move-bgm.mp3",
+    "visual_preview": "archive/2027/01/2027-01-01/assets/visual-preview.gif"
   }
 ]
