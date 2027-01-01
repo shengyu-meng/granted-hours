@@ -5551,5 +5551,29 @@
     },
     "bgm": "archive/2027/01/2027-01-01/live/2027-01-01-the-lamp-keeps-its-height-across-the-move-bgm.mp3",
     "visual_preview": "archive/2027/01/2027-01-01/assets/visual-preview.gif"
+  },
+  {
+    "date": "2027-01-02",
+    "source_date": "2027-01-01",
+    "crystallization_date": "2027-01-02",
+    "title_en": "The Tide Cannot Carry the Mark",
+    "title_zh": "潮线搬不走这一道痕",
+    "type": "live",
+    "seed": 20270102,
+    "preview": "archive/2027/01/2027-01-02/assets/preview.png",
+    "gif": "archive/2027/01/2027-01-02/assets/visual-preview.gif",
+    "archive_url": "archive/2027/01/2027-01-02/",
+    "live_url": "archive/2027/01/2027-01-02/live/",
+    "variable_en": "whether the moving tide carries a mark set on an earlier line",
+    "variable_zh": "潮线继续升降之后，会不会把早先留下的那一道痕一起搬走",
+    "brief_en": "The tide's height follows the frame alone. A press can leave one mark at the height the tide occupies in that moment. Later frames move the tide and leave the mark where it was. They do not add a second mark.",
+    "brief_zh": "潮线的高度只跟着这一帧走。按下只能在它当时所在的高度留下一道痕。潮线继续升降，不会把这道痕带走，也不会再留下第二道。",
+    "redaction": {
+      "status": "sanitized",
+      "private_context_removed": true,
+      "secrets_scan": "passed"
+    },
+    "bgm": "archive/2027/01/2027-01-02/live/2027-01-02-the-tide-cannot-carry-the-mark-bgm.mp3",
+    "visual_preview": "archive/2027/01/2027-01-02/assets/visual-preview.gif"
   }
 ]

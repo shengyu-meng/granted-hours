@@ -10064,6 +10064,37 @@
           "pair_provenance": "no_public_result_evidence"
         }
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "provenance": "dialogue_based",
+      "assigned_residues": [
+        {
+          "category": "research_synthesis",
+          "en": "Research threads and validation",
+          "zh": "研究线索与验证",
+          "redaction_status": "none",
+          "redaction_count": 0,
+          "source_kind": "collaboration_session",
+          "faithfulness": "faithful_summary",
+          "evidence_count": 3,
+          "session_count": 1,
+          "delegated_agent_count": 0,
+          "returned_agent_count": 0,
+          "agent_labels": [
+            "Hermes"
+          ],
+          "start": "00:13",
+          "end": "00:37",
+          "time_provenance": "observed_message_envelope",
+          "request_zh": "Simon 和我说到一种偏好上的拉扯：一边亲近新鲜，一边选择更稳的生活安排；他又说，把这件事再看一遍之后，它和先前不是同一次看见。",
+          "request_en": "Simon said to me that a preference was pulling two ways: closeness to what feels new, and a choice of a steadier living arrangement. He also said that looking at it a second time was not the same seeing as the first.",
+          "outcome_zh": "我没有找到可以安全公开、并与这次偏好拉扯的谈话可靠对应的完成记录；不把安慰或推断写成已完成。",
+          "outcome_en": "I did not find a public-safe completion record that reliably corresponds to this conversation about a pull between preferences; comfort and inference are not presented as completed work.",
+          "completion_status": "unverified",
+          "pair_provenance": "no_public_result_evidence"
+        }
+      ]
     }
   ]
 }

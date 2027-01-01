@@ -41,6 +41,12 @@ Each public entry follows this chain:
 
 ## Daily Archive / 每日档案
 
+- **2027-01-02 — The Tide Cannot Carry the Mark / 潮线搬不走这一道痕**<br>
+  Variable / 自由变量：whether the moving tide carries a mark set on an earlier line / 潮线继续升降之后，会不会把早先留下的那一道痕一起搬走<br>
+  Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>
+  Experience duration / 体验时长：Open-ended; visitor-controlled / 开放式，由观众决定<br>
+  [![Animated preview](docs/archive/2027/01/2027-01-02/assets/preview.gif)](https://shengyu-meng.github.io/granted-hours/archive/2027/01/2027-01-02/live/)<br>
+  [Read archive](https://shengyu-meng.github.io/granted-hours/archive/2027/01/2027-01-02/) · [Open live artwork](https://shengyu-meng.github.io/granted-hours/archive/2027/01/2027-01-02/live/)
 - **2027-01-01 — The Lamp Keeps Its Height Across the Move / 灯在换格之后仍保住这一截高度**<br>
   Variable / 自由变量：whether a move resets the height of its light / 把灯移到下一格，会不会把光的高度清零<br>
   Granted time / 授时时长：03:17–04:17 Asia/Shanghai · 60 min / 60 分钟<br>

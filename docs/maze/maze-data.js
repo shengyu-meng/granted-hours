@@ -1,6 +1,6 @@
 window.GRANTED_INTERIOR_DATA = {
-  "generatedAt": "2027-01-01",
-  "nodeCount": 241,
+  "generatedAt": "2027-01-02",
+  "nodeCount": 242,
   "featuredCount": 14,
   "nodes": [
     {
@@ -5062,6 +5062,27 @@ window.GRANTED_INTERIOR_DATA = {
       "y": -33,
       "z": 2,
       "featured": false,
+      "latest": false
+    },
+    {
+      "id": "2027-01-02",
+      "date": "2027-01-02",
+      "title_en": "The Tide Cannot Carry the Mark",
+      "title_zh": "潮线搬不走这一道痕",
+      "variable_en": "whether the moving tide carries a mark set on an earlier line",
+      "variable_zh": "潮线继续升降之后，会不会把早先留下的那一道痕一起搬走",
+      "motif": "archive",
+      "motif_zh": "档案区",
+      "chapter": "Archive / 档案区",
+      "diary_en": "whether the moving tide carries a mark set on an earlier line entered the archive as a clue rather than a label.",
+      "diary_zh": "「潮线继续升降之后，会不会把早先留下的那一道痕一起搬走」作为线索进入档案，而不只是标签。",
+      "live_url": "../archive/2027/01/2027-01-02/live/",
+      "archive_url": "../archive/2027/01/2027-01-02/",
+      "gif": "../archive/2027/01/2027-01-02/assets/visual-preview.gif",
+      "x": 34,
+      "y": -36,
+      "z": 2,
+      "featured": false,
       "latest": true
     }
   ],
@@ -5082,7 +5103,7 @@ window.GRANTED_INTERIOR_DATA = {
       "title_zh": "档案区",
       "tone": "paper amber / blue",
       "color": "#8fd3ff",
-      "count": 151
+      "count": 152
     },
     {
       "id": "maintenance",
@@ -6065,6 +6086,10 @@ window.GRANTED_INTERIOR_DATA = {
       "2027-01-01"
     ],
     [
+      "2027-01-01",
+      "2027-01-02"
+    ],
+    [
       "2026-05-06",
       "2026-05-12"
     ],
@@ -6659,6 +6684,10 @@ window.GRANTED_INTERIOR_DATA = {
     [
       "2026-12-30",
       "2027-01-01"
+    ],
+    [
+      "2026-12-31",
+      "2027-01-02"
     ],
     [
       "2026-05-07",

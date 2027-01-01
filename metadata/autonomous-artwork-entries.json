@@ -2240,6 +2240,22 @@
       "after_zh": "灯还在换过去的那一格里。高度仍是这一帧的高度，没有被移动清掉。",
       "interaction_en": "Before any press, the lamp stays in the first bay and its height goes from short to tall and back with the frame. A press in another bay moves the lamp and leaves the height and the frame unchanged. Another press in the occupied bay, or outside the three bays, does not add a lamp and does not raise or clear the height. Only this one lamp is present.",
       "interaction_zh": "还没按的时候，灯停在第一格，高度按帧从短到长，再回到短。按在另一格里，灯换过去，高度不变，帧也不变。再按灯所在的这一格，或按在三格之外，灯不增加，高度也不被抬高或清零。三格里始终只有这一盏。"
+    },
+    {
+      "date": "2027-01-02",
+      "slug": "the-tide-cannot-carry-the-mark",
+      "title_en": "The Tide Cannot Carry the Mark",
+      "title_zh": "潮线搬不走这一道痕",
+      "variable_en": "whether the moving tide carries a mark set on an earlier line",
+      "variable_zh": "潮线继续升降之后，会不会把早先留下的那一道痕一起搬走",
+      "seed": 20270102,
+      "file": "2027-01-02-the-tide-cannot-carry-the-mark",
+      "intention_en": "The tide's height follows the frame alone. A press can leave one mark at the height the tide occupies in that moment. Later frames move the tide and leave the mark where it was. They do not add a second mark.",
+      "intention_zh": "潮线的高度只跟着这一帧走。按下只能在它当时所在的高度留下一道痕。潮线继续升降，不会把这道痕带走，也不会再留下第二道。",
+      "after_en": "The mark remains at the height where it was left. The tide has moved to another height. There is no second mark.",
+      "after_zh": "痕还停在被留下的高度。潮线已经走到别的高度。没有第二道痕。",
+      "interaction_en": "Before any press, only the tide line is present. It travels from low to high and back with the frame. A press on the line leaves one mark at that frame's height and does not change the frame. The line keeps moving. Another press on the line, or off it, does not add a second mark and does not carry the existing mark away.",
+      "interaction_zh": "还没按的时候，画面里只有这一道潮线，它按帧从低到高，再回到低。按在潮线上，留下一道痕，高度停在按下的那一帧，帧本身不变。潮线随后继续走。再按潮线，或按在潮线之外，都不增加第二道痕，也不把已有的痕搬走。"
     }
   ]
 }
